@@ -1,0 +1,90 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOESIS | 각자와 공통</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4ed;color:#142e36;font:15px/1.65 system-ui,sans-serif;word-break:keep-all}main{max-width:1090px;margin:auto;padding:25px}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header{border-bottom:1px solid #b8cbc4;padding-bottom:13px}small{font:bold 12px ui-monospace,monospace;color:#50766e;letter-spacing:1.4px}h1{font-size:clamp(27px,4vw,43px);margin:25px 0 6px;letter-spacing:-1.8px;line-height:1.3}h2{font-size:21px;margin:6px 0}p{margin:6px 0 14px;color:#516970}nav{justify-content:flex-start;margin:16px 0}button,select{background:#fff;color:inherit;border:1px solid #c8d5d0;border-radius:9px;font:inherit;cursor:pointer;padding:8px 15px}button:hover{border-color:#006b60}button[aria-pressed=true]{background:#165950;color:#fff}.cols{display:grid;grid-template-columns:1fr 1fr;gap:15px}.panel{background:white;padding:21px;border-radius:17px;border:1px solid #d9dfda;margin:6px 0}.grid{display:grid;grid-template-columns:1.25fr repeat(3,1fr);gap:5px;align-items:center;text-align:center;margin:22px 0 10px}.grid span{font-size:13px}.grid button{padding:8px 0;font-size:19px;background:#f3f5f4;color:#a0b1b0}.grid button[aria-pressed=true]{background:#d6eee6;color:#006250;border-color:#abd9cc}.rule{background:#f4f6f4;padding:11px 15px;margin:8px 0;border-radius:10px}.rule p{margin:3px 0;font-size:13px}.rule code{font-size:16px}.answer{font-weight:bold;color:#006250}.no{color:#a33b2c}.sketch{display:grid;grid-template-columns:1fr 2fr;gap:16px;align-items:center;margin:16px 0;border-bottom:1px solid #e1e7e4;padding-bottom:15px}.sketch p{font-size:14px;margin:0}.sketch svg{width:100%;max-height:136px}.note{font-size:13px}.dark{background:#112f39;color:#fff}.dark p,.dark small{color:#c3e2da}.dark strong{color:#f7cc84}.dark button{background:#29505b;border-color:#49707a}.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}.mini{display:grid;grid-template-columns:repeat(3,1fr);width:100px;gap:4px;margin:9px 0}.mini i{background:#3a5761;height:13px;border-radius:2px}.mini .y{background:#a8ead3}.tag{font-size:13px;padding:4px 10px;background:#ebf2ee;border-radius:7px}summary{font-weight:bold;cursor:pointer}.bar{display:flex;gap:3px;height:16px;margin-top:15px}.bar div{border-radius:3px}.legend{font-size:13px}a{color:#145950}footer{margin:18px 0;font-size:13px;color:#48645e}@media(max-width:720px){main{padding:13px}.panel{padding:15px}.cols{grid-template-columns:1fr}button,select{font-size:13px;padding:8px}.sketch{gap:6px}.sketch p{font-size:13px}.rule code{font-size:14px}}
+</style>
+<main><header><b>NOESIS　/　도식 연구</b><small>01　SCOPE</small></header>
+<h1>각자 하나씩, 아니면 모두 같은 하나?</h1>
+<p>세 명에게 읽을 책이 한 권씩 있다고 하자. 세 명 모두가 읽을 수 있는 책도 있을까?</p>
+<nav id="tabs"></nav>
+<div class="row"><strong id="intro"></strong><button onclick="reset()">처음 표로 ↺</button></div>
+<div class="cols">
+<section class="panel"><small>A　/　정밀 도식</small><h2>어떤 대상이 무엇과 연결되나</h2>
+<div id="matrix" class="grid"></div><p class="note">●는 관계가 성립하고, −는 성립하지 않아. 칸을 눌러 관계를 바꿔 봐. 이 예시에서는 모든 칸의 참·거짓을 알고 있어.</p>
+<div class="rule"><div class="row"><code>∀x [ ∃y R(x,y) ]</code><b id="a"></b></div><p id="q1"></p></div>
+<div class="rule"><div class="row"><code>∃y [ ∀x R(x,y) ]</code><b id="b"></b></div><p id="q2"></p></div>
+</section>
+<section class="panel"><small>B　/　직관 도식</small><h2>지금 물어볼 것만 남긴다면</h2>
+<div class="sketch"><svg id="rows" viewBox="0 0 148 122"></svg><div><b>각자 하나 이상</b><p>가로줄마다 점이 있으면 채워. 같은 열인지 확인할 필요는 없어.</p><strong id="rowAnswer"></strong></div></div>
+<div class="sketch"><svg id="common" viewBox="0 0 148 122"></svg><div><b>모두에게 같은 하나</b><p>위에서 아래까지 점이 모두 있는 세로줄만 남겨.</p><strong id="colAnswer"></strong></div></div>
+<div class="row"><span class="tag" id="type"></span><button onclick="pattern()">다른 유형 보기 →</button></div>
+<p class="note" style="margin-top:13px">그림은 확인 결과를 보여 줘. 사람이 원래 표에서 직접 찾아내는 데 걸리는 시간은 따로 측정해야 해.</p></section>
+</div>
+<section class="panel dark"><small>반례 찾기　/　512가지 관계표</small><h2>무엇을 생략하면 틀릴까?</h2><div class="row"><label>남길 정보　<select style="color:#142e36" id="summary"><option>가로줄별 충족 여부</option><option>완성된 세로줄 위치</option><option>두 질문의 답만</option></select></label><button onclick="next()">다른 반례</button></div><p id="report"></p><div class="pair" id="pair"></div><div id="expl" class="note"></div></section>
+<section class="panel"><small>결과　/　모든 칸이 독립적으로 참 또는 거짓인 경우</small><div class="bar" id="chart"></div><div class="row legend" id="legend"></div><p id="proof"></p>
+<details><summary>표에 없는 질문을 던지면?</summary><p>두 답만 남겨도 세 유형을 구별할 수 있다. 하지만 누구와 무엇이 연결됐는지, 몇 개가 연결됐는지, 선택이 유일한지까지 묻는다면 생략한 정보가 필요하다. ‘모든 쌍이 각각 연결되는가’를 자유롭게 물을 수 있으면 서로 다른 두 표는 반드시 어느 한 칸에서 갈린다.</p><p>현재의 3×3 표는 예시 언어다. 무한 집합, 시간 변화, 조건부확률, 문맥과 의미의 모호성을 여기서 다루지는 않는다. 네 탭은 같은 관계를 다른 어휘에 대입한 예시이며 실제 실험 데이터가 아니다.</p></details></section>
+<section class="panel"><small>설계 가설　/　범용 도식과 직관 도식</small>
+<h2>전체에서 어떤 그림을 꺼낼까?</h2>
+<p>정밀 도식에서는 하나의 주장을 아래처럼 묶는다. 바깥 틀은 적용 범위, 안쪽 틀은 그 안에서 선택하거나 고정할 수 있는 대상을 뜻한다. 위치를 바꿨을 때 무엇이 달라지는지 살펴보자.</p>
+<div class="cols"><div style="background:#e3efe9;padding:16px;border-radius:12px"><b>∀ 학생 x　한 명씩 정한다</b><div class="panel">∃ 책 y　그 학생에게 맞게 고른다<div class="rule">읽을 수 있음 (학생 x, 책 y)</div></div>학생마다 책이 달라도 된다.</div>
+<div style="background:#f9ecdd;padding:16px;border-radius:12px"><b>∃ 책 y　먼저 한 권을 고정한다</b><div class="panel">∀ 학생 x　한 명씩 확인한다<div class="rule">읽을 수 있음 (학생 x, 책 y)</div></div>한 권을 모든 학생에게 적용한다.</div></div>
+<p class="note">이 예시에서 바깥과 안은 논리적 범위다. 실제 시간 순서나 인과 관계를 나타내지는 않는다.</p>
+<h2>다른 질문에 쓸 도식 후보</h2>
+<p>범용 표현의 첫 후보는 대상과 관계, 역할, 범위, 근거를 분리하는 중첩 그래프다. 수식과 단위, 확률 모형, 문맥은 별도 규칙으로 연결한다. 아래는 직관 도식을 고를 때 남겨야 할 차이다.</p>
+<div style="display:grid;gap:8px">
+<div class="rule"><b>포함과 예외　·　영역 그림</b><p>‘A이면 B’를 A가 B 안에 있게 그린다. 두 집합이 같을 수도 있으므로 엄격한 포함처럼 읽지 않는다.</p></div>
+<div class="rule"><b>변화와 되돌림　·　상태 전이도</b><p>단계 사이에 무엇이 달라졌는지 남긴다. 변화가 일어난 순서만으로 원인을 판정하지 않는다.</p></div>
+<div class="rule"><b>과학의 경쟁 가설　·　가설과 관찰의 행렬</b><p>어느 관찰이 어느 가설을 배제하는지 남긴다. 관찰이 가능하다는 것만으로 확률을 결정할 수 없다.</p></div>
+<div class="rule"><b>문장의 역할　·　사건을 중심으로 한 연결 그림</b><p>‘A beat B’와 ‘B lost to A’를 승자 A, 패자 B로 묶는다. 문장 구성이나 강조점을 묻는다면 주어와 동사를 따로 보존한다.</p></div>
+</div>
+<details><summary>어떻게 검증할까?</summary><p>같은 내용의 문장, 정밀 도식, 직관 도식을 비슷한 난도의 서로 다른 문항에 배정한다. 먼저 정보가 같은 문장과 도식을 비교하고, 그다음 축약한 도식을 추가한다. 질문을 바꿨을 때 생기는 오답, 생략된 사실을 모른다고 판단하는 비율, 새 분야의 전이, 다음 날의 설명 정확도를 본다. 사람이 직접 그리는 시간도 포함한다. 현재는 표현의 정보 손실만 계산했다.</p></details>
+</section>
+<footer>TYRVEL.COR · 도식 비교 01　/　계산은 이 브라우저에서만 실행된다.</footer></main>
+<script>
+const $=id=>document.getElementById(id)
+const domains=[
+['논리와 글','학생이 책을 읽을 수 있다',['민아','준','솔'],['책 1','책 2','책 3'],'모든 학생이 적어도 한 권은 읽을 수 있는가?','모든 학생이 읽을 수 있는 공통 책이 있는가?'],
+['수학','원소가 집합에 속한다',['집합 A','집합 B','집합 C'],['원소 1','원소 2','원소 3'],'각 집합이 공집합이 아닌가?','세 집합의 교집합에 원소가 있는가?'],
+['과학','모형이 실험 결과와 양립한다',['실험 1','실험 2','실험 3'],['모형 A','모형 B','모형 C'],'각 결과를 설명할 후보가 하나 이상 있는가?','하나의 같은 후보가 모든 결과와 양립하는가?'],
+['외국어','한 단어의 특정 뜻이 문맥에 맞는다',['문장 1','문장 2','문장 3'],['뜻 A','뜻 B','뜻 C'],'모든 문장에 각각 맞는 뜻이 있는가?','모든 문장에 공통으로 맞는 뜻이 있는가?']]
+let subjectId=0,mask=273,idx=0
+const seq=[0,1,2],all=Array.from({length:512},(_,i)=>i),cell=(v,i,j)=>(v>>(i*3+j))&1
+function analyze(v){
+ const rows=seq.map(i=>seq.some(j=>cell(v,i,j))),cols=seq.map(j=>seq.every(i=>cell(v,i,j)))
+ const a=rows.every(Boolean),b=cols.some(Boolean)
+ return {rows,cols,a,b,t:+a + +b,key:[rows.join(),cols.join(),[a,b].join()]}
+}
+const results=all.map(analyze),counts=seq.map(t=>results.filter(x=>x.t===t).length),labels=['빠진 행이 있음','각자만 충족','공통까지 충족']
+function setAnswer(id,v,yes='참',no='거짓'){$(id).textContent=v?yes:no;$(id).className=v?'answer':'no'}
+function render(){
+ const [name,intro,x,y,q1,q2]=domains[subjectId],r=results[mask]
+ $('tabs').innerHTML=domains.map((d,i)=>'<button aria-pressed="'+(subjectId===i)+'" onclick="subjectId='+i+';render()">'+d[0]+'</button>').join('')
+ $('intro').textContent='R(x,y)　·　'+intro;$('q1').textContent=q1;$('q2').textContent=q2
+ $('matrix').innerHTML='<span>x ↓　y →</span>'+y.map(s=>'<span>'+s+'</span>').join('')+x.map((s,i)=>'<span>'+s+'</span>'+seq.map(j=>'<button aria-label="'+s+' '+y[j]+'" aria-pressed="'+!!cell(mask,i,j)+'" onclick="mask^='+(1<<(3*i+j))+';render()">'+(cell(mask,i,j)?'●':'−')+'</button>').join('')).join('')
+ setAnswer('a',r.a);setAnswer('b',r.b);setAnswer('rowAnswer',r.a,'모든 행 충족','빈 행이 있음');setAnswer('colAnswer',r.b,'공통 열이 있음','공통 열 없음')
+ $('type').textContent=labels[r.t]
+ $('rows').innerHTML=r.rows.map((ok,i)=>'<g transform="translate(0,'+(i*39+20)+')"><path stroke="#a8bcb8" stroke-width="2" d="M20 0H110"/><circle cx="20" cy="0" r="8" fill="#36525c"/><rect x="72" y="-14" width="61" height="28" rx="14" fill="'+(ok?'#bcead8':'#f5dbcd')+'"/><text x="102" y="5" font-size="13" text-anchor="middle" fill="#153f38">'+(ok?'있음':'없음')+'</text></g>').join('')
+ $('common').innerHTML=r.cols.map((ok,j)=>'<g transform="translate('+(j*44+30)+',0)"><rect x="-15" y="6" width="30" height="107" rx="15" fill="'+(ok?'#bcead8':'#ebeeea')+'"/>'+(ok?'<path stroke="#136556" stroke-width="3" d="M0 26V93"/>':'')+seq.map(i=>'<circle cy="'+(26+i*33)+'" r="6" fill="'+(ok?'#126553':'#c5cfc9')+'"/>').join('')+'</g>').join('')
+ idx=0;compare()
+}
+function drawMini(m,label){return '<div><b>'+label+'</b><div class="mini">'+Array.from({length:9},(_,i)=>'<i class="'+((m>>i)&1?'y':'')+'"></i>').join('')+'</div>각자 '+(results[m].a?'○':'×')+'　공통 '+(results[m].b?'○':'×')+'</div>'}
+function diff(a,b){return (a^b).toString(2).replace(/0/g,'').length}
+function compare(){
+ let k=$('summary').selectedIndex,s=results[mask]
+ let other=all.filter(m=>m!==mask&&results[m].key[k]===s.key[k]),bad=other.filter(m=>results[m].t!==s.t)
+ let pool=(bad.length?bad:other).sort((a,b)=>diff(mask,a)-diff(mask,b)||a-b)
+ $('report').textContent='현재 표와 요약이 같은 다른 표 '+other.length+'개 중 원래 두 질문의 답이 달라지는 표는 '+bad.length+'개야.'
+ if(!pool.length){$('pair').innerHTML='';$('expl').textContent='이 요약은 지금 표를 유일하게 정해.';return}
+ let m=pool[idx%pool.length],i=Math.floor(Math.log2((mask^m)&-(mask^m))),d=domains[subjectId]
+ $('pair').innerHTML=drawMini(mask,'지금 표')+drawMini(m,bad.length?'요약이 같은 반례':'두 답은 같은 다른 표')
+ $('expl').textContent='두 표에서 '+d[2][Math.floor(i/3)]+' × '+d[3][i%3]+'의 연결이 달라. '+(bad.length?'남긴 단서만으로 두 질문에 항상 답할 수는 없어.':'현재 두 답이 같아도 이 칸은 복원할 수 없어.')
+}
+function reset(){mask=273;render()}
+function next(){idx++;compare()}
+function pattern(){mask=[0,273,73][(results[mask].t+1)%3];render()}
+$('summary').onchange=()=>{idx=0;compare()}
+$('chart').innerHTML=counts.map((v,i)=>'<div style="flex:'+v+';background:'+['#88a4b5','#eab472','#148574'][i]+'"></div>').join('')
+$('legend').innerHTML=counts.map((v,i)=>'<b>'+labels[i]+'　'+v+'</b>').join('')
+$('proof').textContent='각 행에서 빈 선택을 빼면 7가지씩이므로 각자 충족은 7³ = 343개야. 완성된 열이 하나도 없는 표 역시 7³개라서, 공통까지 충족하는 표는 512 − 343 = 169개야.'
+render()
+</script></html>

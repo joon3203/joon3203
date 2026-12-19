@@ -1,0 +1,60 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>LB · LOGOS BOARD</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f9faf5;color:#193e39;font:15px system-ui;display:flex;flex-direction:column;height:100dvh;overflow:hidden}header,nav,footer{display:flex;align-items:center;gap:8px;padding:10px 16px;flex-wrap:wrap}header{background:#123c36;color:white}strong{font:italic bold 26px Georgia}small{font:11px monospace;letter-spacing:1px}button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;background:white;color:#163e38;border:1px solid #d6dfd8;border-radius:10px;padding:9px 13px}button.on{background:#196959;color:white}button:disabled{opacity:.6}#live{background:#bff39c}#net{margin-right:auto;font-size:12px}nav{border-bottom:1px solid #ddd;font-size:14px}canvas{flex:1;width:100%;min-height:0;touch-action:none;cursor:crosshair;background:radial-gradient(#cbd6cc 1px, transparent 1px) 50% 50% / 24px 24px}footer{background:#e3f1e7;min-height:66px;border-top:1px solid #bfd5c9}#hint{flex:1;min-width:200px;line-height:1.5}dialog{width:min(450px,94vw);border:0;padding:24px;border-radius:18px;color:inherit}dialog::backdrop{background:#09252277}textarea{width:100%;height:100px;padding:8px}svg{display:block;width:215px;margin:auto}p{line-height:1.6;overflow-wrap:anywhere}#task{font-size:14px;max-width:40vw;white-space:nowrap;text-overflow:ellipsis;overflow:hidden} [hidden]{display:none!important}@media(max-width:700px){small{display:none}nav,header,footer{padding:6px;gap:4px}button{padding:8px;font-size:13px}}
+</style>
+<header><strong>LB</strong><small>LOGOS BOARD</small><span id=net>연결 중</span><button id=pair>iPad 연결</button><button id=live disabled>AI 대기</button></header>
+<nav><button id=pen class=on>✎ 필기</button><button id=red style="color:#da4a31">첨삭</button><button id=erase>획 지우기</button><button id=hand>이동</button><button id=undo>↶ 취소</button><button id=layer>원본 보기</button><button id=fit>전체 보기</button><label><input type=checkbox id=pencil>펜 전용</label><button id=save>PNG ↓</button><button id=task>수업 주제</button></nav>
+<canvas></canvas>
+<footer><b id=status>LOGOS</b><span id=hint>필기를 시작해 봐.</span><small id=count></small></footer>
+<dialog id=modal><section id=body></section><form method=dialog><button>닫기</button></form></dialog>
+<script>
+const $=id=>document.getElementById(id),c=document.querySelector('canvas'),host=location.hostname==='127.0.0.1'
+$('pair').hidden=!host;$('task').hidden=!host
+let task=localStorage.topic||'T(x,y)=(x+y,x+y). (2,3)과 같은 출력을 내는 입력 직선과 평행하게 원점을 지나는 선을 그려 봐. 그 위의 점들은 T를 거쳐 어디로 갈까?'
+function show(html){$('body').innerHTML=html;$('modal').showModal()}
+$('task').onclick=()=>{show('<h3>AI에게 전달할 문제</h3><textarea id=q></textarea><p>다음 분석부터 적용돼.</p>');$('q').value=task;$('q').oninput=e=>localStorage.topic=task=e.target.value}
+$('pair').onclick=async()=>{const a=await(await fetch('pair')).json();show('<h3>같은 Wi-Fi에서 카메라로 스캔</h3>'+a.map(x=>'<svg viewBox="-4 -4 41 41"><path d="'+x.d+'"/></svg><p>'+x.url+'</p>').join('')+'<p>'+(a.length?'주소를 아는 사람은 필기를 보고 수정할 수 있어.':'Mac의 Wi-Fi 연결을 확인해 줘.')+'</p>')}
+let ops=[],seen=new Set(),pending=[],busy=false,n=0,mode='pen',x=0,y=0,z=1,hidden=false,stroke=null,pid=null,prev,ai={},changed=0,asked=Date.now()-4100,init=false
+const post=async(path,o)=>{let r=await fetch(path,{method:'POST',body:JSON.stringify(o),signal:AbortSignal.timeout(5000)});if(!r.ok)throw Error()}
+$('live').onclick=async()=>{if(ai.active||confirm(ai.model+' · 현재 필기 전체와 수업 주제를 OpenAI API로 자동 전송합니다. 별도 과금되며 서버 실행당 최대 20회입니다. 시작할까요?'))await post('toggle',{on:!ai.active})}
+function add(o){if(seen.has(o.id))return;if(changed===0)asked=Date.now()-4100;seen.add(o.id);ops.push(o);changed=Date.now();return true}
+function commit(o){o.id=Date.now()+'-'+Math.random();o.time=Date.now();add(o);pending.push(o);draw();flush()}
+async function flush(){if(busy)return;busy=true;try{while(pending.length){await post('push',pending[0]);pending.shift()}}catch{}finally{busy=false}}
+function visible(all=false){let off=new Set(),a=[];for(let i=ops.length-1;i>=0;i--){let o=ops[i];if(off.has(o.id))continue;if(o.target)off.add(o.target);else if(all||!hidden||o.c!==red)a.push(o)}return a.reverse()}
+const red='#df503b'
+function paint(g,o){g.strokeStyle=g.fillStyle=o.c;g.lineCap=g.lineJoin='round';g.lineWidth=o.w;g.beginPath();for(let [u,v] of o.p)g.lineTo(u,v);g.stroke();if(o.p.length===1){g.beginPath();g.arc(...o.p[0].slice(0,2),o.w/2,0,7);g.fill()}}
+function draw(){let g=c.getContext('2d'),d=devicePixelRatio;g.resetTransform();g.clearRect(0,0,c.width,c.height);g.setTransform(d*z,0,0,d*z,c.width/2+x*d,c.height/2+y*d);visible().forEach(o=>paint(g,o));if(stroke)paint(g,stroke)}
+new ResizeObserver(()=>{c.width=c.clientWidth*devicePixelRatio;c.height=c.clientHeight*devicePixelRatio;draw()}).observe(c)
+function bounds(a){let l=Infinity,t=l,r=-l,b=r;for(let o of a)for(let [u,v] of o.p){l=Math.min(l,u);t=Math.min(t,v);r=Math.max(r,u);b=Math.max(b,v)}return [(l+r)/2,(t+b)/2,r-l+60,b-t+60]}
+function fit(){let a=visible();if(!a.length)return;let [u,v,w,h]=bounds(a);z=Math.min(1.6,c.clientWidth/w,c.clientHeight/h);x=-u*z;y=-v*z;draw()}
+$('fit').onclick=fit
+function snapshot(size,all){let a=visible(all);if(!a.length)return;let [u,v,w,h]=bounds(a),s=Math.min(3,size/Math.max(w,h)),m=document.createElement('canvas');m.width=Math.ceil(w*s);m.height=Math.ceil(h*s);let g=m.getContext('2d');g.fillStyle='white';g.fillRect(0,0,m.width,m.height);g.setTransform(s,0,0,s,m.width/2-u*s,m.height/2-v*s);a.forEach(o=>paint(g,o));return m.toDataURL()}
+$('save').onclick=()=>{let a=document.createElement('a');a.href=snapshot(3000,false)||'';a.download='LOGOS.png';if(visible().length)a.click()}
+$('layer').onclick=()=>{hidden=!hidden;$('layer').textContent=hidden?'첨삭 보기':'원본 보기';draw()}
+$('undo').onclick=()=>{let o=visible().at(-1);if(o)commit({target:o.id})}
+for(let id of ['pen','red','erase','hand'])$(id).onclick=()=>{$(mode).className='';mode=id;$(id).className='on';if(id==='red'&&hidden)$('layer').click()}
+function point(e){return [(e.offsetX-c.clientWidth/2-x)/z,(e.offsetY-c.clientHeight/2-y)/z,Date.now(),e.pressure]}
+c.onpointerdown=e=>{if(pid!==null||e.pointerType==='touch'&&$('pencil').checked&&mode!=='hand')return
+ pid=e.pointerId;c.setPointerCapture(pid);prev=point(e)
+ if(mode==='erase'){let o=visible().reverse().find(o=>o.p.some(([u,v])=>Math.hypot(u-prev[0],v-prev[1])*z<14));if(o)commit({target:o.id})}
+ else if(mode!=='hand')stroke={p:[prev],c:mode==='red'?red:'#153b39',w:2.6/z};draw()}
+c.onpointermove=e=>{if(pid!==e.pointerId)return;let p=point(e);if(stroke)stroke.p.push(p);else if(mode==='hand'){x+=(p[0]-prev[0])*z;y+=(p[1]-prev[1])*z}draw()}
+c.onpointerup=c.onpointercancel=c.onlostpointercapture=e=>{if(pid!==e.pointerId)return;pid=null;if(stroke){let o=stroke;stroke=null;commit(o)}}
+c.onwheel=e=>{e.preventDefault();let [a,b]=point(e),k=z;z=Math.max(.1,Math.min(6,z*Math.exp(-e.deltaY*.002)));x+=a*(k-z);y+=b*(k-z);draw()}
+async function poll(){
+ try{
+ let d=await(await fetch('pull?'+n,{signal:AbortSignal.timeout(4000)})).json();n+=d.ops.length;ai=d.ai
+ let fresh=d.ops.map(add).some(Boolean);if(fresh){if(!stroke&&(host||!init))fit();draw()}
+ init=true;flush()
+ $('net').textContent=pending.length?'동기화 중':'● 연결됨 · '+visible().length+'획'
+ $('live').disabled=!host||!ai.ready||ai.count>=20
+ $('live').textContent=ai.active?(host?'AI 중지':'AI 켜짐'):!ai.ready?'API 키 없음':ai.count>=20?'한도 도달':host?'AI 시작':'AI 꺼짐'
+ $('status').textContent=ai.busy?'분석 중':ai.active?'LIVE':'LB'
+ $('count').textContent=ai.count+' / 20'
+ $('hint').textContent=ai.msg==='·'?'계속 그려 봐.':ai.msg||(ai.busy?'필기 확인 중…':ai.active?'다음 필기를 기다리는 중':'맥에서 AI를 켜면 여기에 조언이 표시돼.')
+ if(host&&ai.active&&!ai.busy&&n>ai.rev&&!pending.length&&Date.now()-asked>4100&&(Date.now()-changed>850||Date.now()-asked>5900)){
+ let img=snapshot(1152,true);if(img){asked=Date.now();await post('ask',{img,task,rev:n})}}
+ }catch{$('net').textContent='재연결 중 · 창 유지'}finally{setTimeout(poll,220)}
+}
+poll()
+</script></html>

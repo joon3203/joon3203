@@ -1,0 +1,11 @@
+const assert=require('assert');
+const m=require('../core/browser_engine.js');
+assert.strictEqual(m.proof('(n+1)^2-n^2','2*n+1').status,'PROVED');
+assert.strictEqual(m.proof('n^2+1','n^2').status,'DISPROVED');
+assert.strictEqual(m.sumproof(3,'(n*(n+1)/2)^2').status,'PROVED');
+assert.strictEqual(m.hypothesisSequence('1,4,9,16,25,36,49,64,81,100,121,144').status,'CONJECTURE');
+assert.strictEqual(m.hypothesisSequence('1,4,9,16,25,36,49,64,81,100,121,144',199).status,'DISPROVED');
+assert.strictEqual(m.hypothesisSequence('1,1,2,3,5,8,13,21').status,'INCONCLUSIVE');
+assert.strictEqual(m.finiteProduct().status,'TEMPLATE');
+assert.strictEqual(m.limitGap().status,'DISPROVED');
+console.log('Ramanujan 02 Node tests: 8 assertions passed');

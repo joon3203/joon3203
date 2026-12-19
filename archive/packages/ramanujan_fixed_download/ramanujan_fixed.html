@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>RAMANUJAN 01.1 — Stable Hypothesis Laboratory</title>
+<style>
+:root{color-scheme:dark;--bg:#0a121e;--panel:#111f2e;--panel2:#172b3d;--stroke:#30485b;--text:#ecf5f7;--muted:#a4b9c8;--aqua:#6de3c0;--orange:#f6b778;--blue:#86bef2;--purple:#b49af5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse 650px 400px at 4% -10%,#13564f45,transparent),radial-gradient(ellipse 730px 380px at 110% 0%,#273f7040,transparent),var(--bg);color:var(--text);font:14px/1.55 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif}
+.shell{max-width:1350px;margin:auto;padding:31px 24px 55px}h1{font-size:clamp(31px,4vw,49px);letter-spacing:-.05em;line-height:1.12;margin:10px 0 12px}h1 strong{color:var(--aqua)}h2{font-size:16px;letter-spacing:-.025em;margin:0}h3{font-size:14px;margin:0}p{margin:6px 0}header{display:flex;justify-content:space-between;align-items:start;gap:20px;margin-bottom:20px}.eyebrow{font-size:11px;color:var(--aqua);font-weight:850;letter-spacing:.16em}.intro{color:#bad0da;max-width:790px}.pill{padding:7px 12px;border:1px solid #467468;color:#a5efd9;background:#133732;border-radius:50px;font-size:11px;white-space:nowrap}
+.panel{border:1px solid var(--stroke);background:linear-gradient(135deg,#142638 0%,#0e1d2b 100%);border-radius:15px;box-shadow:0 12px 30px #0001}.alert{padding:13px 16px;margin-bottom:16px;color:#c4e7e2;background:#14313b;border-color:#345d66;font-size:12px}.steps{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:15px}.step{padding:16px;min-width:0}.step .number{font:800 11px/1 ui-monospace,monospace;color:var(--aqua);margin-bottom:8px}.step h2{margin-bottom:5px}.step p{color:#a9c2cc;font-size:12px;min-height:42px}.controls{display:flex;gap:9px;flex-wrap:wrap;align-items:end;margin-top:13px}.field{display:flex;flex-direction:column;gap:5px;min-width:0}.field label{font-weight:700;color:var(--muted);font-size:11px}select,input{font:inherit;min-height:37px;max-width:100%;background:#193248;color:var(--text);border:1px solid #456075;border-radius:8px;padding:7px 10px}input{width:93px}select{width:100%}button{cursor:pointer;font:inherit;border:1px solid #4a677b;background:#223d51;color:#e9f6f8;border-radius:9px;padding:9px 12px;font-weight:750;font-size:12px;min-height:37px}button:hover:not(:disabled){background:#30526a}button:disabled{opacity:.38;cursor:not-allowed}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}.primary{background:var(--aqua);color:#0d2830;border-color:var(--aqua)}.primary:hover:not(:disabled){background:#aaf6df}.violet{background:#443e74;border-color:#746aab}.secondary{background:#164237;border-color:#438773;color:#b8fae3}.mini{font:11px ui-monospace,monospace;color:#9fb8c8}code,.formula{font-family:ui-monospace,Menlo,Consolas,monospace}.formula{color:#e8fff5;font-size:13px;overflow-wrap:anywhere;line-height:1.7}.result{margin-top:11px;padding:10px 11px;border-radius:9px;background:#0d2333;border:1px solid #345365;min-height:58px}.micro{font-size:11px;color:#b1c8d4}.pass{color:var(--aqua)}.fail{color:var(--orange)}.status{margin-top:7px;font-size:11px;color:#bed1dc;min-height:17px}.line{height:7px;background:#253b4c;border-radius:99px;overflow:hidden;margin-top:11px}.line>i{display:block;width:0;height:100%;background:linear-gradient(90deg,#40a89d,#96f8da);transition:width .14s}
+.dashboard{display:grid;grid-template-columns:1fr .92fr;gap:14px}.maps,.side{padding:17px}.maprow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:14px}.mapcard{min-width:0}.mapcard b{display:block;font-size:12px;margin-bottom:6px}.mapcard canvas{width:100%;height:auto;aspect-ratio:1;display:block;border-radius:8px;border:1px solid #405a6c;background:#152d3e}.mapcard span{display:block;color:#a0b7c7;font-size:11px;margin-top:5px}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:#a6bdc8;margin-top:10px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.scores{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:11px 0}.score{border:1px solid #344e62;background:#0e2233;padding:13px 10px;border-radius:10px;min-width:0}.score label{font-size:11px;color:#adc4d1;display:block;line-height:1.5}.score strong{font:800 clamp(21px,2.4vw,31px)/1.4 -apple-system,sans-serif;letter-spacing:-.04em}.score:nth-child(2) strong{color:var(--blue)}.score:nth-child(3) strong{color:var(--aqua)}.score small{display:block;color:#8daabd;font-size:10px}.progresschart{width:100%;height:186px;display:block;margin-top:10px}.rightnote{padding:13px;background:#0d2231;border:1px solid #314b5f;border-radius:10px;margin-top:12px;color:#afc4d0;font-size:12px;line-height:1.7}.rightnote b{color:#e0f5f5}.keyline{display:flex;gap:12px;font-size:11px;flex-wrap:wrap;color:#a9becc}.foot{margin-top:16px;font-size:11px;line-height:1.8;color:#97b1c0}.foot strong{color:#bde7d8}.bottom{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}.history{font-size:11px;color:#a5bbca;min-height:20px}.controls.wide{margin:13px 0 0;padding:14px 17px}.flex1{flex:1}
+@media(max-width:1050px){.steps{grid-template-columns:1fr}.dashboard{grid-template-columns:1fr}.step p{min-height:0}}@media(max-width:600px){.maprow{grid-template-columns:repeat(2,minmax(0,1fr))}.shell{padding:19px 10px 36px}header{flex-direction:column;gap:10px}.step,.maps,.side{padding:12px}.maprow{gap:5px}.mapcard b{font-size:10px}.mapcard span{font-size:9px}.scores{gap:5px}.score{padding:8px 6px}.score strong{font-size:20px}.score label{font-size:10px}.controls>button{flex:1;min-width:110px}.controls.wide>button{flex:0 0 auto}.field{flex:1;min-width:125px}}
+
+/* RAMANUJAN 01 additions */
+[hidden]{display:none!important}
+.project-tabs{display:flex;gap:9px;margin:14px 0 15px;flex-wrap:wrap}.project-tabs button{border-radius:999px;padding:11px 19px;font-size:13px}.project-tabs button[aria-selected="true"]{background:var(--aqua);border-color:var(--aqua);color:#0b2630}
+.seq-main{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:15px;margin-top:14px}.seq-pad{padding:20px;min-width:0}.seq-main h2{font-size:18px;margin-bottom:8px}.seq-field{display:flex;flex-direction:column;gap:5px;flex:1;min-width:120px}.seq-field label{font-size:11px;color:var(--muted);font-weight:700}.seq-field input{width:100%}.seq-field select{width:100%}.seq-btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.seq-banner{background:#143c38;border:1px solid #327666;border-radius:9px;padding:11px 12px;font-size:12px;margin:10px 0;color:#c8f4e7}.seq-tag{font-size:10px;letter-spacing:.09em;color:var(--aqua);font-weight:800}.seq-expression{font:600 20px/1.55 ui-monospace,monospace;overflow-wrap:anywhere;color:#eaffee;margin:10px 0}.seq-numbers{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:12px 0}.seq-num{background:#0e2b3d;border:1px solid #315069;border-radius:7px;padding:8px 4px;text-align:center;min-width:0}.seq-num small{display:block;color:#91adbf;font:11px ui-monospace,monospace}.seq-num b{display:block;font:600 12px ui-monospace,monospace;color:#effaf8;overflow:hidden;text-overflow:ellipsis}.seq-stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:13px 0}.seq-stat>div{background:#0d2738;border:1px solid #355066;padding:9px;border-radius:8px;min-width:0}.seq-stat small{display:block;color:#a0bdcd;font-size:10px}.seq-stat b{display:block;color:#effdf8;font-size:17px;margin-top:4px;overflow-wrap:anywhere}.seq-list{list-style:none;padding:0;margin:10px 0;display:grid;gap:7px}.seq-list li{border:1px solid #355266;background:#0c2333;padding:9px;border-radius:8px;display:flex;justify-content:space-between;gap:8px;font-size:12px}.seq-list code{font-size:11px;overflow-wrap:anywhere}.seq-warning{font-size:12px;line-height:1.65;color:#f1ca9c;background:#3b2a24;border:1px solid #715138;border-radius:9px;padding:11px;margin:11px 0}.seq-good{color:#9de7cf;background:#133b34;border-color:#367663}.seq-canvas{width:100%;height:170px;border-radius:10px;background:#0c2231;border:1px solid #36576b}.seq-hint{color:#9eb7c6;font-size:11px;line-height:1.8}.seq-fieldline{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.seq-help{border-top:1px solid #375065;padding-top:12px;margin-top:12px;color:#afc4cf;font-size:12px}.seq-section-top{display:flex;align-items:center;justify-content:space-between;gap:9px}
+@media(max-width:930px){.seq-main{grid-template-columns:1fr}}@media(max-width:500px){.seq-pad{padding:13px}.seq-numbers{grid-template-columns:repeat(4,minmax(0,1fr))}.seq-stat b{font-size:14px}.seq-stat{gap:4px}.seq-stat>div{padding:7px}.project-tabs button{flex:1;padding:10px 8px}}
+</style>
+</head>
+<body><main class="shell">
+<header><div><div class="eyebrow">RAMANUJAN PROJECT / RELEASE 01.1 · STABLE HYPOTHESIS LAB</div><h1><strong>RAMANUJAN</strong> 01.1</h1><p class="intro">단순한 암기를 넘어, 관측에서 수학적 구조를 찾아 가설을 제시하고 새로운 사례에서 반례를 시험하는 <b>실제 작동하는 실험용 AI</b>. 이전 GENESIS의 공간 구조 탐색 엔진도 그대로 포함했어.</p></div><div class="pill">OFFLINE · NO LLM · SOURCE INCLUDED</div></header>
+<div class="panel alert"><b>연구 원칙:</b> Ramanujan 01의 발견은 <b>관측에 부합하는 가설</b>이지 수학적 증명이 아니야. 탐색할 기본 연산·점화식 계열은 사람이 제공했으며, 학습/반례 시험은 엄격히 분리해. 고성능을 보인다고 범용지능이나 새로운 수학 정리가 입증되지는 않아.</div>
+<div class="project-tabs" role="tablist" aria-label="실험실 선택"><button id="tabSeq" type="button" role="tab" aria-selected="true" aria-controls="seqLab">01 · 수열 가설 연구</button><button id="tabGeo" type="button" role="tab" aria-selected="false" aria-controls="geoLab">02 · 공간 구조 탐색</button></div>
+<section id="seqLab" role="tabpanel"><div class="seq-main">
+ <div class="panel seq-pad"><div class="seq-tag">OBSERVE / INDUCE</div><h2>관측에서 가설 만들기</h2><p class="micro">모델은 관측된 항만 받으며 정답 생성식은 보지 않아. 기호식과 점화식, 주기 후보를 탐색해.</p>
+ <div class="seq-fieldline"><div class="seq-field"><label for="seqTask">실험할 수열</label><select id="seqTask"><option value="squares">제곱수</option><option value="triangular">삼각수</option><option value="cubes">세제곱</option><option value="fibonacci">피보나치</option><option value="geometric">기하급수</option><option value="alternating">홀짝 혼합</option><option value="periodic">주기적 수열</option><option value="trap" selected>반례 함정 · 13항의 변화</option><option value="prime">소수 수열 · 어려운 과제</option><option value="custom">직접 수열 입력</option></select></div><div class="seq-field"><label for="seqCount">제공할 관측 개수</label><select id="seqCount"><option value="8">8개</option><option value="10">10개</option><option value="12" selected>12개</option><option value="16">16개</option><option value="20">20개</option></select></div></div>
+ <div class="seq-fieldline" id="customHolder" hidden><div class="seq-field"><label for="customSeq">직접 입력한 항 (쉼표 구분, 최소 5개)</label><input id="customSeq" style="width:100%" placeholder="예: 1, 4, 9, 16, 25, 36" value="1, 4, 9, 16, 25, 36, 49, 64"/></div></div>
+ <div class="seq-banner" id="seqDescription">규칙이 바뀌는 수열에서 과잉 일반화가 발견되는지 보자.</div><div class="seq-section-top"><h3>관측값</h3><span class="mini" id="seqObsInfo">아직 관측하지 않음</span></div>
+ <div class="seq-numbers" id="seqNumbers"></div>
+ <div class="seq-btnrow"><button id="seqDiscover" class="primary" type="button">① 가설 생성 / 재탐색</button><button id="seqMore" class="secondary" type="button" disabled>관측 +1</button><button id="seqReset" type="button">초기화</button></div>
+ <p class="seq-help"><b>AI 학습 내용:</b> 다항식·교대 부호·지수항의 조합, 짧은 주기 표현, 1~2차 점화식의 계수를 관측만으로 추정한다. 후보 중 과하게 복잡한 식은 벌점을 받는다.</p>
+ </div>
+ <div class="panel seq-pad"><div class="seq-tag">CONJECTURE / FALSIFY</div><h2>가설과 반례 검사</h2><div class="mini" id="seqType">가설 생성 전</div><div class="seq-expression" id="seqFormula">aₙ = ?</div><div class="seq-hint" id="seqStatus">가설을 만들면 고정됩니다. 새 항이 일치하면 유지되고, 반례가 발견되면 직접 재탐색할 수 있습니다.</div>
+ <div class="seq-stat"><div><small>평가한 후보</small><b id="seqCandidates">—</b></div><div><small>관측에 완전 일치?</small><b id="seqExact">—</b></div><div><small>관측 오차 (RMSE)</small><b id="seqRmse">—</b></div></div>
+ <canvas id="seqChart" class="seq-canvas" width="720" height="220" aria-label="관측과 예측 그래프"></canvas><div class="seq-hint" style="margin-top:7px"><span style="color:#73dfc2">●</span> 실제 관측　<span style="color:#f3b27c">━</span> 가설 예측 · 보이지 않은 항은 오직 예측으로 그려짐</div>
+ <div class="seq-btnrow"><button id="seqFalsify" class="violet" type="button" disabled>② 보지 않은 항에서 반례 찾기</button><button id="seqExport" type="button" disabled>실험 기록 저장</button></div>
+ <div class="seq-warning" id="seqFalsifyResult">반례를 아직 검사하지 않았어. 학습 데이터와 미관측 데이터는 서로 구별돼.</div>
+ <h3 style="margin:14px 0 6px">다음 항 예측 · 검증 전</h3><div class="seq-numbers" id="seqPredictions"></div>
+ <h3 style="margin:14px 0 6px">다른 유력한 가설</h3><ul class="seq-list" id="seqAlternatives"><li>가설 생성 후 나타나.</li></ul>
+ </div></div></section>
+<div id="geoLab" role="tabpanel" hidden><div class="panel alert"><b>이전 RAMANUJAN 01 · 구조 엔진 엔진 계승:</b> 유전적 프로그래밍, 주기 탐색, RBF 기억 모델, 합성 연산 재사용을 그대로 실험해. 이 기능은 이차원 분류를 위한 것이며 수학적 증명을 생성하지 않아.</div>
+<section class="steps">
+<div class="panel step"><div class="number">01 / DISCOVER</div><h2>기초 문제에서 구조 발견</h2><p>수식 트리 개체들을 진화시켜 첫 번째 세계의 규칙을 학습해.</p><div class="controls"><div class="field flex1"><label for="source">원본 세계</label><select id="source"><option value="circle" selected>원형 영역</option><option value="xor">XOR 네 구역</option><option value="stripes">주기적 줄무늬</option><option value="ripple" selected>기울어진 물결</option><option value="rings">동심원 물결</option><option value="bend_wave">휘어지는 물결</option><option value="checker">체커보드</option></select></div><button id="discover" class="primary">① 규칙 발견</button></div><div class="result"><div class="mini" id="sourceMeta">학습 대기</div><div class="formula" id="sourceFormula">아직 발견된 수식 없음</div></div><div class="line"><i id="discoverBar"></i></div></div>
+<div class="panel step"><div class="number">02 / ABSTRACT</div><h2>새 합성 연산 M₁ 등록</h2><p>발견한 수식을 한 개의 연산 노드로 압축해 도구 보관소에 추가해.</p><div class="controls"><button id="save" class="secondary" disabled>② 연산 등록</button><button id="clear">연산 초기화</button></div><div class="result"><div class="mini" id="macroName">저장된 연산 없음</div><div class="formula" id="macroFormula">M₁(x,y) = ?</div><div class="micro" id="macroInfo">정의가 등록되면 다음 문제에서 새로운 후보 연산으로 사용돼.</div></div></div>
+<div class="panel step"><div class="number">03 / TRANSFER</div><h2>새로운 문제에서 전이 학습</h2><p>동일한 새 문제 관측과 세대로 일반 모델, 이전 수식 재사용, M₁ 사용 모델을 비교해.</p><div class="controls"><div class="field flex1"><label for="target">새로운 세계</label><select id="target"><option value="circle_small" selected>더 작은 원</option><option value="circle_large">더 큰 원</option><option value="xor_offset">XOR · 경계 변화</option><option value="xor_inverse">XOR · 반대 규칙</option><option value="stripes_offset">줄무늬 · 경계 변화</option><option value="stripes_tilt">기울어진 줄무늬</option><option value="ripple" selected>기울어진 물결</option><option value="ripple_steep">가파른 물결</option><option value="rings">동심원 물결</option><option value="bend_wave">휘어지는 물결</option><option value="checker">체커보드</option><option value="double_wave">합성 물결</option><option value="highfreq">고주파 한계 실험</option><option value="parabola">포물선</option><option value="xor">XOR</option></select></div><button id="transfer" class="violet" disabled>③ 비교 실험</button></div><div class="result"><div class="mini" id="targetMeta">비교 대기</div><div class="formula" id="transferFormula">두 모델의 발견한 수식을 비교할 수 있어.</div></div><div class="line"><i id="transferBar"></i></div></div>
+</section>
+<div class="panel controls wide"><div class="field"><label for="count">각 세계의 관측 수</label><select id="count"><option value="70">70개 · 적은 경험</option><option value="120" selected>120개 · 기본</option><option value="200">200개 · 많은 경험</option></select></div><div class="field"><label for="gens">새 문제 탐색 세대</label><select id="gens"><option value="8">8 · 초기 전이 확인</option><option value="16" selected>16 · 기본</option><option value="36">36 · 긴 탐색</option></select></div><div class="field"><label for="region">관측 영역</label><select id="region"><option value="all" selected>전체 영역</option><option value="left">왼쪽만 관측</option></select></div><div class="field"><label for="noise">정답 오류</label><select id="noise"><option value="0" selected>0%</option><option value="0.05">5%</option><option value="0.1">10%</option></select></div><div class="field"><label for="seed">난수 시드</label><input id="seed" type="number" value="20261028"/></div><button id="quick" class="primary">⚡ 선택한 세계 즉시 시험</button><button id="reset">↻ 실험 초기화</button><button id="export" disabled>↓ 결과 CSV</button><span class="micro">설정 변경 후에는 ①부터 다시 시작해.</span></div>
+<section class="dashboard" style="margin-top:14px"><div class="panel maps"><h2>새로운 세계에서 예측 지도</h2><p class="micro">색의 경계가 비슷할수록 정답 규칙을 더 정확히 발견한 거야. 지도는 설명용이고 시험 정확도는 별도 무작위 점으로 계산해. 4개 지도를 비교할 수 있어.</p><div class="maprow"><div class="mapcard"><b>숨겨진 정답</b><canvas id="truth" width="280" height="280"></canvas><span>실제 분류 규칙</span></div><div class="mapcard"><b>기존 연산만</b><canvas id="cold" width="280" height="280"></canvas><span id="coldLabel">아직 탐색 전</span></div><div class="mapcard"><b>M₁ 재사용</b><canvas id="warm" width="280" height="280"></canvas><span id="warmLabel">아직 탐색 전</span></div><div class="mapcard"><b>적응형 RAMANUJAN 01 · 구조 엔진</b><canvas id="adaptive" width="280" height="280"></canvas><span id="adaptiveLabel">아직 탐색 전</span></div></div><div class="legend"><span><i class="dot" style="background:#f5b27d"></i>분류 0</span><span><i class="dot" style="background:#63d4b4"></i>분류 1</span><span>지도 전체 영역: −1 ≤ x,y ≤ 1</span></div><div class="rightnote"><b>표현식 비교</b><div class="micro" style="margin-top:6px">기존 모델</div><div class="formula" id="coldExpr">—</div><div class="micro" style="margin-top:8px">전이 모델</div><div class="formula" id="warmExpr">—</div><div class="micro" style="margin-top:8px">적응형 모델 · 채택된 계산 구조</div><div class="formula" id="adaptiveExpr">—</div></div></div>
+<div class="panel side"><h2>독립 시험 데이터에서 일반화 성능</h2><p class="micro">학습·모델 선택에 사용하지 않은 1,000개 점으로 최종 평가</p><div class="scores"><div class="score"><label>기억 모델 (5-NN)</label><strong id="knnAcc">—</strong><small>보조 비교</small></div><div class="score"><label>연산 없이 새로 탐색</label><strong id="coldAcc">—</strong><small>Cold start</small></div><div class="score"><label>배운 연산 재사용</label><strong id="warmAcc">—</strong><small>Library transfer</small></div><div class="score"><label>적응형 구조 탐색</label><strong id="adaptiveAcc">—</strong><small>Adaptive · held-out</small></div></div><div class="result" style="min-height:0"><div class="mini">적응형과 기존 모델의 정확도 차이</div><div style="font-size:24px;font-weight:800" id="delta">—</div><div class="micro" id="deltaMsg">수치가 높더라도 단일 실행으로 우월성을 단정할 수는 없어.</div></div><div class="head" style="margin-top:17px;display:flex;justify-content:space-between;gap:8px;align-items:center"><h2>탐색 중 검증 정확도</h2><span class="mini" id="progressInfo">0세대</span></div><canvas id="chart" class="progresschart" width="560" height="186"></canvas><div class="keyline"><span><i class="dot" style="background:var(--blue)"></i>기존 연산</span><span><i class="dot" style="background:var(--aqua)"></i>연산 재사용</span></div><div class="rightnote"><b>추가 대조군 · 기존 기호 탐색 방식</b><p>새 연산으로 압축하지 않고 이전 수식을 그대로 초기 후보에 넣은 모델의 정확도: <strong id="replayAcc">—</strong>. 이 결과와 M₁을 비교하면 단순한 지식 재사용과 합성 연산 압축 효과를 어느 정도 구분할 수 있어.</p></div><div class="rightnote"><b>공정성에 관한 중요한 주의</b><p>새 문제의 라벨 관측 수와 GP 세대 수는 같아. 그러나 M₁을 만든 모델은 <b>이전 문제의 관측과 추가 계산</b>을 이미 사용했어. 전체 학습 자원은 같지 않아. 비교 결과는 전이 학습의 가능성을 시험하는 것이지, 일반적인 계산 효율의 우월성을 증명하지 않아.</p></div></div></section>
+<div class="bottom"><div class="history" id="status">준비 완료. ① 규칙 발견부터 시작해.</div><div class="mini">RAMANUJAN 01 · 구조 엔진 · Fourier search + GP + RBF / 외부 API 없음</div></div>
+<footer class="foot"><strong>연구 한계:</strong> 신경망이나 LLM이 아닌 기호 회귀·유전적 프로그래밍·주기 성분 탐색·커널 분류 기반 실험이다. 진화할 수 있는 기본 연산자(+ − × sin cos 제곱 절댓값 등)는 개발자가 지정했다. M₁은 기존 수식의 합성 표현으로 기능하며 새로운 수학적 원시연산의 자동 발명과 다르다. 작은 합성 환경에서 라벨을 제공받아 수행하는 분류 시험이며, 직관·의식·범용지능의 증거가 아니다. 소스 문제에서 얻은 연산이 관련 없는 문제에 도움이 되지 않거나 오히려 악영향을 줄 수도 있다. 적은 시드에서 보이는 성능 차이를 결론으로 삼지 말고 여러 시드의 평균과 분산으로 확인해야 한다.</footer>
+</div>
+</main>
+<script>
+/* 이전 구조 모델: symbolic feature discovery and persistent learned macros.
+ * All learners receive identical labeled observations. Pure JS, Node and browser.
+ * Structural evolution uses only training labels; validation selects the final expression;
+ * test is separate and is never used by the optimizer.
+ */
+(function(root, factory){const value=factory();if(typeof module!=='undefined'&&module.exports) module.exports=value; root.GENESIS5=value;})(typeof globalThis!=='undefined'?globalThis:this,function(){'use strict';
+  function rng(seed){let s=(Number(seed)>>>0);return ()=>{s+=0x6D2B79F5;let t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}
+  function randint(r,n){return Math.floor(r()*n)}
+  function choose(r,a){return a[randint(r,a.length)]}
+  const tasks={
+    xor_offset:{title:'XOR · 임계값 변화',detail:'같은 xy 특성, 다른 판단 경계',fn:(x,y)=>+(x*y>0.20)},
+    xor_inverse:{title:'XOR · 반대 규칙',detail:'같은 특성, 방향 반대',fn:(x,y)=>+(x*y<-.17)},
+    circle_small:{title:'다른 반지름의 원',detail:'같은 거리 특징, 새 임계값',fn:(x,y)=>+(x*x+y*y<.28)},
+    circle_large:{title:'더 큰 원',detail:'같은 거리 특징, 새 임계값',fn:(x,y)=>+(x*x+y*y<.70)},
+    stripes_tilt:{title:'기울어진 줄무늬',detail:'주기 표현에 y 영향 추가',fn:(x,y)=>+(Math.sin(3.5*Math.PI*x)+.36*y>0)},
+    stripes_offset:{title:'줄무늬 임계값 변화',detail:'같은 주파수에서 문턱만 변경',fn:(x,y)=>+(Math.sin(3.5*Math.PI*x)>.4)},
+    xor:{title:'XOR · 네 구역',detail:'곱의 부호에 따라 영역이 갈림',fn:(x,y)=>+(x*y>0)},
+    circle:{title:'원형 영역',detail:'거리의 제곱으로 구분되는 영역',fn:(x,y)=>+(x*x+y*y<.44)},
+    parabola:{title:'포물선',detail:'곡선 위아래를 구분',fn:(x,y)=>+(y>.08+.82*x*x)},
+    stripes:{title:'주기적 줄무늬',detail:'GENESIS 03과 동일한 물결 조건',fn:(x,y)=>+(Math.sin(3.5*Math.PI*x)>0)},
+    ripple:{title:'기울어진 물결',detail:'두 좌표의 조합에 따른 주기성',fn:(x,y)=>+(Math.sin(4*x+2*y)>0)},
+    ripple_steep:{title:'가파른 비스듬한 물결',detail:'두 축을 따라 빠르게 진동하는 경계',fn:(x,y)=>+(Math.sin(6*x+9*y)>0)},
+    rings:{title:'동심원 물결',detail:'반지름 제곱 방향의 주기성',fn:(x,y)=>+(Math.sin(14*(x*x+y*y))>0)},
+    bend_wave:{title:'굽어지는 물결',detail:'x와 y²가 결합된 주기성',fn:(x,y)=>+(Math.sin(8*x+7*y*y)>0)},
+    checker:{title:'체커보드',detail:'두 주기함수의 곱',fn:(x,y)=>+(Math.sin(9*x)*Math.sin(9*y)>0)},
+    double_wave:{title:'합성 물결',detail:'서로 다른 방향의 파동 중첩',fn:(x,y)=>+(Math.sin(8*x)+.5*Math.sin(5*y)>0)},
+    highfreq:{title:'고주파 한계 실험',detail:'희소한 관측만으로는 어려운 빠른 진동',fn:(x,y)=>+(Math.sin(43*x+31*y)>0)},
+    diagonal:{title:'대각선 · 대조군',detail:'처음 좌표로 충분히 선형 분리 가능',fn:(x,y)=>+(x+y>.2)}
+  };
+  const uops=['sin','cos','sq','abs','neg'];const bops=['add','sub','mul'];const nums=[-4,-3,-2,-1,-.5,0,.5,1,2,3,4,6];
+  const X={op:'x'},Y={op:'y'};
+  function primitiveOps(r){return r._allowTrig===false?uops.filter(o=>o!=='sin'&&o!=='cos'):uops;}
+  function macroNode(id,body){return {op:'macro',id,body:clone(body)};}
+  function expandedSize(n){return n.op==='macro'?expandedSize(n.body):1+(n.a?expandedSize(n.a):0)+(n.b?expandedSize(n.b):0)}
+
+  function leaf(r){if(r._macros?.length&&r()<.17){const m=choose(r,r._macros);return macroNode(m.id,m.body);}const q=r();return q<.39?{op:'x'}:q<.78?{op:'y'}:{op:'c',v:choose(r,nums)};}
+  function make(r,depth=3){if(depth<=0||r()<.31)return leaf(r);if(r()<.42)return {op:choose(r,primitiveOps(r)),a:make(r,depth-1)};return {op:choose(r,bops),a:make(r,depth-1),b:make(r,depth-1)};}
+  function size(n){return n.op==='macro'?1:1+(n.a?size(n.a):0)+(n.b?size(n.b):0)}
+  function evalTree(n,x,y){switch(n.op){
+    case 'x':return x; case 'y':return y;case 'c':return n.v;case 'macro':return evalTree(n.body,x,y);
+    case 'sin':return Math.sin(evalTree(n.a,x,y));case 'cos':return Math.cos(evalTree(n.a,x,y));
+    case 'sq':{const a=evalTree(n.a,x,y);return Math.min(1e6,a*a)}
+    case 'abs':return Math.abs(evalTree(n.a,x,y));case 'neg':return -evalTree(n.a,x,y);
+    case 'add':return Math.max(-1e6,Math.min(1e6,evalTree(n.a,x,y)+evalTree(n.b,x,y)));
+    case 'sub':return Math.max(-1e6,Math.min(1e6,evalTree(n.a,x,y)-evalTree(n.b,x,y)));
+    case 'mul':return Math.max(-1e6,Math.min(1e6,evalTree(n.a,x,y)*evalTree(n.b,x,y)));
+  }return 0;}
+  function expr(n){switch(n.op){case 'x':case 'y':return n.op;case 'c':return String(Number(n.v.toFixed(3)));case 'macro':return 'M'+n.id+'(x,y)';case 'sin':case 'cos':case 'abs':return n.op+'('+expr(n.a)+')';case 'sq':return '('+expr(n.a)+')²';case 'neg':return '−'+expr(n.a);default:return '('+expr(n.a)+' '+({add:'+',sub:'−',mul:'×'}[n.op])+' '+expr(n.b)+')';}}
+  function clone(n){if(n.op==='macro')return macroNode(n.id,n.body);return n.a? (n.b?{op:n.op,a:clone(n.a),b:clone(n.b)}:{op:n.op,a:clone(n.a)}):n.op==='c'?{op:'c',v:n.v}:{op:n.op};}
+  function paths(n,path=[],all=[]){all.push(path);if(n.a)paths(n.a,path.concat('a'),all);if(n.b)paths(n.b,path.concat('b'),all);return all;}
+  function get(n,p){for(const k of p)n=n[k];return n;}
+  function put(n,p,sub){if(!p.length)return clone(sub);const out=clone(n);let cur=out;for(let i=0;i<p.length-1;i++)cur=cur[p[i]];cur[p[p.length-1]]=clone(sub);return out;}
+  function safe(n,limit=19){return size(n)>limit?null:n;}
+  function mutate(n,r,maxSize=19){const ps=paths(n),p=choose(r,ps),part=get(n,p);let v=null;const z=r();
+    if(z<.18){v=make(r,randint(r,3)+1)}
+    else if(z<.32){v={op:choose(r,primitiveOps(r)),a:clone(part)}}
+    else if(z<.57){v={op:choose(r,bops),a:clone(part),b: r()<.52?{op:'c',v:choose(r,nums)}:leaf(r)}}
+    else if(z<.75){v=clone(part);if(v.op==='c'){v.v= Math.round((v.v+(r()-.5)*2.5)*4)/4;v.v=Math.max(-8,Math.min(8,v.v));}else if(v.a&&!v.b){v.op=choose(r,primitiveOps(r));}else if(v.b){v.op=choose(r,bops);}else v=make(r,2)}
+    else if(z<.90){v=r._allowTrig===false?{op:'sq',a:clone(part)}:{op:'sin',a:{op:'mul',a:clone(part),b:{op:'c',v:choose(r,[.5,1,2,3,4,6])}}};}
+    else{v={op:'add',a:clone(part),b:leaf(r)}}
+    const newN=put(n,p,v);return safe(newN,maxSize)||clone(n);
+  }
+  function crossover(a,b,r,maxSize=19){const pa=choose(r,paths(a)),pb=choose(r,paths(b));return safe(put(a,pa,get(b,pb)),maxSize)||clone(a);}
+  function makeSamples(task,count,r,region='all',noise=0){const arr=[];for(let i=0;i<count;i++){
+    const x=region==='left'?-1+r():-1+2*r(),y=-1+2*r();const truth=tasks[task].fn(x,y);const label=r()<noise?1-truth:truth;
+    arr.push({x,y,label,truth});}return arr;}
+  function partition(n,seed,noise=0,region='all'){
+    const r=rng(seed);const all=makeSamples(n.task||'xor',n.samples||120,r,region,noise);
+    // All models see the same budget of labeled observations. GENESIS splits them 75/25
+    // into evolution-fitness and model-selection validation. Baselines fit all observations.
+    const split=Math.max(1,Math.min(all.length-1,Math.round(all.length*.75)));
+    const train=all.slice(0,split),validation=all.slice(split);
+    const test=makeSamples(n.task||'xor',1000,r,'all',0);
+    return {train,validation,test};}
+  function fitThreshold(tree,data){
+    const sorted=data.map(d=>({v:evalTree(tree,d.x,d.y),label:d.label}));sorted.sort((a,b)=>a.v-b.v);
+    const n=sorted.length;if(!n)return {threshold:0,right:true,acc:0};
+    const positive=sorted.reduce((s,d)=>s+d.label,0);let leftPositive=0, leftNegative=0;
+    let best={mistakes:n+1,threshold:0,right:true,acc:0};
+    function check(t){const rightPositive=positive-leftPositive,rightNegative=(n-positive)-leftNegative;const errRight=leftPositive+rightNegative,errLeft=leftNegative+rightPositive;
+      if(errRight<best.mistakes)best={mistakes:errRight,threshold:t,right:true};
+      if(errLeft<best.mistakes)best={mistakes:errLeft,threshold:t,right:false};}
+    check(sorted[0].v-1e-5);
+    for(let i=0;i<n;i++){
+      if(sorted[i].label)leftPositive++;else leftNegative++;
+      if(i===n-1||sorted[i+1].v-sorted[i].v>1e-8)check(i===n-1?sorted[i].v+1e-5:(sorted[i].v+sorted[i+1].v)/2);
+    }
+    best.acc=1-best.mistakes/n;return best;
+  }
+  function predict(symbol,x,y){const v=evalTree(symbol.tree,x,y);return +(symbol.fit.right?v>symbol.fit.threshold:v<symbol.fit.threshold);}
+  function accuracy(symbol,data){if(!data.length)return 0;let hit=0;for(const d of data)hit+=predict(symbol,d.x,d.y)===d.truth?1:0;return hit/data.length;}
+  function trainingAccuracy(symbol,data){let hit=0;for(const d of data)hit+=predict(symbol,d.x,d.y)===d.label?1:0;return data.length?hit/data.length:0;}
+  function fitLinear(data){let w=[0,0,0];for(let i=0;i<360;i++){
+    let g=[0,0,0];for(const d of data){const z=w[0]+w[1]*d.x+w[2]*d.y;const p=1/(1+Math.exp(-Math.max(-30,Math.min(30,z))));const e=p-d.label;g[0]+=e;g[1]+=e*d.x;g[2]+=e*d.y;}
+    const rate=.9/Math.max(1,data.length);for(let j=0;j<3;j++)w[j]-=rate*(g[j]+(j?0.005*w[j]*data.length:0));}
+    return {w,predict:(x,y)=>+(w[0]+w[1]*x+w[2]*y>0)};}
+  function knn(data,k=5){return {predict:(x,y)=>{const a=[];for(const d of data){let dist=(d.x-x)**2+(d.y-y)**2;if(a.length===k&&dist>=a[a.length-1].dist)continue;let j=0;while(j<a.length&&a[j].dist<dist)j++;a.splice(j,0,{dist,label:d.label});if(a.length>k)a.pop();}let y1=0,ym=0;for(const d of a){const wt=1/(d.dist+.005);y1+=wt*d.label;ym+=wt;}return +(y1>=ym/2);}};}
+  function modelAcc(model,data){let hits=0;for(const d of data)hits+=model.predict(d.x,d.y)===d.truth;return data.length?hits/data.length:0;}
+  function seedPopulation(r,population,macro=[],seedExpressions=[]){const arr=[clone(X),clone(Y),{op:'add',a:clone(X),b:clone(Y)},{op:'sub',a:clone(X),b:clone(Y)}];
+    for(const m of macro){if(!m?.body)continue;
+      const z=macroNode(m.id,m.body);arr.push(z,
+        {op:'add',a:clone(z),b:clone(Y)},
+        {op:'sub',a:clone(z),b:clone(Y)},
+        {op:'mul',a:clone(z),b:clone(X)},
+        {op:'add',a:clone(z),b:{op:'c',v:.5}},
+        {op:'sub',a:clone(z),b:{op:'c',v:.5}});
+    }
+    for(const e of seedExpressions){if(e && size(e)<=25){arr.push(clone(e));arr.push({op:'add',a:clone(e),b:clone(Y)});arr.push({op:'sub',a:clone(e),b:clone(X)});}}
+    while(arr.length<population)arr.push(make(r,randint(r,4)+1));return arr.slice(0,population);}
+  function evaluate(tree,data){const fit=fitThreshold(tree,data);const complexity=size(tree);return {tree,fit,complexity,training:fit.acc,fitness:fit.acc-0.0025*Math.max(0,complexity-2)};}
+  function evolveSession(opts){
+    const seed=Number(opts.seed||1),r=rng(seed+612299);r._allowTrig=opts.allowTrig!==false;r._macros=opts.macro||[];let population=Math.max(40,Math.min(400,Number(opts.population||140)));
+    let members=seedPopulation(r,population,opts.macro||[],opts.seedExpressions||[]),gen=0,history=[],best=null;
+    const maxSize=Math.max(7,Math.min(25,Number(opts.maxSize||19)));
+    function generation(){const scores=members.map(m=>evaluate(m,opts.train));scores.sort((a,b)=>b.fitness-a.fitness);
+      const review=scores.slice(0,Math.min(scores.length,25)); // candidate selection via validation, not test
+      for(const item of review){item.validation=trainingAccuracy({tree:item.tree,fit:item.fit},opts.validation);item.rank=item.validation-0.001*Math.max(0,item.complexity-2);
+        if(!best||item.rank>best.rank+1e-8||(Math.abs(item.rank-best.rank)<1e-8&&item.complexity<best.complexity))best={...item,tree:clone(item.tree),generation:gen};}
+      history.push({generation:gen,train:scores[0].training,validation:best?best.validation:0,complexity:best?.complexity||0,formula:best?expr(best.tree):''});
+      const next=scores.slice(0,Math.min(8,scores.length)).map(o=>clone(o.tree));
+      const tournament=()=>{let winner=null;for(let i=0;i<4;i++){const candidate=choose(r,scores.slice(0,Math.min(100,scores.length)));if(!winner||candidate.fitness>winner.fitness)winner=candidate;}return winner.tree;};
+      while(next.length<population){let child;const z=r();if(z<.13)child=make(r,randint(r,5)+1);else if(z<.4)child=crossover(tournament(),tournament(),r,maxSize);else child=mutate(tournament(),r,maxSize);
+        if(size(child)>maxSize)child=leaf(r);next.push(child);}
+      members=next;gen++;
+      return {gen,leader:scores[0],best,history:history[history.length-1]};}
+    return {generation,get generationCount(){return gen},get best(){return best},get history(){return history},get popSize(){return population}};
+  }
+  function asSymbol(best){if(!best)return null;return {tree:best.tree,fit:best.fit};}
+  return {rng,tasks,makeSamples,partition,fitLinear,knn,modelAcc,fitThreshold,evalTree,expr,size,expandedSize,clone,accuracy,trainingAccuracy,predict,evolveSession,asSymbol,macroNode};
+});
+
+</script>
+<script>
+/* RAMANUJAN 01 · 구조 엔진 / Adaptive Hypothesis Search.
+ * No access to ground truth in fitting. Train/validation/test stay separate.
+ * This adds Fourier-style structure induction and a local nonlinear fallback
+ * to symbolic GP. All geometric bases below are human-supplied inductive biases.
+ */
+(function(root,factory){const lib=factory(typeof module!=='undefined'&&module.exports?require('./genesis5_core.js'):root.GENESIS5);if(typeof module!=='undefined'&&module.exports)module.exports=lib;root.GENESIS_ADAPTIVE=lib;})(typeof globalThis!=='undefined'?globalThis:this,function(G){'use strict';
+const TINY=1e-12;
+const c=v=>({op:'c',v}); const x={op:'x'}, y={op:'y'};
+const add=(a,b)=>({op:'add',a,b}), mul=(a,b)=>({op:'mul',a,b}),sq=a=>({op:'sq',a});
+function sumParts(parts){if(!parts.length)return c(0);return parts.slice(1).reduce((a,b)=>add(a,b),parts[0]);}
+function basis(type,xx,yy){switch(type){case 'linear':return [xx,yy];case 'radial':return [xx*xx+yy*yy,0];case 'product':return [xx*yy,0];case 'bendx':return [xx,yy*yy];case 'bendy':return [yy,xx*xx];case 'hyperbolic':return [xx*xx-yy*yy,0];}return [xx,yy];}
+function basisAst(type){switch(type){case 'linear':return [x,y];case 'radial':return [add(sq(x),sq(y)),c(0)];case 'product':return [mul(x,y),c(0)];case 'bendx':return [x,sq(y)];case 'bendy':return [y,sq(x)];case 'hyperbolic':return [{op:'sub',a:sq(x),b:sq(y)},c(0)];}return [x,y];}
+function phase(d,x,y){const z=basis(d.type,x,y);return d.a*z[0]+d.b*z[1];}
+function spectralCandidates(train,opts={}){
+ const maxFrequency=opts.maxFrequency??16, step=opts.gridStep??.5;
+ const labelMean=train.reduce((t,d)=>t+(2*d.label-1),0)/Math.max(1,train.length);
+ const centered=train.map(d=>2*d.label-1-labelMean);
+ const specs=[];
+ function one(type,a,b){if(Math.abs(a)+Math.abs(b)<.3)return;
+   let s=0,co=0,ss=0,cc=0;for(let i=0;i<train.length;i++){
+     const p=phase({type,a,b},train[i].x,train[i].y), u=Math.sin(p),v=Math.cos(p);s+=centered[i]*u;co+=centered[i]*v;ss+=u*u;cc+=v*v;
+   }
+   const score=(s*s/(ss+TINY)+co*co/(cc+TINY))/(train.length+TINY);
+   if(!Number.isFinite(score))return;
+   const obj={type,a,b,score};
+   // retain strongest local alternatives rather than restricting to one family
+   specs.push(obj);
+ }
+ for(let a=0;a<=maxFrequency+1e-8;a+=step)for(let b=-maxFrequency;b<=maxFrequency+1e-8;b+=step){if(a===0&&b<=0)continue;one('linear',+a.toFixed(4),+b.toFixed(4));}
+ for(const typ of ['radial','product','hyperbolic'])for(let k=step;k<=Math.max(maxFrequency,20);k+=step)one(typ,+k.toFixed(4),0);
+ for(const typ of ['bendx','bendy'])for(let a=0;a<=maxFrequency;a+=1)for(let b=-maxFrequency;b<=maxFrequency;b+=1)if(a||b)one(typ,a,b);
+ specs.sort((a,b)=>b.score-a.score);
+ const chosen=[],types={};for(const sp of specs){if(chosen.length>=28)break;if((types[sp.type]||0)>=12)continue;
+   if(chosen.some(d=>d.type===sp.type&&Math.abs(d.a-sp.a)<.4&&Math.abs(d.b-sp.b)<.4))continue;
+   types[sp.type]=(types[sp.type]||0)+1;chosen.push(sp);
+ }
+ // Always keep a few candidates of each shape when the global peak is misleading
+ for(const type of ['linear','radial','product','bendx','bendy','hyperbolic']){
+  let n=chosen.filter(d=>d.type===type).length;
+  for(const sp of specs){if(n>=3)break;if(sp.type!==type||chosen.includes(sp))continue;chosen.push(sp);n++;}
+ }
+ return chosen;
+}
+function fitLogistic(data,d,opts={}){
+ const n=data.length;let w=[0,0,0,0,0];if(!n)return w;
+ const v=data.map(row=>{const p=phase(d,row.x,row.y);return [1,Math.sin(p),Math.cos(p),row.x,row.y,row.label]});
+ const steps=opts.steps??380, rate=opts.learningRate??1.3,lambda=opts.lambda??.009;
+ for(let iteration=0;iteration<steps;iteration++){
+   const g=[0,0,0,0,0];for(const z of v){let raw=0;for(let j=0;j<5;j++)raw+=w[j]*z[j];raw=Math.max(-25,Math.min(25,raw));const p=1/(1+Math.exp(-raw)),delta=p-z[5];for(let j=0;j<5;j++)g[j]+=delta*z[j];}
+   for(let j=0;j<5;j++){const regular=j===0?0:lambda*w[j];w[j]-=(rate/Math.sqrt(1+iteration*.004))*(g[j]/n+regular);}
+ }
+ return w;
+}
+function spectralPredictOne(d,w,x0,y0){const p=phase(d,x0,y0);return +(w[0]+w[1]*Math.sin(p)+w[2]*Math.cos(p)+w[3]*x0+w[4]*y0>0);}
+function trainAcc(data, fn){let hits=0;for(const row of data)hits+=(fn(row.x,row.y)===row.label);return hits/Math.max(1,data.length);}
+function trueAcc(data, fn){let hits=0;for(const row of data)hits+=(fn(row.x,row.y)===row.truth);return hits/Math.max(1,data.length);}
+function logisticLoss(data,d,w){let loss=0;for(const row of data){const p=phase(d,row.x,row.y);const z=w[0]+w[1]*Math.sin(p)+w[2]*Math.cos(p)+w[3]*row.x+w[4]*row.y;loss+=Math.log1p(Math.exp(-Math.abs(z)))+Math.max(z,0)-row.label*z;}return loss/Math.max(1,data.length);}
+function spectralTree(d,w){const base=basisAst(d.type),p=[];
+ if(Math.abs(d.a)>1e-9)p.push(mul(c(d.a),base[0]));if(Math.abs(d.b)>1e-9)p.push(mul(c(d.b),base[1]));
+ const theta=sumParts(p),out=[];
+ if(Math.abs(w[0])>1e-6)out.push(c(w[0]));
+ if(Math.abs(w[1])>1e-6)out.push(mul(c(w[1]),{op:'sin',a:theta}));
+ if(Math.abs(w[2])>1e-6)out.push(mul(c(w[2]),{op:'cos',a:theta}));
+ if(Math.abs(w[3])>1e-6)out.push(mul(c(w[3]),x));
+ if(Math.abs(w[4])>1e-6)out.push(mul(c(w[4]),y));
+ return sumParts(out);
+}
+function refine(train,orig){ // optimize frequency locally using *training loss only*, not test/validation
+ let d={...orig},w=fitLogistic(train,d,{steps:200}),best=logisticLoss(train,d,w);
+ for(const delta of [.45,.22,.11]){
+   for(let i=0;i<3;i++){
+    let moved=false;for(const [da,db] of [[delta,0],[-delta,0],[0,delta],[0,-delta]]){
+      if(d.type==='radial'||d.type==='product'||d.type==='hyperbolic'){if(db)continue;}
+      const trial={...d,a:d.a+da,b:d.b+db};if(Math.abs(trial.a)>72||Math.abs(trial.b)>72)continue;
+      const tw=fitLogistic(train,trial,{steps:150});const loss=logisticLoss(train,trial,tw);
+      if(loss<best-0.00001){d=trial;w=tw;best=loss;moved=true;}
+    }if(!moved)break;
+   }
+ }
+ return {d,w:fitLogistic(train,d)};
+}
+function periodicLearner(train,validation,opts={}){
+ const specs=spectralCandidates(train,opts);
+ const preliminary=specs.map(d=>{const w=fitLogistic(train,d,{steps:250});return {d,w,loss:logisticLoss(train,d,w)};}).sort((a,b)=>a.loss-b.loss);
+ const finalists=preliminary.slice(0,Math.max(2,opts.refineTop??5));
+ const fitted=finalists.map(t=>refine(train,t.d));
+ const all=fitted.concat(preliminary.slice(5,10));
+ let best=null;for(const {d,w} of all){const pred=(x,y)=>spectralPredictOne(d,w,x,y);
+   const acc=trainAcc(validation,pred),tr=trainAcc(train,pred),simplicity=0.0004*(Math.abs(d.a)+Math.abs(d.b));
+   const objective=0.84*acc+0.16*tr-simplicity;
+   if(!best||objective>best.objective){const tree=spectralTree(d,w);best={name:'주기·기하 구조 탐색',kind:'periodic',pred,predict:pred,tree,fit:{threshold:0,right:true},expression:G.expr(tree),frequency:d,weights:w,training:tr,validation:acc,objective};}
+ }
+ return best;
+}
+// Gaussian RBF kernel ridge classifier via small linear system (n<=400).
+function ridgeSolve(A,y){const n=y.length;const x=new Float64Array(n),L=new Float64Array(n*n);
+ for(let i=0;i<n;i++)for(let j=0;j<=i;j++){let v=A[i*n+j];for(let k=0;k<j;k++)v-=L[i*n+k]*L[j*n+k];if(i===j)L[i*n+j]=Math.sqrt(Math.max(1e-8,v));else L[i*n+j]=v/L[j*n+j];}
+ const z=new Float64Array(n);for(let i=0;i<n;i++){let v=y[i];for(let k=0;k<i;k++)v-=L[i*n+k]*z[k];z[i]=v/L[i*n+i];}
+ for(let i=n-1;i>=0;i--){let v=z[i];for(let k=i+1;k<n;k++)v-=L[k*n+i]*x[k];x[i]=v/L[i*n+i];}
+ return x;
+}
+function kernelLearner(train,validation,opts={}){const n=train.length;if(!n)return null;
+ const distances=[];for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)distances.push((train[i].x-train[j].x)**2+(train[i].y-train[j].y)**2);
+ distances.sort((a,b)=>a-b);const median=distances[Math.floor(distances.length/2)]||1;
+ const candidates=[];
+ for(const scale of [.055,.18,.55,1.5]){const bw2=Math.max(.004,median*scale),A=new Float64Array(n*n);for(let i=0;i<n;i++)for(let j=0;j<=i;j++){const r2=(train[i].x-train[j].x)**2+(train[i].y-train[j].y)**2;const v=Math.exp(-r2/bw2)+(i===j?.08:0);A[i*n+j]=A[j*n+i]=v;}
+  const target=new Float64Array(train.map(d=>2*d.label-1)),alpha=ridgeSolve(A,target);
+  const pred=(x,y)=>{let score=0;for(let i=0;i<n;i++){const d=train[i],dist=(d.x-x)**2+(d.y-y)**2;score+=alpha[i]*Math.exp(-dist/bw2);}return +(score>0)};
+  const acc=trainAcc(validation,pred);candidates.push({name:'국소 커널 기억',kind:'kernel',predict:pred,expression:`RBF kernel · bandwidth²=${bw2.toFixed(3)}`,training:trainAcc(train,pred),validation:acc,objective:.84*acc+.16*trainAcc(train,pred)-.006,nSupport:n,bw2});
+ }return candidates.sort((a,b)=>b.objective-a.objective)[0];}
+
+// RAMANUJAN 01 · 구조 엔진 — adaptive wide-band spectral search.
+// No access to ground-truth rules or test labels. Candidate scoring uses
+// training labels, and the final model is selected using held-out validation.
+// Scans generic plane-wave hypotheses beyond the original ±16 frequency limit.
+function wideBandCandidates(train,opts={}){
+ const maxF=opts.wideMaxFrequency??58, step=opts.wideStep??.5;
+ const upper=Math.round(maxF/step), n=train.length, keep=opts.wideKeep??32;
+ const centered=train.map(row=>2*row.label-1);
+ const shortlist=[];
+ // Remove the class-average component. Helps reject spurious modes in unbalanced data.
+ const avg=centered.reduce((a,b)=>a+b,0)/Math.max(1,n);
+ const labels=centered.map(z=>z-avg);
+ for(let ai=0;ai<=upper;ai++){
+   const a=+(ai*step).toFixed(5);
+   for(let bi=-upper;bi<=upper;bi++){
+     if(ai===0&&bi<=0)continue;
+     const b=+(bi*step).toFixed(5);
+     if(Math.hypot(a,b)<16.5)continue;  // Existing low-band scan handles these.
+     let sy=0,cy=0,ss=0,cc=0;
+     for(let i=0;i<n;i++){
+       const p=a*train[i].x+b*train[i].y;
+       const sn=Math.sin(p),cs=Math.cos(p);
+       sy+=labels[i]*sn;cy+=labels[i]*cs;
+       ss+=sn*sn;cc+=cs*cs;
+     }
+     const score=(sy*sy/(ss+TINY)+cy*cy/(cc+TINY))/Math.max(1,n);
+     if(shortlist.length===keep&&score<=shortlist[shortlist.length-1].score)continue;
+     const entry={type:'linear',a,b,score};
+     let ix=0;while(ix<shortlist.length&&shortlist[ix].score>score)ix++;
+     shortlist.splice(ix,0,entry);if(shortlist.length>keep)shortlist.pop();
+   }
+ }
+ // Diversity: keep separated frequency peaks so the refinement does not
+ // waste all restarts on one local maximum.
+ const diverse=[];
+ for(const d of shortlist){
+   if(diverse.some(q=>Math.hypot(q.a-d.a,q.b-d.b)<1.0))continue;
+   diverse.push(d);if(diverse.length>=10)break;
+ }
+ return diverse;
+}
+function wideBandLearner(train,validation,opts={}){
+ const hypotheses=wideBandCandidates(train,opts);
+ let best=null;
+ for(const initial of hypotheses){
+   const fit=refine(train,initial);  // local coefficient tuning
+   const d=fit.d,w=fit.w;
+   const pred=(x,y)=>spectralPredictOne(d,w,x,y);
+   const acc=trainAcc(validation,pred),tr=trainAcc(train,pred);
+   // Penalty controls high-frequency hypothesis explosion when data are sparse.
+   const complexityPenalty=.0012*(Math.abs(d.a)+Math.abs(d.b))/20;
+   const objective=.84*acc+.16*tr-complexityPenalty-.003;
+   if(!best||objective>best.objective){
+     const tree=spectralTree(d,w);
+     best={name:'광대역 주기 구조 탐색',kind:'wide_spectral',predict:pred,pred,tree,fit:{threshold:0,right:true},expression:G.expr(tree),frequency:d,weights:w,training:tr,validation:acc,objective};
+   }
+ }
+ return best;
+}
+
+function logisticLearner(train,validation){const linear=G.fitLinear(train);const pred=(x,y)=>linear.predict(x,y);const val=trainAcc(validation,pred);return {kind:'linear',name:'선형 규칙',predict:pred,expression:`선형 경계`,training:trainAcc(train,pred),validation:val,objective:.84*val+.16*trainAcc(train,pred)};}
+function gpLearner(train,validation,opts={}){const run=G.evolveSession({seed:opts.seed??123,train,validation,population:opts.population??110,macro:opts.macro??[],seedExpressions:opts.seedExpressions??[]});for(let i=0;i<(opts.generations??20);i++)run.generation();const b=run.best,sp=G.asSymbol(b);const pred=(x,y)=>G.predict(sp,x,y);const val=trainAcc(validation,pred);return {kind:'gp',name:'진화적 기호 수식',predict:pred,expression:G.expr(b.tree),tree:G.clone(b.tree),fit:b.fit,training:trainAcc(train,pred),validation:val,objective:.84*val+.16*trainAcc(train,pred)-.003,history:run.history};}
+function fitAdaptive(train,validation,opts={}){
+ const periodic=periodicLearner(train,validation,opts),kernel=kernelLearner(train,validation,opts),linear=logisticLearner(train,validation);
+ const gp=opts.skipGP?null:gpLearner(train,validation,opts);
+ const candidates=[periodic,kernel,linear,gp].filter(Boolean);
+ candidates.sort((a,b)=>b.objective-a.objective);
+ // Only broaden the search when the initial hypothesis families fail validation.
+ // This trigger uses observed training/validation data, NEVER the hidden rule.
+ const initial=candidates[0];
+ if(opts.enableWide!==false && initial.validation < (opts.wideTrigger??.84)){
+   const wide=wideBandLearner(train,validation,opts);
+   if(wide)candidates.push(wide);
+ }
+ candidates.sort((a,b)=>b.objective-a.objective);
+ const best=candidates[0];
+ const reliable=best.validation>=.75;
+ return {best,candidates,reliable,explanation:`${best.name} 선택 · 내부 검증 ${(100*best.validation).toFixed(1)}% · ${reliable?'잠정적 적합':'규칙 미확인'}`,predict:(x,y)=>best.predict(x,y)};
+}
+return {fitAdaptive,periodicLearner,kernelLearner,logisticLearner,gpLearner,spectralCandidates,wideBandLearner,wideBandCandidates,trainAcc,trueAcc,evalPhase:phase,G};
+});
+
+</script>
+<script>
+(()=>{'use strict';
+const G=globalThis.GENESIS5,A=globalThis.GENESIS_ADAPTIVE,$=id=>document.getElementById(id);
+const el={source:$('source'),target:$('target'),count:$('count'),gens:$('gens'),seed:$('seed'),region:$('region'),noise:$('noise'),discover:$('discover'),save:$('save'),clear:$('clear'),transfer:$('transfer'),reset:$('reset'),export:$('export'),quick:$('quick'),status:$('status')};
+let currentSource=null,library=null,experiment=null,busy=false;
+const pop=100,sourceGens=48;
+function settings(){return {source:el.source.value,target:el.target.value,n:parseInt(el.count.value,10),gens:parseInt(el.gens.value,10),seed:(parseInt(el.seed.value,10)||1),region:el.region.value,noise:Number(el.noise.value)};}
+function percent(v){return (v*100).toFixed(1)+'%';}
+function notify(s){el.status.textContent=s;}
+function lock(v){busy=v;el.discover.disabled=v;el.transfer.disabled=v||!library;el.save.disabled=v||!currentSource;el.reset.disabled=v;el.quick.disabled=v;el.clear.disabled=v;el.export.disabled=v||!experiment;['source','target','count','gens','seed','region','noise'].forEach(id=>$(id).disabled=v);}
+function nextFrame(){return new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));}
+function blank(canvasId,message){const c=$(canvasId),ctx=c.getContext('2d');ctx.fillStyle='#172f40';ctx.fillRect(0,0,c.width,c.height);ctx.textAlign='center';ctx.fillStyle='#a5becb';ctx.font='12px sans-serif';ctx.fillText(message,c.width/2,c.height/2);}
+function paint(canvasId,fn){const c=$(canvasId),ctx=c.getContext('2d'),size=140,tmp=document.createElement('canvas');tmp.width=size;tmp.height=size;const t=tmp.getContext('2d');const img=t.createImageData(size,size);
+for(let j=0;j<size;j++)for(let i=0;i<size;i++){const x=-1+2*(i+.5)/size,y=1-2*(j+.5)/size;const q=fn(x,y),k=4*(j*size+i);const col=q?[39,112,106]:[116,79,64];img.data[k]=col[0];img.data[k+1]=col[1];img.data[k+2]=col[2];img.data[k+3]=255;}
+t.putImageData(img,0,0);ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,c.width,c.height);ctx.drawImage(tmp,0,0,c.width,c.height);ctx.strokeStyle='#ffffff18';ctx.beginPath();ctx.moveTo(140,0);ctx.lineTo(140,280);ctx.moveTo(0,140);ctx.lineTo(280,140);ctx.stroke();}
+function mapReset(){paint('truth',G.tasks[el.target.value].fn);blank('cold','예측 대기');blank('warm','예측 대기');blank('adaptive','예측 대기');}
+function plot(a=[],b=[]){const c=$('chart'),ctx=c.getContext('2d');const W=c.width,H=c.height;ctx.clearRect(0,0,W,H);ctx.strokeStyle='#4a6071';ctx.lineWidth=1;ctx.font='11px sans-serif';ctx.fillStyle='#98b6c7';
+for(let j=0;j<=4;j++){let y=12+(H-30)*j/4;ctx.beginPath();ctx.moveTo(34,y);ctx.lineTo(W-6,y);ctx.stroke();ctx.fillText((100-25*j)+'',4,y+4);}
+for(const [arr,col] of [[a,'#86bef2'],[b,'#6de3c0']]){if(!arr.length)continue;ctx.strokeStyle=col;ctx.lineWidth=2.2;ctx.beginPath();arr.forEach((v,i)=>{const x=35+(W-46)*(i/Math.max(1,Math.max(a.length,b.length)-1)),y=12+(H-30)*(1-v);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();}}
+function reset(keepSettings=true){if(busy)return;currentSource=null;library=null;experiment=null;$('sourceFormula').textContent='아직 발견된 수식 없음';$('sourceMeta').textContent='학습 대기';$('macroName').textContent='저장된 연산 없음';$('macroFormula').textContent='M₁(x,y) = ?';$('macroInfo').textContent='정의가 등록되면 다음 문제에서 새로운 후보 연산으로 사용돼.';$('transferFormula').textContent='두 모델의 발견한 수식을 비교할 수 있어.';$('targetMeta').textContent='비교 대기';$('coldExpr').textContent=$('warmExpr').textContent=$('adaptiveExpr').textContent='—';['knnAcc','coldAcc','warmAcc','adaptiveAcc','replayAcc','delta'].forEach(id=>$(id).textContent='—');$('deltaMsg').textContent='다른 시드로 반복해야 의미 있는 비교가 가능해.';$('coldLabel').textContent=$('warmLabel').textContent=$('adaptiveLabel').textContent='아직 탐색 전';$('discoverBar').style.width='0%';$('transferBar').style.width='0%';$('progressInfo').textContent='0세대';plot();el.save.disabled=true;el.transfer.disabled=true;el.export.disabled=true;notify('준비 완료. ① 규칙 발견부터 시작해.');mapReset();}
+async function discover(){if(busy)return;const s=settings();currentSource=null;library=null;experiment=null;el.save.disabled=true;el.transfer.disabled=true;lock(true);try{
+const dataset=G.partition({task:s.source,samples:s.n},s.seed,s.noise,s.region);const run=G.evolveSession({seed:s.seed+11,train:dataset.train,validation:dataset.validation,population:pop});
+for(let k=0;k<sourceGens;k++){run.generation();if(k%3===2||k===sourceGens-1){$('discoverBar').style.width=(100*(k+1)/sourceGens)+'%';$('sourceMeta').textContent='원본 규칙 탐색 중 · '+(k+1)+' / '+sourceGens+'세대';await nextFrame();}}
+const discovered=A.fitAdaptive(dataset.train,dataset.validation,{seed:s.seed+11,population:pop,generations:Math.max(10,Math.floor(sourceGens/3))});
+const symbols=discovered.candidates.filter(q=>q.tree);
+const bestSymbol=symbols[0];
+currentSource={tree:G.clone(bestSymbol.tree),acc:A.trueAcc(dataset.test,bestSymbol.predict),source:s.source,seed:s.seed,sample:s.n,method:bestSymbol.name};$('sourceFormula').textContent='z = '+G.expr(run.best.tree);$('sourceMeta').textContent='관측 '+s.n+'개 · '+currentSource.method+' · 독립 시험 정확도 '+percent(currentSource.acc);notify('원본 문제에서 표현식을 발견했어. ② 연산 등록을 누르면 다음 문제에서 사용할 수 있어.');
+}catch(e){notify('오류: '+e.message);console.error(e)}finally{lock(false);}}
+function save(){if(!currentSource||busy)return;library={id:1,body:G.clone(currentSource.tree),source:currentSource.source};$('macroName').textContent='M₁ · 학습된 합성 연산 등록 완료';$('macroFormula').textContent='M₁(x,y) = '+G.expr(library.body);$('macroInfo').textContent='압축된 크기: 연산 트리 1노드 · 원래 정의 크기 '+G.expandedSize(library.body)+'노드 (정의 저장 비용 별도)';el.transfer.disabled=false;notify('M₁을 저장했어. 같은 수식을 더 짧게 참조하고 새 문제에서 조합할 수 있어.');}
+async function transfer(){if(!library||busy)return;const s=settings();experiment=null;lock(true);try{
+ const dataset=G.partition({task:s.target,samples:s.n},s.seed+4000,s.noise,s.region);
+ const config={seed:s.seed+300,train:dataset.train,validation:dataset.validation,population:pop};
+ const cold=G.evolveSession(config),replay=G.evolveSession({...config,seedExpressions:[library.body]}),warm=G.evolveSession({...config,macro:[library]});
+ const ca=[],wa=[];for(let i=0;i<s.gens;i++){
+  cold.generation();replay.generation();warm.generation();ca.push(cold.best.validation);wa.push(warm.best.validation);
+  $('transferBar').style.width=(100*(i+1)/s.gens)+'%';$('progressInfo').textContent=(i+1)+' / '+s.gens+'세대';plot(ca,wa);
+  if(i%2===1||i===s.gens-1)await nextFrame();
+ }
+ const adaptive=A.fitAdaptive(dataset.train,dataset.validation,{seed:s.seed+300, population:pop,generations:s.gens,macro:[library]});const aa=A.trueAcc(dataset.test,adaptive.predict);
+ const knn=G.knn(dataset.train.concat(dataset.validation));const ac=G.accuracy(G.asSymbol(cold.best),dataset.test),ar=G.accuracy(G.asSymbol(replay.best),dataset.test),aw=G.accuracy(G.asSymbol(warm.best),dataset.test),ak=G.modelAcc(knn,dataset.test);
+ experiment={...s,cold:ac,replay:ar,warm:aw,adaptive:aa,adaptiveKind:adaptive.best.kind,adaptiveExpr:adaptive.best.expression,knn:ak,sourceAcc:currentSource.acc,sourceExpr:G.expr(currentSource.tree),coldExpr:G.expr(cold.best.tree),warmExpr:G.expr(warm.best.tree),coldHistory:ca,warmHistory:wa};
+ $('adaptiveAcc').textContent=percent(aa);$('coldAcc').textContent=percent(ac);$('warmAcc').textContent=percent(aw);$('knnAcc').textContent=percent(ak);$('replayAcc').textContent=percent(ar);
+ $('delta').textContent=(aa>=ac?'+':'')+((aa-ac)*100).toFixed(1)+'%p';$('delta').style.color=aa>ac?'var(--aqua)':aa<ac?'var(--orange)':'var(--text)';
+ $('deltaMsg').textContent=(adaptive.best.validation<.75?'⚠ 관측에서 신뢰할 규칙을 발견하지 못했어. ':'')+'적응형은 '+adaptive.best.name+' 선택 (검증 '+percent(adaptive.best.validation)+'). 이전 연산(M₁) 효과는 별도 점수를 참고해.';
+ $('targetMeta').textContent='새 세계 · 관측 '+s.n+'개 · '+s.gens+'세대';$('transferFormula').textContent='M₁ = '+G.expr(library.body);
+ $('coldExpr').textContent='z = '+G.expr(cold.best.tree);$('warmExpr').textContent='z = '+G.expr(warm.best.tree);$('adaptiveExpr').textContent=adaptive.best.name+' · '+adaptive.best.expression;
+ $('coldLabel').textContent='정확도 '+percent(ac);$('warmLabel').textContent='정확도 '+percent(aw);$('adaptiveLabel').textContent=(adaptive.reliable?'정확도 ':'⚠ 규칙 미확인 · 정확도 ')+percent(aa);
+ paint('cold',(x,y)=>G.predict(G.asSymbol(cold.best),x,y));paint('warm',(x,y)=>G.predict(G.asSymbol(warm.best),x,y));paint('adaptive',adaptive.predict);
+ notify('전이 비교 완료. 동일한 새 문제의 관측으로 두 모델을 학습했어. 결과를 여러 시드로 반복해봐.');
+ }catch(e){console.error(e);notify('오류: '+e.message)}finally{lock(false);}}
+
+async function quick(){if(busy)return;const s=settings();experiment=null;lock(true);try{
+  const data=G.partition({task:s.target,samples:s.n},s.seed+4000,s.noise,s.region);
+  const baseline=G.evolveSession({seed:s.seed+300,train:data.train,validation:data.validation,population:pop});
+  for(let i=0;i<s.gens;i++){baseline.generation(); if(i%4===0||i===s.gens-1){$('transferBar').style.width=(100*(i+1)/s.gens)+'%';await nextFrame();}}
+  const improve=A.fitAdaptive(data.train,data.validation,{seed:s.seed+300,population:pop,generations:s.gens,macro:library?[library]:[]});
+  const knn=G.knn(data.train.concat(data.validation));
+  const b=G.accuracy(G.asSymbol(baseline.best),data.test),a=A.trueAcc(data.test,improve.predict),k=G.modelAcc(knn,data.test);
+  $('coldAcc').textContent=percent(b);$('adaptiveAcc').textContent=percent(a);$('knnAcc').textContent=percent(k);
+  $('warmAcc').textContent='—';$('replayAcc').textContent='—';
+  $('coldExpr').textContent='z = '+G.expr(baseline.best.tree);$('adaptiveExpr').textContent=improve.best.name+' · '+improve.best.expression;$('warmExpr').textContent='연산 이전 실험을 실행하면 나타나.';
+  $('delta').textContent=(a>=b?'+':'')+((a-b)*100).toFixed(1)+'%p';$('delta').style.color=a>=b?'var(--aqua)':'var(--orange)';
+  $('deltaMsg').textContent=(improve.best.validation<.75?'⚠ 내부 검증에서 규칙 미확인. 예측 지도를 신뢰하지 말 것. 관측을 늘리거나 다른 표현을 시도해. ':'')+'모델 선택은 훈련/검증 데이터만 사용. 선택된 구조: '+improve.best.name+' (검증 '+percent(improve.best.validation)+')';
+  $('coldLabel').textContent='정확도 '+percent(b);$('adaptiveLabel').textContent=(improve.reliable?'정확도 ':'⚠ 규칙 미확인 · 정확도 ')+percent(a);$('warmLabel').textContent='전이 미실행';
+  $('targetMeta').textContent=G.tasks[s.target].title+' · 관측 '+s.n+'개 · '+s.gens+'세대';$('transferFormula').textContent='주기 패턴을 포함한 여러 후보 계열을 경쟁시켜 자동 선택 · 실패 시 광대역 탐색';
+  paint('truth',G.tasks[s.target].fn);paint('cold',(x,y)=>G.predict(G.asSymbol(baseline.best),x,y));paint('adaptive',improve.predict);blank('warm','전이 미실행');
+  $('progressInfo').textContent=s.gens+'세대';plot(baseline.history.map(h=>h.validation),[]);
+  experiment={...s,source:'quick',cold:b,adaptive:a,adaptiveKind:improve.best.kind,adaptiveExpr:improve.best.expression,knn:k,sourceAcc:'',replay:'',warm:'',sourceExpr:'',coldExpr:G.expr(baseline.best.tree),warmExpr:''};
+  notify('적응 시험 완료. 단일 실행 결과이므로 시드를 바꿔 다시 시험해봐.');
+}catch(e){notify('오류: '+e.message);console.error(e)}finally{lock(false);}}
+
+function csv(){if(!experiment)return;const r=experiment;const rows=[['source','target','observations','generations','seed','source_test','knn_test','cold_test','replay_test','warm_test','adaptive_test','adaptive_method','source_expr','cold_expr','warm_expr'],[r.source,r.target,r.n,r.gens,r.seed,r.sourceAcc,r.knn,r.cold,r.replay,r.warm,r.adaptive,r.adaptiveKind,r.sourceExpr,r.coldExpr,r.warmExpr]];const t=rows.map(a=>a.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n');const blob=new Blob(['\ufeff'+t],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ramanujan01_geometry_result.csv';a.click();URL.revokeObjectURL(url);}
+el.quick.addEventListener('click',quick);el.discover.addEventListener('click',discover);el.save.addEventListener('click',save);el.transfer.addEventListener('click',transfer);el.clear.addEventListener('click',()=>{if(!busy){library=null;el.transfer.disabled=true;$('macroName').textContent='저장된 연산 없음';$('macroFormula').textContent='M₁(x,y) = ?';notify('합성 연산을 초기화했어. 새 연산을 등록할 수 있어.')}});el.reset.addEventListener('click',()=>reset());el.export.addEventListener('click',csv);
+['source','target','count','gens','seed','region','noise'].forEach(id=>$(id).addEventListener('change',()=>{reset();notify('설정이 바뀌었어. 새 시드와 환경에서 ①부터 시작해.')}));reset();
+})();
+
+</script>
+<script>
+/* RAMANUJAN 01 — sequence hypothesis synthesis & falsification.
+   The learner receives ONLY the observed (n, a_n) pairs; the oracle is used by
+   the browser AFTER a hypothesis is frozen, solely for out-of-sample tests.
+   Methods: sparse symbolic basis construction, polynomial extrapolation,
+   periodic templates, and linear recurrence induction.
+   All operators/families are human-defined: this is NOT automatic proof.
+*/
+(function(root,factory){const v=factory();if(typeof module!=='undefined'&&module.exports)module.exports=v;root.RAMANUJAN_MATH=v;})(typeof globalThis!=='undefined'?globalThis:this,function(){'use strict';
+ const tasks={
+  squares:{name:'제곱수',description:'자연수의 제곱',oracle:n=>n*n},
+  triangular:{name:'삼각수',description:'1부터 n까지의 합',oracle:n=>n*(n+1)/2},
+  cubes:{name:'세제곱',description:'세제곱 수열',oracle:n=>n*n*n},
+  fibonacci:{name:'피보나치',description:'앞 두 항의 합',oracle:n=>{let a=1,b=1;for(let i=3;i<=n;i++){const v=a+b;a=b;b=v;}return n===1?1:b;}},
+  geometric:{name:'기하급수',description:'2의 거듭제곱',oracle:n=>Math.pow(2,n)},
+  alternating:{name:'홀짝 결합',description:'다항식 + 교대 부호',oracle:n=>n*n+(n%2?-1:1)},
+  periodic:{name:'3주기 순환',description:'숨겨진 주기 3의 수열',oracle:n=>[2,-1,4][(n-1)%3]},
+  trap:{name:'반례 함정',description:'12항 이후 규칙이 바뀌는 수열',oracle:n=>n<=12?n*n:n*n+30},
+  prime:{name:'소수 수열',description:'단순 규칙으로 설명하기 어려운 경우',oracle:n=>{let k=0,t=1;while(k<n){t++;let p=true;for(let j=2;j*j<=t;j++)if(t%j===0){p=false;break;}if(p)k++;}return t;}},
+  custom:{name:'직접 입력',description:'외부 정답 없이 가설만 생성',oracle:null}
+ };
+ const basis=[
+  {id:'one',label:'1',f:n=>1,cost:1},
+  {id:'n',label:'n',f:n=>n,cost:1},
+  {id:'n2',label:'n²',f:n=>n*n,cost:2},
+  {id:'n3',label:'n³',f:n=>n*n*n,cost:3},
+  {id:'n4',label:'n⁴',f:n=>Math.pow(n,4),cost:5},
+  {id:'alt',label:'(-1)ⁿ',f:n=>n%2?-1:1,cost:3},
+  {id:'pow2',label:'2ⁿ',f:n=>Math.pow(2,n),cost:4},
+  {id:'pow3',label:'3ⁿ',f:n=>Math.pow(3,n),cost:5}
+ ];
+ function combinations(arr,max=3){const out=[];function run(start,current){if(current.length){out.push([...current]);}if(current.length>=max)return;for(let i=start;i<arr.length;i++){current.push(arr[i]);run(i+1,current);current.pop();}}run(0,[]);return out;}
+ function solve(A,b){const n=b.length,M=A.map((r,i)=>r.concat([b[i]]));for(let c=0;c<n;c++){let mx=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[mx][c]))mx=r;if(Math.abs(M[mx][c])<1e-9)return null;[M[c],M[mx]]=[M[mx],M[c]];const p=M[c][c];for(let j=c;j<=n;j++)M[c][j]/=p;for(let r=0;r<n;r++){if(r===c)continue;const fac=M[r][c];for(let j=c;j<=n;j++)M[r][j]-=fac*M[c][j];}}return M.map(r=>r[n]);}
+ // Fit on normalized features for numerical stability (n up to 18 in default UI).
+ function regression(points,fs){const p=fs.length;const scale=fs.map(f=>Math.max(1,...points.map(pt=>Math.abs(f(pt.n))))), X=points.map(pt=>fs.map((f,i)=>f(pt.n)/scale[i]));const A=Array.from({length:p},()=>Array(p).fill(0)),b=Array(p).fill(0);
+  for(let k=0;k<points.length;k++)for(let i=0;i<p;i++){b[i]+=X[k][i]*points[k].value;for(let j=0;j<p;j++)A[i][j]+=X[k][i]*X[k][j];}
+  const coef=solve(A,b);return coef?.map((a,i)=>a/scale[i])||null;
+ }
+ function nice(x){if(!Number.isFinite(x))return 'NaN';if(Math.abs(x)<1e-9)return '0';for(const d of [1,2,3,4,5,6,8,10,12,16,24]){const n=Math.round(x*d);if(Math.abs(x-n/d)<1e-7)return d===1?''+n:`${n}/${d}`;}return String(+x.toFixed(4));}
+ function expression(terms,coef){const parts=[];for(let i=0;i<coef.length;i++){if(Math.abs(coef[i])<1e-8)continue;const c=nice(coef[i]),v=terms[i].label;parts.push(v==='1'?c:((c==='1'?'':c==='-1'?'-':c+'·')+v));}return parts.length?parts.join(' + ').replace(/\+ -/g,'− '):'0';}
+ function quality(points,pred){const errors=points.map(p=>pred(p.n)-p.value);const scale=Math.max(1,...points.map(p=>Math.abs(p.value)));const rmse=Math.sqrt(errors.reduce((s,e)=>s+e*e,0)/errors.length);return {rmse,relative:rmse/scale,exact:errors.every(e=>Math.abs(e)<1e-5)};}
+ function hypothesize(observed){if(!Array.isArray(observed)||observed.length<5)throw Error('최소 5개 관측이 필요합니다.');
+  const points=[...observed].sort((a,b)=>a.n-b.n).map(p=>({n:Number(p.n),value:Number(p.value)}));
+  if(points.some(p=>!Number.isInteger(p.n)||p.n<1||!Number.isFinite(p.value)))throw Error('자연수 인덱스와 유한한 수열값만 입력할 수 있습니다.');
+  if(new Set(points.map(p=>p.n)).size!==points.length)throw Error('중복 인덱스가 있습니다.');
+  const candidates=[];
+  function offer(kind,formula,predict,complexity,detail){const q=quality(points,predict);if(!Number.isFinite(q.relative))return;candidates.push({kind,formula,predict,complexity,...q,score:q.relative+complexity*.002,detail});}
+  // Symbolic library search: basis terms combined by sparse linear combinations.
+  for(const ids of combinations(basis,3)){
+   if(ids.length>points.length-2)continue;
+   const coeffs=regression(points,ids.map(t=>t.f));if(!coeffs)continue;
+   const pred=n=>ids.reduce((sum,t,i)=>sum+coeffs[i]*t.f(n),0);
+   const active=ids.filter((t,i)=>Math.abs(coeffs[i])>1e-7);
+   if(!active.length)continue;
+   const cost=active.reduce((s,t)=>s+t.cost,0)+active.length;
+   offer('symbolic',`aₙ = ${expression(ids,coeffs)}`,pred,cost,`기초 연산을 조합한 ${active.length}항 기호식`);
+  }
+  // Periodic structural proposal: only if each residue has >=2 observations.
+  for(let period=2;period<=Math.min(7,Math.floor(points.length/2));period++){
+   const buckets=Array.from({length:period},()=>[]);
+   for(const p of points)buckets[(p.n-1)%period].push(p.value);
+   if(buckets.some(b=>b.length<2))continue;
+   const vals=buckets.map(b=>b.reduce((a,c)=>a+c,0)/b.length);
+   offer('periodic',`aₙ = P[(n−1) mod ${period}], P=[${vals.map(nice).join(', ')}]`,n=>vals[(n-1)%period],4+period,`주기 ${period}의 순환 가설`);
+  }
+  // Recurrence: a(n) = b + c1*a(n-1) [+ c2*a(n-2)].
+  // Prediction uses only initially observed seeds, never future oracle values.
+  const isConsecutive=points.every((p,i)=>p.n===i+1);
+  if(isConsecutive){for(const order of [1,2]){
+   if(points.length<order+5)continue;
+   // Long exponential sequences make unscaled normal equations ill-conditioned.
+   // Fit on a bounded early window, then validate against ALL observed terms.
+   // Never let later large Fibonacci values destabilize coefficients already
+   // supported by the initial data.
+   const rows=points.slice(order,Math.min(points.length,12)).map(p=>({n:p.n,value:p.value}));
+   const raw=regression(rows,[()=>1,...Array.from({length:order},(_,j)=>n=>points[n-2-j].value)]);
+   if(!raw)continue;
+   function snap(v){for(const d of [1,2,3,4,5,6,8,10,12,16,24]){const k=Math.round(v*d)/d;if(Math.abs(v-k)<1e-6*Math.max(1,Math.abs(v)))return k;}return v;}
+   const rounded=raw.map(snap);
+   const seeds=points.slice(0,order).map(p=>p.value);
+   const makePred=coef=>n=>{if(!Number.isInteger(n)||n<1)return NaN;if(n<=order)return seeds[n-1];const v=[...seeds];for(let j=order+1;j<=n;j++){let a=coef[0];for(let k=1;k<=order;k++)a+=coef[k]*v[j-1-k];if(!Number.isFinite(a)||Math.abs(a)>1e70)return NaN;v.push(a);}return v[n-1];};
+   const rawPred=makePred(raw),roundPred=makePred(rounded);
+   const rawQ=quality(points,rawPred),roundQ=quality(points,roundPred);
+   const roundedFits=points.every(pt=>Math.abs(roundPred(pt.n)-pt.value)<=1e-8*Math.max(1,Math.abs(pt.value)));
+   // A simple rational coefficient is preferable only if ALL observed terms
+   // support it; otherwise preserve the numerical fit.
+   const coef=roundedFits?rounded:raw;
+   const pred=roundedFits?roundPred:rawPred;
+   const rhs=coef.slice(1).map((c,i)=>`${nice(c)}·aₙ₋${i+1}`);
+   if(Math.abs(coef[0])>1e-7)rhs.push(nice(coef[0]));
+   offer('recurrence',`aₙ = ${rhs.join(' + ').replace(/\+ -/g,'− ')}  (n>${order})`,pred,4+order*2,`${order}차 선형 점화식`);
+  }}
+  // exact first, then simplicity, with numerical error kept nonzero.
+  candidates.sort((a,b)=>Number(b.exact)-Number(a.exact)||(a.exact?(a.complexity-b.complexity):(a.score-b.score))||a.rmse-b.rmse);
+  return {best:candidates[0],runners:candidates.slice(1,7),candidateCount:candidates.length,observed:points};
+ }
+ function falsify(hypothesis,oracle,start,end){if(typeof oracle!=='function')return {status:'unavailable',checked:0};
+  for(let n=start;n<=end;n++){const actual=oracle(n),predicted=hypothesis.predict(n);if(!Number.isFinite(predicted)||Math.abs(actual-predicted)>1e-4*Math.max(1,Math.abs(actual)))return {status:'counterexample',n,actual,predicted,checked:n-start+1};}
+  return {status:'no_counterexample_in_range',checked:Math.max(0,end-start+1),start,end};
+ }
+ function preview(hypothesis,start,count=6){return Array.from({length:count},(_,i)=>{const n=start+i;return {n,pred:hypothesis.predict(n)};});}
+ return {tasks,hypothesize,falsify,preview,nice,regression};
+});
+
+</script>
+<script>
+
+(()=>{'use strict';
+ const M=globalThis.RAMANUJAN_MATH, $=id=>document.getElementById(id);
+ const state={data:null,learned:null,result:null,task:'trap',manual:null,failedAt:null,version:0};
+ const fmt=n=>!Number.isFinite(n)?'발산':Math.abs(n)>1e10?n.toExponential(2):Math.abs(n-Math.round(n))<1e-6?String(Math.round(n)):String(+n.toFixed(3));
+ function setTab(name){const seq=name==='seq';$('seqLab').hidden=!seq;$('geoLab').hidden=seq;$('tabSeq').setAttribute('aria-selected',String(seq));$('tabGeo').setAttribute('aria-selected',String(!seq));}
+ $('tabSeq').onclick=()=>setTab('seq');$('tabGeo').onclick=()=>setTab('geo');
+ function updateInfo(){const key=$('seqTask').value,task=M.tasks[key];$('seqDescription').textContent=task.description+' · 현재 선택: '+task.name;$('customHolder').hidden=key!=='custom';}
+ function invalidate(){state.data=null;state.learned=null;state.result=null;state.failedAt=null;state.version=0;$('seqStatus').textContent='가설 생성 후에는 고정됩니다. 새 관측이 일치하면 유지하고, 반례가 나타나면 재탐색 버튼으로 갱신하세요.';$('seqFormula').textContent='aₙ = ?';$('seqType').textContent='가설 생성 전';$('seqNumbers').innerHTML='';$('seqPredictions').innerHTML='';$('seqAlternatives').innerHTML='<li>가설 생성 후 나타나.</li>';$('seqObsInfo').textContent='아직 관측하지 않음';$('seqCandidates').textContent=$('seqExact').textContent=$('seqRmse').textContent='—';$('seqMore').disabled=$('seqFalsify').disabled=$('seqExport').disabled=true;$('seqFalsifyResult').className='seq-warning';$('seqFalsifyResult').textContent='반례를 아직 검사하지 않았어. 관측 데이터와 미관측 데이터는 분리돼.';plot(null);}
+ function observations(){const task=$('seqTask').value;if(task==='custom'){const values=$('customSeq').value.split(/[,\s]+/).filter(Boolean).map(Number);if(values.length<5||values.some(v=>!Number.isFinite(v))||values.length>40)throw Error('최소 5개, 최대 40개의 유한한 숫자를 입력해줘.');return values.map((value,i)=>({n:i+1,value}));}const count=Number($('seqCount').value);return Array.from({length:count},(_,i)=>({n:i+1,value:M.tasks[task].oracle(i+1)}));}
+ function nodes(id,arr,field){$(id).replaceChildren(...arr.map(p=>{const div=document.createElement('div');div.className='seq-num';const sm=document.createElement('small'),b=document.createElement('b');sm.textContent='n='+p.n;b.textContent=fmt(p[field]);div.title='n='+p.n+' · '+fmt(p[field]);div.append(sm,b);return div;}));}
+ function plot(result){const c=$('seqChart'),ctx=c.getContext('2d'),W=c.width,H=c.height;ctx.clearRect(0,0,W,H);ctx.fillStyle='#0c2231';ctx.fillRect(0,0,W,H);if(!result)return;
+ const p=state.data,observed=p.length,end=observed+8,points=Array.from({length:end},(_,i)=>{const n=i+1;return {n,pred:result.predict(n),actual:i<observed?p[i].value:null};});
+ const vals=points.flatMap(q=>[q.pred,q.actual]).filter(Number.isFinite);if(!vals.length)return;let min=Math.min(...vals),max=Math.max(...vals);const span=Math.max(1,max-min);min-=span*.12;max+=span*.12;
+ const x=n=>34+(W-60)*(n-1)/(end-1),y=v=>H-24-(H-40)*(v-min)/(max-min);
+ ctx.strokeStyle='#29485c';ctx.lineWidth=1;ctx.font='11px sans-serif';ctx.fillStyle='#9fb7c5';for(let j=0;j<=4;j++){const yy=12+(H-35)*j/4;ctx.beginPath();ctx.moveTo(28,yy);ctx.lineTo(W-13,yy);ctx.stroke();}
+ ctx.strokeStyle='#f3b27c';ctx.lineWidth=2;ctx.beginPath();let started=false;for(const q of points){if(!Number.isFinite(q.pred))continue;const xx=x(q.n),yy=y(q.pred);started?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);started=true;}ctx.stroke();
+ for(let i=0;i<p.length;i++){const q=p[i];ctx.fillStyle='#73dfc2';ctx.beginPath();ctx.arc(x(q.n),y(q.value),4.1,0,Math.PI*2);ctx.fill();}
+ ctx.strokeStyle='#7bb1c9';ctx.setLineDash([4,4]);const edge=x(observed+.5);ctx.beginPath();ctx.moveTo(edge,0);ctx.lineTo(edge,H);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#a9c7d4';ctx.fillText('미관측 →',Math.min(edge+7,W-97),15);
+ }
+ function discover(){try{const obs=state.data&&state.task===$('seqTask').value?state.data:observations(),h=M.hypothesize(obs);state.data=obs;state.learned=h;state.result=null;state.failedAt=null;state.version+=1;state.task=$('seqTask').value;$('seqStatus').textContent=`가설 v${state.version} · 고정됨. '관측 +1'은 이 식을 자동으로 바꾸지 않습니다.`;
+ $('seqType').textContent=({symbolic:'기호식 조합',periodic:'주기 구조 가설',recurrence:'점화식 추론'})[h.best.kind]+' · '+h.best.detail;
+ $('seqFormula').textContent=h.best.formula;$('seqCandidates').textContent=h.candidateCount;$('seqExact').textContent=h.best.exact?'예 · 관측만':'아니오';$('seqRmse').textContent=fmt(h.best.rmse);$('seqObsInfo').textContent=obs.length+'개 관측 · 다음 항은 미확인';nodes('seqNumbers',obs.slice(-18),'value');nodes('seqPredictions',M.preview(h.best,obs.length+1,6),'pred');
+ const rivals=[],seen=new Set([h.best.formula]);for(const q of h.runners){if(seen.has(q.formula))continue;seen.add(q.formula);rivals.push(q);if(rivals.length>=4)break;}
+ $('seqAlternatives').replaceChildren(...rivals.map(q=>{const li=document.createElement('li'),code=document.createElement('code'),right=document.createElement('span');code.textContent=q.formula;right.textContent='RMSE '+fmt(q.rmse);li.append(code,right);return li;}));
+ $('seqMore').disabled=state.task==='custom';$('seqFalsify').disabled=state.task==='custom';$('seqExport').disabled=false;$('seqFalsifyResult').className='seq-warning';$('seqFalsifyResult').textContent=h.best.exact?'관측값에는 완벽히 부합해. 하지만 미래의 항에서도 참인지는 아직 몰라.':'관측값조차 완전히 설명하지 못했어. 강한 수학적 추측으로 취급하면 안 돼.';
+ plot(h.best);
+ }catch(e){$('seqFalsifyResult').textContent='오류: '+e.message;console.error(e);}}
+ function falsify(){if(!state.learned)return;const oracle=M.tasks[state.task].oracle;if(!oracle)return;const k=state.data.length,r=M.falsify(state.learned.best,oracle,k+1,Math.min(k+60,65));state.result=r;
+ if(r.status==='counterexample'){$('seqFalsifyResult').className='seq-warning';$('seqFalsifyResult').textContent=`반례 발견: n=${r.n}에서 예측 ${fmt(r.predicted)}, 실제 ${fmt(r.actual)}. ${r.checked}개 새 항을 검사했어. 이 가설은 반증됐어.`;}
+ else{$('seqFalsifyResult').className='seq-warning seq-good';$('seqFalsifyResult').textContent=`추가 ${r.checked}개 항에서 반례를 찾지 못했어. 이는 유한 범위의 검증 결과이지 무한한 항에 대한 증명이 아니야.`;}}
+ function addOne(){if(!state.learned||state.task==='custom')return;
+  try{
+   const n=state.data.length+1,actual=M.tasks[state.task].oracle(n);
+   const previous=state.learned.best,predicted=previous.predict(n);
+   const valid=Number.isFinite(predicted)&&Math.abs(predicted-actual)<=1e-8*Math.max(1,Math.abs(actual));
+   // Observe ONE new value, but keep the old model frozen.
+   state.data=[...state.data,{n,value:actual}];state.result=null;
+   if(!valid && state.failedAt===null)state.failedAt={n,actual,predicted,formula:previous.formula};
+   $('seqObsInfo').textContent=state.data.length+'개 관측 (새 값 '+fmt(actual)+')';
+   $('seqType').textContent=previous.detail+' · 가설 v'+state.version+' 유지';
+   $('seqFormula').textContent=previous.formula;
+   $('seqCandidates').textContent=state.learned.candidateCount;
+   const errors=state.data.map(p=>previous.predict(p.n)-p.value);
+   const err=errors.reduce((acc,e)=>acc+e*e,0)/errors.length;
+   $('seqExact').textContent=state.failedAt?'아니요 · 반례 발견':'예 · 지금까지 일치';
+   $('seqRmse').textContent=fmt(Math.sqrt(err));
+   nodes('seqNumbers',state.data.slice(-18),'value');
+   nodes('seqPredictions',M.preview(previous,n+1,6),'pred');
+   $('seqStatus').textContent=state.failedAt?`가설 v${state.version} · 반례 발견 · 재탐색 전까지 원래 가설 보존`:`가설 v${state.version} · 새 항 n=${n} 검증 통과 · 원래 점화식 유지`;
+   $('seqFalsifyResult').className=state.failedAt?'seq-warning':'seq-warning seq-good';
+   $('seqFalsifyResult').textContent=state.failedAt?`반례 n=${state.failedAt.n}: 가설 예측 ${fmt(state.failedAt.predicted)}, 실제 ${fmt(state.failedAt.actual)}. 기존 가설을 자동으로 바꾸지 않았어. '가설 생성 / 재탐색'을 눌러 새 후보를 평가해.`:`n=${n} 예측 ${fmt(predicted)}, 실제 ${fmt(actual)}. 기존 가설과 일치해서 점화식은 변경하지 않았어.`;
+   plot(previous);
+  }catch(e){$('seqFalsifyResult').textContent='오류: '+e.message;console.error(e);}
+ }
+ function exportFile(){if(!state.learned)return;const rec={project:'RAMANUJAN 01.1',task:state.task,observations:state.data,selected:{kind:state.learned.best.kind,formula:state.learned.best.formula,rmse:state.learned.best.rmse,exactOnObserved:state.learned.best.exact},counterexampleTest:state.result,warning:'유한 관측과 제한된 가설 공간에 기반한 귀납적 추측. 증명이 아님.'};const blob=new Blob([JSON.stringify(rec,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ramanujan01_1_experiment.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+ $('seqTask').onchange=()=>{updateInfo();invalidate();};$('seqCount').onchange=invalidate;$('customSeq').oninput=invalidate;$('seqDiscover').onclick=discover;$('seqFalsify').onclick=falsify;$('seqMore').onclick=addOne;$('seqReset').onclick=invalidate;$('seqExport').onclick=exportFile;
+ updateInfo();invalidate();
+})();
+
+</script>
+</body></html>

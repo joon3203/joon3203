@@ -1,0 +1,182 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LOGOS · 범위와 근거</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f3ed;color:#183538;font:15px/1.62 system-ui,sans-serif;word-break:keep-all}main{max-width:1160px;margin:auto;padding:24px}header,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.between{justify-content:space-between}header{border-bottom:1px solid #c6d1cb;padding-bottom:17px}h1{font-size:clamp(26px,3vw,39px);margin:23px 0 0;letter-spacing:-1.5px}h2{font-size:18px;margin:6px 0 14px}p{margin:6px 0 14px;color:#526967}small{font:600 12px/1.6 ui-monospace,monospace;letter-spacing:1.2px;color:#537171}button,select{cursor:pointer;border:1px solid #ccd8d3;padding:9px 14px;border-radius:9px;font:inherit;color:inherit;background:white}button:hover{border-color:#138b77}button.on{color:white;background:#164f4a}button:disabled{opacity:.47;cursor:default}nav{gap:7px;margin:20px 0 14px}nav button{font-size:14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.card{background:white;padding:20px;border:1px solid #dae0da;border-radius:16px;margin:7px 0}.field{border:1px solid #a7c6c1;border-left:4px solid #248673;border-radius:10px;padding:10px 12px;background:#e3f4ef;margin-top:8px;overflow-wrap:anywhere}.warm{border-color:#e0c8a6;border-left-color:#bf772e;background:#fff2db}.purple{border-color:#bcb8dc;border-left-color:#7464b6;background:#efecff}.field b{font-size:16px}.atom{background:#fff;border:1px solid #d6dfd9;padding:9px 12px;border-radius:9px;margin-top:8px;font:600 14px/1.6 monospace}.op{display:grid;gap:5px;align-items:center;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.dark{background:#163b40;color:#fff}.dark p,.dark small{color:#c2dcd9}.dark button{background:#245259;border-color:#4b7779}.dark button.on{border-color:#ace5cc;color:#133d36;background:#bef1d9}.muted{font-size:13px}.tag{font:600 13px monospace;color:#147c69;background:#eff5f1;padding:6px 10px;border-radius:7px}.fact{background:#e6f4ed;color:#165c4b;padding:6px 10px;border-radius:7px;font-size:14px}.off{background:#f3e8e1;color:#92462e}#facts{margin-bottom:12px}textarea{font:14px/1.6 monospace;color:inherit;width:100%;height:310px;border:1px solid #b5c9c3;border-radius:8px;padding:13px;resize:vertical;margin:10px 0}summary{cursor:pointer;font-weight:600}#error{color:#af382d}#answer{font-size:22px;font-weight:bold}#groups button{flex:1;min-width:100px}#groups strong{display:block;font-size:23px}#witness h2{margin:4px 0 9px}.math{font:14px/1.6 monospace;overflow-wrap:anywhere;margin-top:12px;color:#436461}.pair{display:flex;flex-wrap:wrap;gap:7px}footer{padding:12px 0;color:#537171;font-size:13px}
+@media(max-width:760px){main{padding:13px}.grid{grid-template-columns:1fr;gap:0}.card{padding:13px}button,select{font-size:13px;padding:8px 10px}#groups button{min-width:42%}.field{padding:8px}.op{display:flex;flex-wrap:wrap}.op>div{width:100%}.field b{font-size:14px}}
+</style>
+<main><header><strong>NOESIS　/　LOGOS</strong><small>01　·　SCOPE LAB</small></header>
+<nav id="tabs"></nav><small id="sub"></small><h1 id="title"></h1><p id="why"></p>
+<div class="row between"><div class="pair" id="conditions"></div><button onclick="pick(index)">예시 복원</button></div>
+<div id="patterns" class="grid"></div>
+<section class="card dark"><small>모형 검사　/　왼쪽 A · 오른쪽 B</small><div id="answer"></div><p id="limit"></p><div class="row" id="groups"></div></section>
+<section class="card" id="witness"><div class="row between"><h2 id="caption"></h2><button onclick="more()">다른 경우 ↻</button></div><div class="row" id="facts"></div><div id="quick" class="row"></div><p class="muted">● 참　○ 거짓　? 미정. 위 버튼으로 사실을 고정하거나 다시 풀 수 있다. 밝은 상자의 반례는 선택한 한 가지 배치다.</p></section>
+<details class="card"><summary>원문과 구조 편집 · JSON</summary><p>아래 정의와 전제가 계산의 기준이다. 사용자 문서의 설명은 직접 갱신해야 한다. 미정은 ?로 기록한다. 정해진 세계에서 식이 읽는 사실을 생략하면 오류가 난다.</p><textarea id="editor" spellcheck="false"></textarea><div class="row"><button class="on" onclick="apply()">모형 검사</button><button onclick="save()">JSON 내보내기</button><button onclick="document.getElementById('file').click()">가져오기</button><input type="file" hidden id="file" accept=".json"></div><div id="error"></div></details>
+<details class="card"><summary>도식 읽는 법과 검사 한계</summary><p>바깥 상자부터 대상을 정한다. 초록은 전부, 황토색은 적어도 하나, 보라는 세계의 이동이나 부정이다. 같은 변수는 안쪽에서도 같은 대상을 가리킨다. 세계가 바뀌어도 변수의 지시 대상은 유지된다.</p><p>열거된 대상과 세계, 연결을 고정한 뒤 ?의 모든 참·거짓 배치를 조사한다. 전제에 맞는 경우만 남긴다. 개수는 확률이 아니다. 특정 범위의 반례는 일반 주장을 깨뜨릴 수 있지만, 반례가 없다는 사실만으로 일반 정리가 되지는 않는다.</p><p>대우의 일반 증명은 간단하다. P → Q와 ¬Q → ¬P는 모두 P가 참이고 Q가 거짓인 경우에만 거짓이다. 따라서 고전 이진 논리에서 언제나 일치한다.</p></details>
+<footer>TYRVEL.COR　·　유한 고정 영역 모형　·　자연어는 예시 설명이며 자동 해석하지 않는다.</footer></main>
+<script>
+'use strict'
+const L=(()=>{
+const key=JSON.stringify,own=(d,k)=>Object.hasOwn(d,k)
+function check(ok,s){if(!ok)throw Error(s)}
+const isName=x=>typeof x==='string'&&/^[가-힣A-Za-z_][가-힣A-Za-z_0-9]{0,30}$/.test(x)
+function build(doc){
+ const {sorts,worlds,root,links,pred,facts,assume,A,B}=doc
+ const list=(a,max=20)=>Array.isArray(a)&&a.length<=max&&a.every(isName)&&new Set(a).size===a.length
+ check(list(worlds,12)&&worlds.includes(root),'기준 세계와 세계 목록을 확인해 줘.')
+ for(let d of [sorts,links,pred])check(d&&typeof d==='object'&&!Array.isArray(d)&&Object.keys(d).every(isName),'종류·세계 관계·술어 이름 확인')
+ for(let a of Object.values(sorts))check(list(a,20)&&a.length,'각 종류의 대상은 1~20개, 중복 없이 지정해.')
+ for(let sig of Object.values(pred))check(Array.isArray(sig)&&sig.length<=6&&sig.every(s=>own(sorts,s)),'술어의 인자 종류 확인')
+ const next=new Map()
+ for(let [r,edges] of Object.entries(links)){
+  check(Array.isArray(edges)&&edges.every(e=>Array.isArray(e)&&e.length===2&&e.every(w=>worlds.includes(w))),'세계 연결 확인')
+  for(let w of worlds)next.set(key([r,w]),[...new Set(edges.filter(e=>e[0]===w).map(e=>e[1]))])
+ }
+ const slots=new Map(),unknown=[]
+ check(Array.isArray(facts)&&facts.length<=3000,'사실 목록 확인')
+ facts.forEach(([w,p,args,v])=>{
+  check(worlds.includes(w)&&own(pred,p)&&Array.isArray(args)&&args.length===pred[p].length&&args.every((x,i)=>sorts[pred[p][i]].includes(x)),'사실의 세계·술어·인자 확인')
+  check([0,1,'?'].includes(v),'값은 0, 1 또는 ?')
+  let id=key([w,p,...args]);check(!slots.has(id),'사실 중복 '+id)
+  slots.set(id,v==='?'?2+unknown.length:v)
+  if(v==='?')unknown.push([w,p,...args])
+ })
+ check(unknown.length<=16,'미정 사실은 16개까지 지원해.')
+ check(Array.isArray(assume)&&assume.length<=30,'전제는 30개까지')
+ let cost=0
+ function compile(f,w,bound,depth=0,skip=false){
+  check(++cost<=50000&&depth<=48,'펼친 식이 너무 커. 범위를 줄여 줘.')
+  check(Array.isArray(f)&&f.length,'식을 배열로 작성해 줘.')
+  const [op,x,y,z]=f,sub=(v,at=w,b=bound)=>compile(v,at,b,depth+1,skip)
+  const ar=n=>check(f.length===n+1,op+'의 인자 수 확인')
+  function term(t){
+   if(typeof t==='string'&&bound.has(t))return bound.get(t)
+   check(Array.isArray(t)&&t.length===2&&typeof t[0]==='string'&&own(sorts,t[0])&&sorts[t[0]].includes(t[1]),'묶이지 않은 변수 또는 잘못된 상수 '+key(t))
+   return t
+  }
+  if(op==='atom'){
+   check(typeof x==='string'&&own(pred,x),'정의되지 않은 술어 '+x);ar(1+pred[x].length)
+   let id=key([w,x,...f.slice(2).map((t,i)=>{let a=term(t);check(a[0]===pred[x][i],'인자 종류 불일치 '+x);return a[1]})])
+   if(skip)return ()=>false
+   check(slots.has(id),'누락된 사실 '+id+' · 미정이면 ?로 명시해.')
+   const v=slots.get(id);return v<2?()=>!!v:m=>!!(m&(1<<(v-2)))
+  }
+  if(op==='='){ar(2);let a=term(x),b=term(y);check(a[0]===b[0],'동일성은 같은 종류만');return ()=>a[1]===b[1]}
+  if(op==='not'){ar(1);let a=sub(x);return m=>!a(m)}
+  if(['and','or','if','iff'].includes(op)){
+   ar(2);let a=sub(x),b=sub(y)
+   return {and:m=>a(m)&&b(m),or:m=>a(m)||b(m),if:m=>!a(m)||b(m),iff:m=>a(m)===b(m)}[op]
+  }
+  if(op==='all'||op==='some'){
+   ar(3);check(isName(x)&&!bound.has(x)&&typeof y==='string'&&own(sorts,y),'변수 중복 또는 종류 오류')
+   const fs=sorts[y].map(v=>sub(z,w,new Map(bound).set(x,[y,v])))
+   return op==='all'?m=>fs.every(f=>f(m)):m=>fs.some(f=>f(m))
+  }
+  if(op==='box'||op==='dia'){
+   ar(2);check(typeof x==='string'&&own(links,x),'세계 관계를 지정해.')
+   let ws=next.get(key([x,w]))
+   // Even unreachable branches must be well typed.
+   if(skip||!ws.length){compile(y,w,bound,depth+1,true);return ()=>op==='box'}
+   let fs=ws.map(at=>sub(y,at))
+   return op==='box'?m=>fs.every(f=>f(m)):m=>fs.some(f=>f(m))
+  }
+  throw Error('지원하지 않는 연산 '+op)
+ }
+ const [a,b,...pre]=[A,B,...assume].map(f=>compile(f,root,new Map()))
+ check(cost*2**unknown.length<=18000000,'검사량 한도 초과. 빈칸이나 식을 줄여 줘.')
+ return {unknown,eval:m=>pre.every(f=>f(m))?[+a(m),+b(m)]:null}
+}
+function run(d){
+ let {unknown,eval:fn}=build(d),counts=[0,0,0,0],first=[null,null,null,null]
+ for(let m=0;m<2**unknown.length;m++){
+  let x=fn(m);if(!x)continue
+  let i=2*x[0]+x[1];counts[i]++;if(first[i]===null)first[i]=m
+ }
+ return {unknown,counts,first,total:counts.reduce((a,b)=>a+b,0)}
+}
+return {build,run}
+})()
+if(typeof module!=='undefined')module.exports=L
+
+const atom=(...a)=>['atom',...a],pack=(sorts,pred,facts,A,B,assume=[],worlds=['현재'],links={})=>({sorts,pred,worlds,root:worlds[0],links,facts,assume,A,B})
+const cases=[]
+function add(title,sub,a,b,why,doc){cases.push({title,sub,a,b,why,doc})}
+const worlds=['현재','비','눈'],links={가능:[['현재','비'],['현재','눈']]}
+let r=atom('읽음','x','y')
+add('각자와 공통','독해 · 양화 범위','학생마다 읽은 책이 있다','모두가 읽은 같은 책이 있다','학생을 바꿀 때 책도 다시 골라도 되는가?',pack({학생:['민','진'],책:['가','나']},{읽음:['학생','책']},['민','진'].flatMap(x=>['가','나'].map(y=>['현재','읽음',[x,y],'?'])),['all','x','학생',['some','y','책',r]],['some','y','책',['all','x','학생',r]]))
+let works=atom('작동','m')
+add('상황과 방법','과학 · 양상과 양화','각 상황에서 작동하는 방법이 있다','한 방법이 모든 상황에서 작동한다','상황별로 방법을 다시 고를 수 있는가? 기준 세계의 사실값은 이 두 질문과 무관하다.',pack({방법:['가','나']},{작동:['방법']},worlds.flatMap(w=>['가','나'].map(v=>[w,'작동',[v],w==='현재'?0:'?'])),['box','가능',['some','m','방법',works]],['some','m','방법',['box','가능',works]],[],worlds,links))
+let F=atom('F','x'),G=atom('G','x'),H=atom('H','x'),all=q=>['all','x','대상',q],some=q=>['some','x','대상',q]
+const cats=()=>['F','G','H'].flatMap(p=>['a','b'].map(v=>['현재',p,[v],'?']))
+let fg=all(['if',F,G]),gh=all(['if',G,H])
+add('삼단논법','논리 · 포함의 전이','모든 F가 G이고 모든 G가 H다','모든 F가 H다','중간 범주를 지우면 결론을 얻지만 그 결론에서 원래 두 전제를 복원할 수는 없다.',pack({대상:['a','b']},{F:['대상'],G:['대상'],H:['대상']},cats(),['and',fg,gh],all(['if',F,H])))
+add('존재의 함정','논리 · 존재 전제','모든 F가 G다','어떤 F는 G다','F가 비어 있어도 왼쪽은 참이다. F가 하나 이상이라는 전제를 추가해 보자.',pack({대상:['a','b']},{F:['대상'],G:['대상']},cats().slice(0,4),fg,some(['and',F,G])))
+add('부정의 위치','글 · 범위','모든 대상이 F인 것은 아니다','어떤 대상도 F가 아니다','한 명이 빠지는 것과 전부 빠지는 것은 다르다.',pack({대상:['a','b']},{F:['대상']},cats().slice(0,2),['not',all(F)],all(['not',F])))
+let p=atom('P')
+add('필연과 현재','양상 · 접근 관계','접근 가능한 모든 상황에서 P다','지금 P다','현재도 자신에게 접근할 때 첫 질문에서 둘째가 따라온다. 자기 연결을 켜고 꺼 보자.',pack({},{P:[]},worlds.map(w=>[w,'P',[],'?']),['box','가능',p],p,[],worlds,links))
+add('필연과 가능','양상 · 부정의 쌍대성','모든 상황에서 P인 것은 아니다','P가 아닌 가능한 상황이 있다','필연 바깥의 부정은 가능 안의 부정으로 옮길 수 있다.',pack({},{P:[]},worlds.map(w=>[w,'P',[],'?']),['not',['box','가능',p]],['dia','가능',['not',p]],[],worlds,links))
+let u=['사람','Mina'],v=['사람','Jun'],win=atom('이김',u,v)
+add('문장의 역할','외국어 · 주어와 승자','Mina beat Jun.','Jun lost to Mina.','두 문장의 주어는 다르다. 동률 없는 한 경기에서 같은 승패를 나타낸다는 어휘 규약으로 번역했다.',pack({사람:['Mina','Jun']},{이김:['사람','사람']},[['현재','이김',['Mina','Jun'],'?']],win,win))
+let x=atom('짝수','n'),y=atom('넷의배수','n')
+add('역과 대우','수학 · 진리 조건','각 수가 4의 배수이면 짝수다','각 수가 홀수이면 4의 배수가 아니다','직접 계산한 1~4의 성질을 넣었다. 대우가 성립하는 근거는 아래의 일반 증명에도 있다.',pack({정수:['일','이','삼','사']},{짝수:['정수'],넷의배수:['정수']},['일','이','삼','사'].flatMap((s,i)=>[['현재','짝수',[s],+(i%2===1)],['현재','넷의배수',[s],+(i===3)]]),['all','n','정수',['if',y,x]],['all','n','정수',['if',['not',x],['not',y]]]))
+if(typeof module!=='undefined')module.exports=cases
+
+const $=k=>document.getElementById(k),e=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+let index=0,doc,stats,group,masks=[],at=0,custom=false
+const names={not:'¬',and:'∧',or:'∨',if:'→',iff:'↔',some:'∃',all:'∀',box:'□',dia:'◇','=':'='},term=t=>e(Array.isArray(t)?t[0]+'.'+t[1]:t)
+function draw(f,plain=false){
+ let [op,x,y,z]=f,child=a=>draw(a,plain)
+ if(op==='atom'||op==='='){
+ let t=op==='atom'?e(x)+(f.length>2?'('+f.slice(2).map(term).join(', ')+')':''):term(x)+' = '+term(y)
+ return plain?t:'<div class="atom">'+t+'</div>'
+ }
+ if(['and','or','if','iff'].includes(op))return plain?'('+child(x)+' '+names[op]+' '+child(y)+')':'<div class="op">'+child(x)+'<b>'+names[op]+'</b>'+child(y)+'</div>'
+ let q=op==='all'||op==='some',n=op==='not',b=n?x:q?z:y
+ let head=names[op]+(q?' '+e(x)+' ∈ '+e(y):n?'':' ['+e(x)+']')
+ if(plain)return head+' ('+child(b)+')'
+ let kor={not:'부정',all:'모두 확인',some:'하나 이상 선택',box:'모든 연결 세계',dia:'어느 한 연결 세계'}
+ return '<div class="field '+(op==='some'?'warm':q?'':'purple')+'"><div class="row between"><b>'+head+'</b><small>'+kor[op]+'</small></div>'+child(b)+'</div>'
+}
+function pick(i){index=i;custom=false;doc=structuredClone(cases[i].doc);render()}
+function toggle(k){
+ if(k===0)doc.assume=doc.assume.length?[]:[some(F)]
+ if(k===1){let ed=doc.links.가능;doc.links.가능=ed.some(a=>a[1]==='현재')?ed.filter(a=>a[1]!=='현재'):ed.concat([['현재','현재']])}
+ if(k===2)doc.links.가능=doc.links.가능.length?[]:structuredClone(links.가능)
+ render()
+}
+function render(){
+ stats=L.run(doc)
+ const c=cases[index],w=doc.links.가능||[]
+ $('tabs').innerHTML=cases.map((x,i)=>'<button class="'+(!custom&&index===i?'on':'')+'" onclick="pick('+i+')">'+x.title+'</button>').join('')
+ $('title').textContent=custom?'사용자 모형':c.title;$('sub').textContent=custom?'CUSTOM':c.sub;$('why').textContent=custom?'아래 두 식을 현재 문서의 전제에서 비교한다.':c.why
+ $('conditions').innerHTML='<span class="tag">기준　'+e(doc.root)+'</span>'+Object.entries(doc.sorts).map(([k,v])=>'<span class="tag">'+e(k)+'　'+e(v.join(' · '))+'</span>').join('')+Object.entries(doc.links).map(([k,v])=>'<span class="tag">'+e(k)+'　'+(v.length?e(v.map(x=>x.join('→')).join(', ')):'연결 없음')+'</span>').join('')+doc.assume.map(a=>'<span class="tag">전제　'+draw(a,true)+'</span>').join('')
+ if(!custom&&index===3)$('conditions').innerHTML+='<button onclick="toggle(0)">'+(doc.assume.length?'존재 전제 제거':'F 존재 전제 추가')+'</button>'
+ if(!custom&&(index===5||index===6))$('conditions').innerHTML+='<button onclick="toggle(1)">현재 자기 연결 '+(w.some(x=>x[1]==='현재')?'제거':'추가')+'</button><button onclick="toggle(2)">'+(w.length?'모든 연결 끊기':'연결 복원')+'</button>'
+ $('patterns').innerHTML=[doc.A,doc.B].map((f,i)=>'<section class="card"><small>0'+(i+1)+'　/　'+'AB'[i]+'</small><h2>'+(custom?'식 '+'AB'[i]:[c.a,c.b][i])+'</h2>'+draw(f)+'<div class="math">'+draw(f,true)+'</div></section>').join('')
+ const {total,counts:v,unknown}=stats
+ $('answer').textContent=!total?'이 범위에서 전제를 만족하는 배치가 없다':!v[1]&&!v[2]?'이 범위에서 두 식이 일치한다':!v[2]?'A이면 B다. 역은 깨진다.':!v[1]?'B이면 A다. 역은 깨진다.':'어느 방향도 항상 성립하지 않는다'
+ $('limit').textContent='미정 사실 '+unknown.length+'개 · 전체 '+(2**unknown.length)+'가지 중 전제를 만족하는 배치 '+total+'개. 숫자를 누르면 해당 배치를 볼 수 있다.'
+ if(total)for(let [label,num] of [['A',v[2]+v[3]],['B',v[1]+v[3]]])if(!num)$("limit").textContent+=' '+label+'가 참인 배치가 없어 그 식에서 출발하는 함의는 공허하게 성립한다.'
+ $('editor').value=JSON.stringify(doc,null,2);$('error').textContent=''
+ choose([2,1,3,0].find(i=>v[i])??0)
+}
+function choose(i){
+ group=i;at=0;masks=[]
+ const m=L.build(doc)
+ for(let k=0;k<2**stats.unknown.length;k++){const r=m.eval(k);if(r&&2*r[0]+r[1]===i)masks.push(k)}
+ $('groups').innerHTML=stats.counts.map((v,j)=>'<button '+(v?'':'disabled')+' class="'+(i===j?'on':'')+'" onclick="choose('+j+')">A '+(j>>1?'참':'거짓')+' · B '+(j&1?'참':'거짓')+'<strong>'+v+'</strong></button>').join('')
+ show()
+}
+function more(){at=(at+1)%Math.max(1,masks.length);show()}
+function label(f){return e(f[0])+' · '+e(f[1])+(f[2].length?'('+e(f[2].join(', '))+')':'')}
+function change(i){doc.facts[i][3]=({'?':1,1:0,0:'?'})[doc.facts[i][3]];render()}
+function show(){
+ const mask=masks[at];let k=0
+ $('caption').textContent=masks.length?(['같이 거짓','B → A 반례','A → B 반례','같이 참'][group]+'　'+(at+1)+' / '+masks.length):'전제에 맞는 경우가 없다'
+ $('witness').querySelector('button').disabled=masks.length<2
+ $('facts').innerHTML=masks.length?doc.facts.map(f=>{let v=f[3]==='?'?(mask>>k++)&1:f[3];return '<span class="fact '+(v?'':'off')+'">'+(v?'● ':'○ ')+label(f)+'</span>'}).join(''):''
+ $('quick').innerHTML=doc.facts.slice(0,16).map((f,i)=>'<button onclick="change('+i+')">'+label(f)+'　'+({'?':'?',0:'○',1:'●'})[f[3]]+'</button>').join('')
+}
+function apply(){try{const x=JSON.parse($('editor').value);L.run(x);doc=x;custom=true;render()}catch(err){$('error').textContent=err.message}}
+function save(){let a=document.createElement('a');a.download='LOGOS.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(doc,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$('file').onchange=async ev=>{let f=ev.target.files[0];if(!f)return;if(f.size>200000){$('error').textContent='200KB 이하만 가능';return}$('editor').value=await f.text();apply();ev.target.value=''}
+pick(0)
+</script></html>

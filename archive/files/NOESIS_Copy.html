@@ -1,0 +1,70 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NOESIS · 어디로, 몇 번째에?</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:770px;background:#f7f6ef;color:#142e36;padding:28px 15px;font:16px/1.6 system-ui,sans-serif;word-break:keep-all}
+article{background:#fff;border-radius:20px;border:1px solid #dce2de;padding:clamp(12px,4vw,25px)}
+small{font-weight:750;color:#126d62;letter-spacing:1.4px}h1{line-height:1.25;letter-spacing:-1px;margin:14px 0;font-size:clamp(25px,5vw,36px)}
+section{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 17px}button{font:inherit;cursor:pointer;border:1px solid #abbebb;border-radius:11px;padding:9px;background:#fff;color:inherit;flex:1;font-weight:600;font-size:15px}
+button:hover{border-color:#126657}button[aria-pressed=true],button.go{color:white;background:#126657;border-color:#126657}button:disabled{opacity:.45;cursor:default}
+.track{display:grid;grid-template-columns:repeat(3,1fr);margin:12px 12.5% 3px;text-align:center}
+.track b{color:#54686a;font-size:13px}.track b.now{color:#a64517}
+.track i{font:700 30px/1 system-ui;display:block}
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cell{background:#edf1f0;border-radius:11px;text-align:center;padding:7px 0;line-height:1.3;font-size:13px;min-height:98px}.cell b{font-size:34px;display:block}
+.read{background:#d5efe9;color:#105946}.write{background:#ffdfc6;color:#8a3615}
+#why{min-height:52px;margin:12px 0;font-size:15px}
+#goal{background:#132f37;color:white;padding:12px 16px;border-radius:12px;display:flex;gap:8px;align-items:center;justify-content:space-between}
+#goal b{font:700 26px monospace;letter-spacing:4px;color:#aaefda}
+pre{overflow:auto;padding:12px;background:#eef2ed;font-size:14px;border-radius:12px}summary{cursor:pointer;font-weight:bold}
+table{width:100%;margin-top:10px;text-align:left;font-variant-numeric:tabular-nums}td,th{padding:6px;border-bottom:1px solid #ddd}select{font:inherit;padding:7px;background:white;border:1px solid #abbebb;border-radius:8px;max-width:100%}
+</style><main>
+<small>NOESIS　/　C 배열 실험</small>
+<h1>화살표는 복사 방향, 숫자는 순서</h1>
+<p>네 칸은 처음에 A B C D야. 선택을 바꾸면 처음부터 다시 볼 수 있어.</p>
+<article>
+<strong>어디로 복사할까?</strong>
+<section><button id="left">← 왼쪽 한 칸</button><button id="right">오른쪽 한 칸 →</button></section>
+<strong>어떤 순서로 읽을까?</strong>
+<section><button id="desc">오른쪽부터</button><button id="asc">왼쪽부터</button></section>
+<div id="track" class="track"></div>
+<div class="board" id="board"></div>
+<div id="why" aria-live="polite"></div>
+<section><button id="reset">처음</button><button id="prev">이전</button><button id="next" class="go">한 번 복사</button></section>
+<div id="goal">세 번 복사한 결과 <b id="answer"></b></div>
+<pre id="c"></pre>
+<details><summary>세 작업의 순서를 마음대로 바꾸기</summary>
+<p>칸 번호는 C처럼 0부터 시작해. 아래 숫자는 차례대로 읽을 칸 번호야.</p>
+<select id="order" aria-label="읽을 칸 번호"></select>
+<table><thead><tr><th>읽을 칸 순서</th><th>최종 배열</th></tr></thead><tbody id="rows"></tbody></table>
+</details></article>
+<p>어떤 칸을 읽기 전에 먼저 덮으면, 처음 있던 값 대신 새 값이 복사돼. 표시된 코드는 정수 인덱스를 쓰며 배열 a의 초깃값은 네 글자야.</p>
+</main><script>
+const $=s=>document.getElementById(s),orders=['012','021','102','120','201','210']
+let dir=-1,idx=5,step=0
+function source(d,id){return [...orders[id]].map(v=>Number(v)+(d<0?1:0))}
+function simulate(d,id){
+ let a=[...'ABCD'],states=[a.slice()]
+ for(let v of source(d,id)){a[v+d]=a[v];states.push(a.slice())}
+ return states
+}
+function draw(){
+ let seq=source(dir,idx),states=simulate(dir,idx),a=states[step],v=seq[step],w=v+dir
+ for(let [id,on] of [['left',dir<0],['right',dir>0],['desc',idx===5],['asc',idx===0]])$(id).setAttribute('aria-pressed',String(on))
+ $('track').innerHTML=[0,1,2].map(i=>{let t=seq.indexOf(i+(dir<0?1:0));return '<b class="'+(t===step?'now':'')+'">'+(t+1)+'번째<i>'+(dir>0?'→':'←')+'</i></b>'}).join('')
+ $('board').innerHTML=a.map((x,i)=>'<div class="cell '+(i===v?'read':i===w?'write':'')+'">a['+i+']<b>'+x+'</b>'+(i===v?'읽기':i===w?'쓰기':'')+'</div>').join('')
+ $('why').textContent=step===3?'복사 끝. 처음 배열은 A B C D였어.':(step+1)+'번째 · '+v+'번 칸의 '+a[v]+'를 '+w+'번 칸에 쓸 차례야.'+(a[v]!=='ABCD'[v]?' 처음엔 '+ 'ABCD'[v]+'였지만 이미 바뀌었어.':'')
+ $('prev').disabled=step===0;$('next').disabled=step===3
+ $('answer').textContent=states[3].join('')
+ let off=dir>0?'+1':'-1'
+ $('c').textContent=(idx===0||idx===5)?'for (int i='+seq[0]+'; i'+(idx===0?'<=':'>=')+seq[2]+'; '+(idx===0?'i++':'i--')+')\n    a[i'+off+'] = a[i];':seq.map(i=>'a['+(i+dir)+'] = a['+i+'];').join('\n')
+ $('order').innerHTML=orders.map((_,i)=>'<option value="'+i+'">'+source(dir,i).join(' → ')+'</option>').join('')
+ $('order').value=idx
+ $('rows').innerHTML=orders.map((_,i)=>'<tr><td>'+source(dir,i).join(' → ')+'</td><td>'+simulate(dir,i)[3].join(' ')+'</td></tr>').join('')
+}
+function set(d,i){dir=d;idx=i;step=0;draw()}
+$('left').onclick=()=>set(-1,idx);$('right').onclick=()=>set(1,idx)
+$('desc').onclick=()=>set(dir,5);$('asc').onclick=()=>set(dir,0)
+$('prev').onclick=()=>{step=Math.max(0,step-1);draw()}
+$('next').onclick=()=>{step=Math.min(3,step+1);draw()}
+$('reset').onclick=()=>set(dir,idx)
+$('order').onchange=()=>set(dir,Number($('order').value));draw()
+</script></html>

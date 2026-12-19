@@ -1,0 +1,743 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FRONTIER · 첫 물길 | 게임 설계 기준판 1.0</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#203f36;background:#f8f7ee;font:16px/1.83 "Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}header{background:#143f38;color:#f9f4d9;padding:52px max(6%,(100vw - 1140px)/2);position:relative;overflow:hidden}
+header svg{position:absolute;right:0;bottom:0;width:53%;height:100%;opacity:.85}header>*:not(svg){position:relative}header b{font: bold 12px monospace;letter-spacing:.16em;color:#b4ddc4}h1{font:normal clamp(47px,8vw,95px)/1.2 Georgia,serif;letter-spacing:.05em;margin:21px 0 10px}header p{font-size:21px;margin:5px 0}#wrap{display:grid;grid-template-columns:212px minmax(0,1fr);gap:4%;max-width:1180px;margin:0 auto;padding:36px 24px 120px}nav{position:sticky;top:20px;align-self:start;max-height:95vh;overflow:auto}nav a{display:block;text-decoration:none;font-size:13px;border-bottom:1px solid #d6dbc9;padding:10px 0}a{color:#27675e}nav a:hover{color:#b54522}main{min-width:0}h2{font-size:28px;line-height:1.35;letter-spacing:-.035em;border-top:2px solid #2a5b4a;margin:65px 0 16px;padding:20px 0 4px;scroll-margin-top:15px}h2:first-child{margin-top:0}h3{font-size:20px;margin:32px 0 10px;color:#93502c}p{margin:11px 0 16px}ul,ol{padding-left:1.4em}li{margin:7px 0}blockquote{margin:30px 0;padding:15px 24px;border-left:4px solid #cb6437;background:#f1ead7;font-size:22px;font-weight:bold}table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.68}th,td{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid #d2dbcc}th{background:#275647;color:white}td:first-child{font-weight:bold;color:#244e40;width:22%}tbody tr:nth-child(even){background:#eef1e5}.scroll{overflow:auto;margin:20px 0}figure{text-align:center;margin:20px auto}figure svg{width:100%;max-width:610px;border-radius:5px}figcaption,.lab p{color:#496357;font-size:14px}.palette{display:flex;gap:3px;margin:22px 0}.palette span{flex:1;font:12px monospace}.palette i{display:block;height:44px;margin-bottom:6px}.lab{background:#e6eee1;margin:32px 0;padding:24px;border:1px solid #c1d1be}.lab h3{margin:0}.lab .scroll{max-height:365px;background:#fafbf5}.lab td,.lab th{width:auto;white-space:nowrap;padding:7px 10px}.lab th{position:sticky;top:0}tr.event td{background:#f6e9cd}#fields{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}label{font-size:14px}select,button{font:inherit;font-size:14px;cursor:pointer;padding:8px 10px;border:1px solid #84a392;color:#1e493e;background:white;border-radius:5px}select{width:100%;display:block;margin-top:4px}button{margin:5px 5px 5px 0}button:hover{background:#265647;color:white}#presets{margin:15px 0}#out{display:grid;grid-template-columns:repeat(4,1fr);padding:16px;background:#204c41;color:#e0efd9;font-size:13px}#out strong{display:block;font-size:23px;color:#ffe6b4}
+@media(max-width:860px){#wrap{display:block;padding:20px 16px}nav{position:static;display:flex;overflow:auto;gap:18px;margin-bottom:20px}nav a{white-space:nowrap}header svg{opacity:.35}header p{font-size:17px}h2{font-size:23px}table{font-size:13px}td,th{padding:8px 5px}#fields{grid-template-columns:repeat(2,1fr)}.palette span{font-size:9px}.lab{padding:12px}#out{padding:10px;gap:5px;font-size:11px}#out strong{font-size:19px}body{font-size:15px}}
+@media print{#wrap{display:block;padding:0}nav,header svg,button{display:none}header{background:none;padding:0;color:black}body{font-size:10pt}table{font-size:9pt}th{background:none;color:black}h2{break-before:page}h3{break-after:avoid}tr,figure{break-inside:avoid}.lab .scroll{max-height:none;overflow:visible}.lab tr:not(.event){display:none}#out,#out strong{color:black}figure svg{max-width:420px}}
+</style><body><header><svg viewBox="0 0 580 310" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><circle cx="442" cy="98" r="47" fill="#f7cc84"/><path fill="#397464" d="M0 278L270 113 323 159 372 135 450 181 575 64 600 78V350H0Z"/><path fill="#63937a" d="M45 310L268 207 322 224 421 162 468 189 580 138V310Z"/><path fill="#88bda1" d="M132 310L371 237 460 225 580 178V310Z"/><path fill="#f6e7b4" d="M456 224Q534 237 422 252T450 314H303Q237 278 395 249T456 224"/><path fill="#1f5147" d="M0 310V235L126 195 395 262 144 310M422 310L580 222V310"/><g fill="#f3dcb0"><path d="M302 240V217l14-13 14 13v28Z M345 255V237l10-10 10 10v18Z"/></g><path fill="#bd5a39" d="M295 219l21-20 21 20Z M340 238l15-16 15 16Z"/></svg><b>GAME DESIGN　 /　 01　 ·　 2026.12.16</b><h1>FRONTIER</h1><p>첫 물길　·　내가 찾은 길이 누군가의 출근길이 된다.</p><b>GODOT　 /　 PC　 /　 SINGLE PLAYER</b></header><div id="wrap"><nav>
+<a href="#s1">01 설계 결정</a><a href="#s2">02 첫 30분의 연출</a><a href="#s3">03 한 유역의 공간 설계</a><a href="#s4">04 그래픽 기술 데모 제작 명세</a><a href="#s5">05 마을 경제와 공학</a><a href="#s6">06 주민·화면·복구 규칙</a><a href="#s7">07 마을에서 국가까지</a><a href="#s8">08 기술 구조와 공개 설계</a><a href="#s9">09 제작 순서와 중단 기준</a><a href="#s10">10 7개 항목의 9.5점 기준</a><a href="#s11">11 첫 제작 지시</a></nav><main><h2 id="s1">01　설계 결정</h2>
+<p><strong>첫 체험의 마지막 장면부터 정한다.</strong> 첫날 강 너머로 본 흰 바위에 도착한다. 아래를 보니 내가 허가한 다리 위로 주민들이 등불을 들고 지나간다. 처음 나를 따라온 열 명에 새로 이주한 네 명이 섞여 있다. 등 뒤에는 다음 계곡의 불빛이 보인다. 절벽 끝에 잠시 서 있을지, 불을 따라갈지는 플레이어가 정한다.</p>
+<blockquote>
+<p>내가 찾은 길이 누군가의 출근길이 된다.</p>
+</blockquote>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>결정</th>
+<th>제작 기준</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>주인공</td>
+<td>개척단을 이끄는 측량사. 초능력 없이 높은 곳을 오르고, 물길을 재고, 생활권을 연결한다. 플레이어는 주민 수에서 제외한다.</td>
+</tr>
+<tr>
+<td>장르와 대상</td>
+<td>싱글플레이 3인칭 탐험·정착 시뮬레이션. 자동으로 성장한 도시 속을 직접 걷고 싶은 사람을 위한 PC 게임.</td>
+</tr>
+<tr>
+<td>우선순위</td>
+<td>① 정착지가 국가로 커지는 보람 ② 아름다운 미지의 장소 발견 ③ 두 경험을 연결하는 공학. 충돌하면 이 순서를 따른다.</td>
+</tr>
+<tr>
+<td>고유한 규칙</td>
+<td>처음에는 혼자 갈 수 있는 길과 주민들이 매일 갈 수 있는 길이 다르다. 탐사로 가능성을 찾고 기반 시설로 모두의 이동 경로를 바꾼다.</td>
+</tr>
+<tr>
+<td>세계와 미술</td>
+<td>가칭 ‘물빛 고개’. 고대 수리 문명의 빈 수로와 풍화된 흰 도자기 유적 위에, 목재와 주홍빛 천으로 새 마을을 세운다. 밝고 회화적인 독자적 3D 판타지.</td>
+</tr>
+<tr>
+<td>책임</td>
+<td>PM joon3203은 핵심 경험, 범위 변경, 공개 여부를 결정한다. 개발 담당은 구현·테스트·성능 기록과 실패 원인을 제출한다.</td>
+</tr>
+<tr>
+<td>첫 릴리스 단위</td>
+<td>한 유역, 정착지 하나, 10→14명, 수차 1기, 연결할 다리 1개. 자립 후에도 산책과 시간 진행 가능.</td>
+</tr>
+</tbody></table></div>
+<h3>어떤 결정이 플레이어에게 남는가</h3>
+<p><strong>어디에 살 것인가 → 무엇을 먼저 풍족하게 할 것인가 → 어느 길을 모두에게 열 것인가.</strong> 주민은 허가된 구역 안에서 집을 짓고 일한다. 플레이어의 허락 없이 지형을 영구 변경하거나 새로운 생활권을 개척하지 않는다.</p>
+<p>첫 단편에서 전투·갈증·기온·내구도·자유 건축·실시간 유체·정치·멀티플레이는 다루지 않는다. 빈손으로 출발하는 서바이벌 구간도 생략한다. 10명이 해변에 함께 도착하는 순간부터 시작한다.</p>
+<h2 id="s2">02　첫 30분의 연출</h2>
+<p>첫 단편의 이름은 <strong>첫 물길</strong>. 아래 시간은 첫 이용자가 보통 속도로 움직인다는 연출 목표다. 시간이 지나도 사건을 강제하지 않는다. 일수는 정착을 확정한 순간부터 흐른다.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>경과</th>
+<th>플레이어가 보는 것과 하는 일</th>
+<th>시스템 반응과 실패 대책</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0–1분</td>
+<td>낮은 풀길이 끝나면 바다, 굽은 강, 옛 수로가 한 화면에 들어온다. 갈매기가 화면 오른쪽으로 사라진다.</td>
+<td>5초 안에 직접 조작. 첫 전망대 A에서 풍경을 자동 기록한다. 건너편 흰 바위 H는 보이지만 바로 건널 수 없다.</td>
+</tr>
+<tr>
+<td>1–4분</td>
+<td>두 깃발 사이에서 마을의 위치를 고른다. 강가는 목재 작업, 단구는 농사에 유리하다.</td>
+<td>모닥불과 천막, 공동 작업장 등장. 선택 전 발자국과 건물 윤곽으로 시야 가림까지 예고한다.</td>
+</tr>
+<tr>
+<td>4–8분</td>
+<td>첫 빈집이 올라간다. 목수 연이 마른 물레를 돌려 보며 “저 높은 데서 물을 받으면 두 손이 좀 남을 텐데.”</td>
+<td>망치 소리와 먼 능선의 반짝이는 도자기 수로가 방향을 알려준다. 대화하지 않아도 진행 가능.</td>
+</tr>
+<tr>
+<td>8–13분</td>
+<td>폭포 C의 측량 홈에 자를 꽂는다. 물을 밭으로 보낼지 톱으로 보낼지 고른다.</td>
+<td>예상 일일 변화와 원목 한도를 함께 표시한다. 신호 깃발이 마을까지 이어지며 수차 공사가 예약된다.</td>
+</tr>
+<tr>
+<td>13–20분</td>
+<td>바람굴 D를 통과하거나 능선 E로 오른다. 나가는 길에 청색으로 빛나는 돌 틈을 발견한다.</td>
+<td>선택 구간에 아이템 보상 없음. 동굴을 택해도 복귀 조망은 놓치지 않는다. 공사 중이면 비계가 보인다.</td>
+</tr>
+<tr>
+<td>20–27분</td>
+<td>전망대에서 다시 마을을 본다. 주민들이 수차 아래에서 일한다. 강변 F에서 주민 건널목의 위치를 고른다.</td>
+<td>완공분만 보인다. 공사비가 부족하면 진행량과 예상 일수를 알린다. 수차를 직접 전환하거나 기존 우선순위를 유지한다.</td>
+</tr>
+<tr>
+<td>27분 이후</td>
+<td>완공된 다리를 건너 어장으로 가는 주민을 따라간다. H에서 초기 풍경과 현재를 겹쳐 본다.</td>
+<td>인구·식량·다리 조건을 채우면 자립 기록이 남는다. H의 마지막 조망은 자립 전에도 열리며 자립 후 원격으로 회고 가능.</td>
+</tr>
+</tbody></table></div>
+<h3>귀환의 연출 규칙</h3>
+<p>처음 찍은 시점 A에 다시 들어오면 주변음이 잠시 가라앉고 물레와 망치 소리가 먼저 들린다. 카메라를 빼앗지 않는다. 마을을 2초 이상 바라보면 ‘처음 모습’ 입력 안내가 한 번 뜬다. 누르는 동안 동일 구도의 옛 풍경을 보여 주고 놓으면 현재로 돌아온다. 우회자에게는 연대기에 같은 기능을 제공한다.</p>
+<p>아직 공사가 끝나지 않았을 때는 ‘완성된 마을’을 미리 보여 주지 않는다. 목재가 쌓이는 모습과 미완성 집도 변화다. 두 번째 귀환부터는 새로 등장한 변화가 있을 때만 연출한다.</p>
+<h2 id="s3">03　한 유역의 공간 설계</h2>
+<figure><svg viewBox="-8 -8 528 528" role="img" aria-label="첫 물길의 동선과 두 다리 후보지 평면도">
+<rect x="-8" y="-8" width="528" height="528" fill="#e4eacb"/>
+<path fill="#b8d0aa" d="M0 0H512V105L422 70 300 100 258 68 230 122 196 145 171 219 44 264 0 355Z"/>
+<path fill="#92b995" d="M0 0H250L208 72 148 109 102 148 0 174Z"/>
+<path fill="#c2d5ab" d="M350 105L512 61V331L435 265 395 207Z"/>
+<g fill="none" stroke="#668d76" stroke-width="1" opacity=".55">
+<path d="M-5 140Q103 112 146 71T186 -5 M-5 116Q84 98 119 62T164 -5 M-5 85Q89 54 121 -5 M365 152Q421 105 519 99 M393 161Q451 119 519 120 M410 178Q482 131 519 144"/>
+</g>
+<path fill="#7bbeb9" d="M256 -9Q220 50 249 105C317 198 252 220 294 287Q313 336 274 386Q223 427 115 474L-9 503V524H524V439Q240 476 322 392Q359 326 323 266C284 197 340 191 273 96Q250 46 295 -9Z"/>
+<path d="M230 90Q218 200 269 264" fill="none" stroke="#48a5ac" stroke-width="6"/>
+<path d="M56 457L116 380 230 310 160 281Q132 215 218 98L76 178 51 273 116 380M218 98L114 61 76 178M230 310L274 328M230 310L274 263 Q190 202 218 98" fill="none" stroke="#294e3e" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M274 328L274 344H346L379 308L435 188 M274 328L257 240H342L379 308" stroke="#b45530" stroke-width="3.8" stroke-dasharray="7 4" fill="none"/>
+<g font-size="13" font-weight="700" fill="#193c34" stroke="#f1f2df" stroke-width="3.5" paint-order="stroke">
+<text x="453" y="34">N ↑</text><text x="351" y="347">남쪽 나루</text><text x="346" y="242">북쪽 여울</text>
+<circle cx="56" cy="457" r="5" fill="#1c493e"/><text x="66" y="461">S 상륙</text><circle cx="116" cy="380" r="5" fill="#1c493e"/><text x="126" y="384">A 언덕</text><circle cx="230" cy="310" r="5" fill="#1c493e"/><text x="162" y="314">B1 강가</text><circle cx="160" cy="281" r="5" fill="#1c493e"/><text x="88" y="285">B2 단구</text><circle cx="218" cy="98" r="5" fill="#1c493e"/><text x="230" y="84">C 측량</text><circle cx="76" cy="178" r="5" fill="#1c493e"/><text x="86" y="182">D 바람굴</text><circle cx="114" cy="61" r="5" fill="#1c493e"/><text x="124" y="65">E 능선</text><circle cx="274" cy="263" r="5" fill="#1c493e"/><text x="216" y="277">W 수차</text><circle cx="274" cy="328" r="5" fill="#1c493e"/><text x="216" y="341">F 말뚝</text><circle cx="379" cy="308" r="5" fill="#1c493e"/><text x="389" y="312">G 어장</text><circle cx="435" cy="188" r="5" fill="#1c493e"/><text x="348" y="192">H 흰 바위</text>
+</g></svg><figcaption>유역 크기 512m × 512m　·　진녹색은 첫 여정, 주홍 점선은 다리 완공 후 경로다. 두 후보지와 두 노선을 함께 표시했다. 지형 곡선은 개략도다.</figcaption></figure>
+
+
+<h3>월드 제작 좌표</h3>
+<p>지형은 512 × 512m. 남서 모서리가 도면 원점이다. 좌표는 동쪽 거리, 북쪽 거리, 수면 위 높이 순서로 적는다. Godot 좌표는 (동−256, 높이, 256−북). 모든 위치는 미터 단위이며 도면과 수치가 다를 때 아래 수치를 우선한다.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>지점</th>
+<th>좌표</th>
+<th>시선과 기능</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>S · 상륙지</td>
+<td>56, 55, 3</td>
+<td>첫 10m는 얕은 모래 경사. A로 오르기 전 마을 터를 가린다.</td>
+</tr>
+<tr>
+<td>A · 돌아보는 언덕</td>
+<td>116, 132, 32</td>
+<td>강가와 단구 사이를 조준. 초기·귀환 비교용 고정 렌즈. 두 지붕 너머 수차가 보여야 한다.</td>
+</tr>
+<tr>
+<td>B1 / B2 · 후보지</td>
+<td>230, 202, 5 / 160, 231, 14</td>
+<td>각각 반경 24m의 공터. 한 곳만 사용한다. 차이는 토지 보너스와 지붕 배치, 풍경이다.</td>
+</tr>
+<tr>
+<td>C · 하늘물 홈</td>
+<td>218, 414, 47</td>
+<td>폭포 상류 측량. 낙차를 눈금과 물소리로 읽는다. 고대 홈의 빛이 하류를 향한다.</td>
+</tr>
+<tr>
+<td>D · 바람굴</td>
+<td>76, 334, 25</td>
+<td>서쪽 귀환 지름길. 바위 틈을 지나면 정면에 새 지붕이 드러난다.</td>
+</tr>
+<tr>
+<td>E · 조개등 능선</td>
+<td>114, 451, 79</td>
+<td>긴 우회로. 새 떼와 그림자가 다음 계곡을 암시한다. D를 거쳐 A로 합류.</td>
+</tr>
+<tr>
+<td>W · 수차</td>
+<td>274, 249, 4</td>
+<td>공통 하류 작업장. 강에서 나뉜 수로로 공급한다. 강 본류는 계속 흐른다.</td>
+</tr>
+<tr>
+<td>F · 교량 말뚝</td>
+<td>274, 184, 4</td>
+<td>남쪽 나루 또는 북쪽 여울을 투영해 승인한다. 주민 경로가 먼저 점선으로 보인다.</td>
+</tr>
+<tr>
+<td>G / H · 어장과 흰 바위</td>
+<td>379, 204, 4 / 435, 324, 53</td>
+<td>G에서 어장을 열고 H로 오른다. H에서는 마을과 멀리 다른 개척지의 불을 함께 본다.</td>
+</tr>
+</tbody></table></div>
+<h3>길은 어떻게 달라지는가</h3>
+<p>서안의 기본 순환은 S–A–B–C–D–A. 긴 순환은 C–E–D. 짧은 길도 C에서 마을을 직접 내려다볼 수 있게 한다. 이동만으로 시간을 채우지 않는다. C까지 실측 보행 2분 이내, C에서 A까지 짧은 길 2분 이내를 목표로 한다.</p>
+<p>F에서 남쪽 나루(북좌표 168) 또는 북쪽 여울(북좌표 272)을 고른다. 남쪽은 A에서 다리를 건너는 등불이 잘 보이고, 북쪽은 W에서 H로 올라가는 길이 짧다. 같은 다리 모델과 공사비를 공유하며 식량 효과는 동일하다. 첫 선택의 미적 차이와 동선을 시험한다. 폭포까지 연결되는 서안 길은 측량 전에는 개인 등산로다. 측량 뒤 주민이 W–C 사이의 관리로를 따라 눈금을 확인하러 오가고, 다리 완공 후에는 양안의 선택한 길로 어부가 이동한다. 첫 단편에서 주민 보행 거리는 생산량을 바꾸지 않는다.</p>
+<p>다리 이전에는 강 중앙의 깊은 물과 양끝의 절벽이 동쪽 진입을 막는다. 발목 물은 걸을 수 있다. 깊은 곳은 흐름·포말·경계석으로 예고하고 마지막 안전 지면으로 돌려보낸다. 이후 H에서 밧줄 사다리를 내리면 G로 바로 돌아올 수 있다.</p>
+<h2 id="s4">04　그래픽 기술 데모 제작 명세</h2>
+<p><strong>첫 빌드에서 검증할 질문</strong>　지도와 임무 표시를 꺼도 폭포로 가고 싶고, 돌아온 뒤 같은 곳에서 마을을 다시 보고 싶은가?</p>
+<h3>실제로 만드는 것</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>제작 묶음</th>
+<th>납품 조건</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>지형과 이동</td>
+<td>S–A–B1–C–D–A를 실제 축척으로 연결한다. E와 H는 이 단계에서 원경. 충돌·경사·안전 지점 복귀 포함. 동쪽 다리는 비교 상태에서만 보인다.</td>
+</tr>
+<tr>
+<td>풍경 비교</td>
+<td>B1 기준 ‘첫날 / 정착 후’ 두 고정 세트. 집 2채, 수차, 남쪽 다리, 밭과 등불이 한 번에 교체된다. 화면에 ‘연출 미리보기’ 표시. 경제 및 NPC는 연결하지 않는다.</td>
+</tr>
+<tr>
+<td>인물</td>
+<td>독자 실루엣의 측량사 1명. 짧은 쪽빛 외투, 접은 측량 삼각대, 주홍색 끈. 대기·걷기·달리기·도약·착지. 장비와 의상은 고정.</td>
+</tr>
+<tr>
+<td>시간</td>
+<td>맑은 낮, 노을, 달밤 프리셋과 부드러운 순환. 비교 촬영 중에는 태양과 바람 위상을 일치시킨다.</td>
+</tr>
+<tr>
+<td>상호작용</td>
+<td>C 측량 홈에 자를 꽂으면 물이 홈을 따라 흐른다. 테스트 메뉴에서 풍경 비교와 시각 변경. 탐사 버튼이 경제에 영향을 준다고 표현하지 않는다.</td>
+</tr>
+<tr>
+<td>사운드</td>
+<td>풀·자갈·나무 발소리, 바람, 새, 여울, 물레와 공사음. C 접근 시 소리 크기와 방향을 조정한다. 음소거 상태에서도 수로가 보인다.</td>
+</tr>
+</tbody></table></div>
+<h3>미술 기준과 금지선</h3>
+<div class="palette"><span><i style="background:#264C44"></i>#264C44</span><span><i style="background:#80A665"></i>#80A665</span><span><i style="background:#D1DFA2"></i>#D1DFA2</span><span><i style="background:#69B9B6"></i>#69B9B6</span><span><i style="background:#EBE2C7"></i>#EBE2C7</span><span><i style="background:#C95A37"></i>#C95A37</span></div>
+
+<p>풀밭은 큰 색면과 두 단계의 명암으로 읽힌다. 근경만 잎사귀가 갈라지고 중경에는 바람이 지나가는 띠를 보인다. 구름 그림자는 풀과 지붕을 함께 지난다. 먼 산은 채도와 대비를 줄여 세 겹으로 나눈다. 모든 표면에 검은 테두리를 두르지 않는다. 주홍은 사람의 손이 닿은 곳, 옥빛은 물과 발견, 흰색은 옛 문명의 흔적에 쓴다.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>고정 촬영</th>
+<th>구성 기준</th>
+<th>실패하면 먼저 바꿀 것</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A 낮 · 출발</td>
+<td>아래 1/3에 풀과 인물, 가운데 두 후보지, 위쪽에는 C의 끊어진 수로. 하얀 물줄기는 하늘과 겹치지 않는다.</td>
+<td>카메라 높이와 산 능선. 표식 추가는 마지막 수단.</td>
+</tr>
+<tr>
+<td>C 역광 · 발견</td>
+<td>좁고 어두운 두 벽 사이를 나오며 시야가 열린다. 폭포가 화면 절반을 덮지 않게 한다.</td>
+<td>진입로의 마지막 굴곡, 물보라 밀도.</td>
+</tr>
+<tr>
+<td>A 노을 · 귀환</td>
+<td>첫날과 같은 렌즈. 지붕·수차·등불 행렬의 실루엣이 겹치지 않는다.</td>
+<td>건물 슬롯 이동, 전경 나무 제거, 등불 밝기 조정.</td>
+</tr>
+<tr>
+<td>B 밤 · 생활</td>
+<td>길 가장자리와 출입구가 읽힌다. 인물 윤곽과 지면 경계가 남고 하늘에는 별이 보인다.</td>
+<td>배경광과 명도부터 조정하고 그림자 광원 수는 유지.</td>
+</tr>
+</tbody></table></div>
+<h3>입력과 카메라</h3>
+<p>WASD 이동, 마우스 회전, Shift 달리기, Space 점프, E 상호작용, R 풍경 비교, Tab 지도·마을, Esc 일시정지. 데모에서 Tab은 촬영 메뉴. 본편에서 시간 배속은 1·2·4배로 마을 화면에서만 선택한다. 상호작용은 2.3m 이내의 시야 중앙 대상 하나를 우선한다. 키 재지정, 반전, 자막, 흔들림 끄기, 길게 누르기 대신 토글, UI 100–150%를 지원한다.</p>
+<p>초기값은 걷기 3.8m/s, 달리기 6.4m/s, 점프 높이 0.85m, 보행 경사 38° 이내. 기본 카메라는 수직 시야각 55°, 거리 4.6m, 어깨 높이 1.45m, 벽 접근 시 0.8m까지 당긴다. 잎사귀 가림은 투명 처리한다. 피로 게이지와 카메라 흔들림은 기본 꺼짐. A 비교 렌즈는 수직 49°로 별도 저장한다.</p>
+<h3>구현 및 성능 예산</h3>
+<p>Godot 4.7.2 표준판·GDScript·Forward+를 제작 기준으로 설정한다. 기존 4.5.1 설치본과의 호환은 가정하지 않는다. 재현 가능한 버전으로 고정하고 변경 전 별도 복사본에서 임포트한다. 첫 대상은 M4 Pro 24GB, 1920×1080 내부 해상도, 전원 연결, 에디터 밖 릴리스 빌드다. Windows는 이후 같은 경로로 별도 측정한다.</p>
+<ul>
+<li>지형 64m 단위 8×8구역. 근거리 지형 정점 간격 1m, 지형 충돌은 별도 단순 메시. 외곽 산봉우리는 충돌 없는 배경이다.</li>
+<li>풀은 16m 단위로 묶어 MultiMesh로 배치한다. 0–24m 개별 잎, 24–60m 성긴 묶음, 이후 지면색. 나무는 35/90m에서 단계 전환. 경계에 난수 혼합을 적용한다.</li>
+<li>태양 하나에 동적 그림자, 거리 80m에서 시작한다. 등불은 발광 재질과 제한된 근거리 조명. 물에는 얕은 가장자리·흐름·포말을 쓰고 실시간 거울 반사는 보류한다.</li>
+<li>기본 품질에서 60초 예열 후 같은 180초 경로를 3회 반복한다. 각 회차 중앙 프레임 시간 16.7ms 이하, 95백분위 20ms 이하, 99백분위 33.3ms 이하, 프로세스 최대 메모리 4GB 이내가 목표다. 각 구간 수치와 빌드 ID를 남긴다.</li>
+<li>실패하면 먼저 병목을 기록한다. GPU가 원인이면 풀 그림자 → 원거리 풀 밀도 → 물 효과 순으로 줄인다. CPU가 원인이면 구역 갱신 빈도와 일괄 배치를 점검한다. 화질을 낮춘 결과는 기본값과 분리한다.</li>
+</ul>
+<h2 id="s5">05　마을 경제와 공학</h2>
+<p>마을은 150초를 하루로 삼는다. 해가 질 때 하루를 한 번 정산하고 다음 날을 시작한다. 지도·선택창·풍경 비교와 일시정지 중에는 멈춘다. 배속 화면만 예외다. 현실 시간으로 하루를 기다리게 하거나 게임이 꺼진 동안 진행하지 않는다.</p>
+<h3>부지와 노동</h3>
+<p>모닥불·천막이 있는 회관, 밭, 목재 작업장, 주택, 수차의 다섯 건물 유형을 쓴다. 다리는 도로 연결 시설이다. 작업장은 벌목과 제재를 겸한다. 천막은 최초 10명, 자동 건설 주택은 동당 2명을 수용한다. 자원은 식량·원목·판재 세 가지다.</p>
+<p>초기 주민 10명은 농사 4, 벌목 2, 제재 2, 건축 2로 교대 근무한다. 두 명이 이주할 때마다 벌목 1명과 지원 1명이 합류한다. 지원 인력은 운반, 완공 뒤 어로를 맡는다. 어장에는 이주 전에도 건축 인력이 이동할 수 있다. 이동 애니메이션이 지연돼도 생산 정산은 유지한다.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>항목</th>
+<th>공통 수치</th>
+<th>부지 차이</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>시작</td>
+<td>식량 20, 원목 6, 판재 0, 주민 10</td>
+<td>처음 확정 시점에 저장. 변경은 새 정착에서만 가능</td>
+</tr>
+<tr>
+<td>식량</td>
+<td>기본 12 + 관개 중 6 + 다리 사용 중 3 − 하루 시작 인구</td>
+<td>단구는 매일 +1</td>
+</tr>
+<tr>
+<td>원목</td>
+<td>매일 4 + (인구−10)/2</td>
+<td>강가는 매일 +1</td>
+</tr>
+<tr>
+<td>판재</td>
+<td>원목 1개를 판재 1개로 바꾼다. 수동 2개, 수력 제재 5개가 일일 한도</td>
+<td>강가는 수력 제재 한도 6개</td>
+</tr>
+<tr>
+<td>설비</td>
+<td>수차 출력 한 단위로 관개 또는 제재 중 하나만 가동</td>
+<td>입지와 무관하게 매일 전환 가능</td>
+</tr>
+<tr>
+<td>저장</td>
+<td>하루 끝에 식량 64, 원목·판재 각 60까지만 보관</td>
+<td>초과분은 당일 잔여분으로 기록 후 폐기</td>
+</tr>
+</tbody></table></div>
+<h3>정산 순서가 곧 구현 규칙이다</h3>
+<ol>
+<li>일몰 이전에 받은 측량, 교량 승인, 최종 수차 방향을 반영한다. 전날까지 완공한 시설만 생산에 기여한다. 수차 완공 전의 방향 선택은 예약이다.</li>
+<li>수차 완공 후 주민 14명, 다리 미완성, 시작 식량 12 미만이면 제재 지시를 당일만 관개로 전환한다. 전날의 자원 흐름으로 발동 가능성을 미리 알린다. 설정은 유지한다.</li>
+<li>식량 생산·소비 후 원목을 더하고 제재한다. 원목이 부족하면 보유량까지만 가공한다. 음수 식량은 0으로 보정하고 비상 배급 기록을 남긴다. 이 경로는 정상 시험 중 한 번이라도 발생하면 결함이다.</li>
+<li>공사는 하루 최대 1건. 첫 집 4 → 측량 후 수차 8 → 둘째 집 4 → 플레이어 승인 후 다리 24 순으로 판재를 쓴다. 미달이면 다음 날로 넘긴다. 예약 시 중복 차감하지 않는다.</li>
+<li>빈자리 2개와 식량 32 이상이 있으면 하루 최대 한 쌍을 받아들인다. 식량 12를 쓰고 이주민 2명을 더한다. 다음 날부터 소비·노동에 포함한다.</li>
+<li>저장 상한을 적용한다. 다리 완공, 인구 14, 식량 20 이상을 처음 동시에 만족한 날이 자립일이다. 조건이 깨져도 이미 쓴 연대기를 지우지 않는다.</li>
+</ol>
+<p>시각적으로는 하루 동안 운반·비계·망치질을 보여 주고 정산 시 완공 상태로 바꾼다. 승인 대기 중에는 판재가 쌓인다. 플레이어는 강변에서 노선을 정하고, 이후 회관이나 W에서 수차를 조정한다. 공사비 차감 전까지 노선을 무료로 변경할 수 있다.</p>
+<div class="lab"><h3>일몰 정산 실험실</h3><p>설정값을 바꾸면 같은 규칙으로 40일을 다시 계산한다. 교량 노선은 두 경우의 생산량이 같아 생략했다.</p>
+<div id="fields"><label>정착지<select id="site"><option value="bank">강가</option><option value="hill">단구</option></select></label><label>초기 수차<select id="flow"><option value="mill">제재</option><option value="field">관개</option></select></label>
+<label>측량일<select id="survey"></select></label><label>교량 승인일<select id="order"></select></label><label>동력 전환일<select id="swap"></select></label><label>원상 복귀일<select id="again"></select></label></div>
+<div id="presets"><button>관개 유지</button><button>제재 유지</button><button>11일에 관개</button><button>측량 안 함</button></div>
+<div id="out" aria-live="polite"></div><div class="scroll" tabindex="0"><table><thead><tr><th>일</th><th>인구</th><th>식량</th><th>원목</th><th>판재</th><th>동력</th><th>사건</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p id="note"></p></div>
+
+
+<h3>숫자를 읽는 법</h3>
+<p>4일 측량·10일 승인·강가를 기준으로 관개를 유지하면 8일에 주민이 14명에 도달하지만 다리는 20일에 열린다. 제재를 유지하면 다리는 11일에 열리고, 어장 덕에 15일에 14명이 된다. 제재에서 11일에 관개로 전환하면 12일에 둘 다 달성한다. 먼저 사람을 늘릴지, 먼저 건너갈지를 고르게 한다.</p>
+<p><strong>남은 위험</strong>　최단 자립일만 보상하면 계산으로 최적 순서가 굳어진다. 시간 등급과 순위표는 붙이지 않는다. 대신 첫 이주일, 첫 도하일, 마을에서 가장 사랑받은 길을 각각 남긴다. 두 입지의 선택률이 80% 이상 한곳에 몰리면 먼저 조망·보행 거리를 점검한 뒤 생산량을 조정한다.</p>
+<h3>모형 검산 범위</h3>
+<p>2개 부지 × 2개 초기 동력 × 측량일 1–12와 그 다음 날부터 20일까지의 승인일 조합 162개 × 전환 없음 또는 1–24일의 전환 25개 = <strong>16,200건</strong>. 각 40일을 계산했다. 전환일이 수차 가동 전이면 예약 변경으로 해석한다. 자립 12–30일, 식량 부족 0건, 인구 수용 한도 초과 0건. 조기 승인 예약도 포함한 정산 시험이다. 실제 동선, 입력 소요, 두 번 이상 전환하는 모든 경우, 이용자의 즐거움과 실기 성능은 이 결과로 판정하지 않는다.</p>
+<h2 id="s6">06　주민·화면·복구 규칙</h2>
+<h3>마을을 기억하게 만드는 세 사람</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>인물</th>
+<th>처음 만나는 장면</th>
+<th>플레이어 선택 뒤의 변화</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>연 · 목수</td>
+<td>마른 톱에 직접 원목을 민다.</td>
+<td>제재를 고르면 얇은 판자를 들고 다리의 첫 말뚝을 박는다. 관개 중에는 수동 톱질을 계속한다.</td>
+</tr>
+<tr>
+<td>해솔 · 농부</td>
+<td>빈 이랑 끝에서 두레박을 내린다.</td>
+<td>관개 뒤 물꼬를 따라 걷는다. 식량이 먼저 넉넉해지면 새 가족에게 씨앗을 건넨다.</td>
+</tr>
+<tr>
+<td>도하 · 길잡이</td>
+<td>강 건너를 바라보며 접은 그물을 말린다.</td>
+<td>완공한 길을 제일 먼저 건너도록 배정한다. 다음 날 어장 생산을 알린다.</td>
+</tr>
+</tbody></table></div>
+<p>첫 단편은 직업별 시간표와 간단한 우선순위를 쓴다. 길 막힘 복구 → 완공식 → 직무 → 식사 → 저녁 산책 순이다. 동일 우선순위는 주민 ID로 정한다. 주민의 목적지는 해당 시점에 열린 길로 이어져야 한다. 길이 막히면 3초 후 재탐색하고 10초 뒤 화면 밖 안전 지점으로만 복귀한다. 화면 안에서는 멈춰 도움 동작을 하며 개발 로그를 남긴다.</p>
+<p>주민이 하나도 안 보이는 원거리에서도 같은 생산 함수를 호출한다. 일자리를 잃거나 사망하는 규칙은 없다. 개별 욕구와 관계가 실제 선택을 늘린다는 근거가 생기기 전까지 범용 대화 AI와 다중 욕구 시뮬레이션은 도입하지 않는다.</p>
+<h3>화면별 정보</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>화면</th>
+<th>항상 보이는 것</th>
+<th>행동과 예외</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>산책</td>
+<td>상호작용이 있을 때만 키와 짧은 동사</td>
+<td>목표 핀은 기본 꺼짐. 요청 시 지도에서 다음 지형 단서와 선택적 길안내를 제공한다.</td>
+</tr>
+<tr>
+<td>부지 선택</td>
+<td>두 후보의 하루 차이, 가상 지붕과 통로</td>
+<td>확정 전 자유 전환. 취소하면 필드로 돌아간다.</td>
+</tr>
+<tr>
+<td>측량·수차</td>
+<td>회전하는 축과 연결된 설비, 현재·전환 후의 식량 순증과 판재</td>
+<td>“관개하면 식량이 하루 6 더 쌓여요.”처럼 효과를 먼저 쓴다. 비상 관개 발동 이유와 해제 조건을 표시한다.</td>
+</tr>
+<tr>
+<td>마을 장부</td>
+<td>인구/정원, 세 재고와 다음 일몰 변화, 건축 대기 사유 하나</td>
+<td>소요 일수는 현재 생산 유지 가정으로 표시. 현재 수입이 0이면 필요한 행동을 적는다.</td>
+</tr>
+<tr>
+<td>다리 계획</td>
+<td>두 노선의 실제 높이와 실선·점선, 판재 24, 어장 +3</td>
+<td>완공 후 수정할 수 있냐는 오해를 막기 위해 확정 시 잠금 시점을 알린다.</td>
+</tr>
+<tr>
+<td>연대기</td>
+<td>초기 풍경, 허가·이주·완공 기록과 변화 원인</td>
+<td>비교 화면을 닫으면 원위치·시각 복구. 종결 뒤 ‘계속 걷기’가 기본 선택이다.</td>
+</tr>
+</tbody></table></div>
+<h3>진행이 꼬였을 때</h3>
+<ul>
+<li>측량 전 오래 머물면 첫 집까지 자율 성장한다. 판재가 충분해지면 목수가 수로 쪽 깃발을 올린다. 대화는 자동 반복하지 않는다.</li>
+<li>야간에 길을 잃으면 낮까지 쉬거나 지도에서 마지막 방문 캠프로 복귀할 수 있다. 복귀로 미개방 지역은 열리지 않는다. 쉬기는 다음 새벽까지 정상 정산한다.</li>
+<li>다리 건설 중 반대편 접근, 중복 E, 일몰 직전 입력은 회귀 시험 대상이다. 같은 명령 ID를 재처리하지 않는다.</li>
+<li>한글 글리프가 없는 폰트가 섞이지 않도록 재배포 조건을 확인한 한글 폰트를 기본 포함한다. 1280×720과 1920×1080에서 긴 문장·줄바꿈·키 캡을 확인한다. 색상만으로 방향과 상태를 구분하지 않는다.</li>
+</ul>
+<h2 id="s7">07　마을에서 국가까지</h2>
+<p><strong>한 마을의 자립은 긴 게임의 첫 장이다.</strong> 이후 확장은 같은 장소를 반복 건설하는 대신 서로 다른 생활권을 연결하는 과정으로 설계한다. 아래는 장기 설계안이며 첫 단편의 제작 견적에 포함하지 않는다.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>단계</th>
+<th>새로 발견하는 것</th>
+<th>하나의 어려운 결정</th>
+<th>돌아왔을 때의 변화</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Ⅰ · 첫 물길</td>
+<td>높이 차가 있는 옛 수로</td>
+<td>어디에 정착하고 물을 어디에 쓸까</td>
+<td>주민들이 다리를 건너고 두 집에 불이 켜진다.</td>
+</tr>
+<tr>
+<td>Ⅱ · 한 고개 두 마을</td>
+<td>안개 고개 너머 석공 공동체</td>
+<td>물자를 빨리 잇는 산길과 안정적인 긴 우회도로 중 어느 쪽을 열까</td>
+<td>내 마을에 돌기둥이 생기고 이웃 마을에 우리 목재 지붕이 생긴다.</td>
+</tr>
+<tr>
+<td>Ⅲ · 강의 도시</td>
+<td>강 상류 호수와 범람원</td>
+<td>둑을 높여 부지를 늘릴까, 습지를 보존하고 높은 곳에 수로를 놓을까</td>
+<td>수위·이동로·도시 실루엣과 새들의 서식지가 달라진다.</td>
+</tr>
+<tr>
+<td>Ⅳ · 건국</td>
+<td>물과 목재, 석재를 나누는 세 생활권</td>
+<td>공동 비축을 수도에 모을까, 각 지방에 나눌까</td>
+<td>공용 문장과 길 표지, 지방창고 또는 중앙시장, 첫 축제가 생긴다.</td>
+</tr>
+<tr>
+<td>Ⅴ · 하늘 수로</td>
+<td>산 너머 공중에 끊긴 수송망</td>
+<td>옛 시설을 어느 두 도시 사이에 먼저 복원할까</td>
+<td>첫 언덕에서 여러 도시를 잇는 이동 행렬과 공중 운송선이 보인다.</td>
+</tr>
+</tbody></table></div>
+<h3>국가가 성립하는 규칙</h3>
+<p>세 자립 정착지, 양방향 생활로 연결, 각 정착지의 특산물 교환 1회, 세 마을 대표의 합의가 필요하다. 대표는 각각 최소 식량, 통행 안정, 산림 보전 등 공개된 조건 하나를 요구한다. 조건을 충족한 뒤 첫 모닥불 터에 모여 국명·수도·공동 비축 원칙을 고른다. 작은 불씨를 기념등으로 남기고 그 자리에 플레이어가 언제든 걸어갈 수 있게 한다.</p>
+<p>건국을 단순한 숫자 달성으로 끝내지 않는다. 중앙 비축을 택하면 수도는 화려해지지만 연결이 끊긴 변방이 취약해진다. 분산 비축은 재난 대응에 유리하되 대공사 준비가 늦어진다. 이 효과를 후속 장의 공중 운송선 건설에 적용한다.</p>
+<p>장기적으로 시대는 개척 → 정착 → 왕국 → 르네상스 기계문명 → 고대 공중 기술 복원 순이다. 각 단계에 <strong>새 경관 하나, 주민의 새 일상 하나, 되돌아가는 길 하나</strong>를 요구한다. 세 가지를 설명할 수 없는 기술은 보류한다.</p>
+<h2 id="s8">08　기술 구조와 공개 설계</h2>
+<h3>단일 상태와 세 가지 표현</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>경계</th>
+<th>입력과 출력</th>
+<th>지켜야 할 규칙</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>WorldState</td>
+<td>일수·분수 시간, 부지, 인구, 재고, 시설 일자, 발견, 동력, 교량 노선, 명령과 기록</td>
+<td>하나의 원본만 유지한다. 노드 참조나 화면 문자열을 저장하지 않는다.</td>
+</tr>
+<tr>
+<td>Simulation</td>
+<td>전날 상태와 명령 → 새 상태와 사건 배열</td>
+<td>화면, 물리 프레임, 주민의 실제 위치를 읽지 않는다. 같은 입력이면 같은 결과가 나온다.</td>
+</tr>
+<tr>
+<td>Traversal</td>
+<td>보행 노드와 간선, 권한 → 도달 가능 지점</td>
+<td>길의 허용 대상을 플레이어·주민으로 분리한다. 다리 완공은 해당 간선을 한 번만 연다.</td>
+</tr>
+<tr>
+<td>Presentation</td>
+<td>상태 변화 → 지붕, 물레, 작물, 등불, 애니메이션, 음향</td>
+<td>장면 재진입 시 사건을 재보상하지 않는다. 현재 상태로부터 재구성할 수 있어야 한다.</td>
+</tr>
+<tr>
+<td>Chronicle</td>
+<td>일자·사건 ID·원인·시점 → 한글 기록과 비교</td>
+<td>첫날 장면은 고정 구성과 렌즈 파라미터로 복원한다. 임의 스크린샷 전송은 없다.</td>
+</tr>
+</tbody></table></div>
+<h3>프로젝트 구성</h3>
+<ul>
+<li><strong>core/</strong>　WorldState, DayResolver, CommandQueue, SaveCodec. 정산 시험은 렌더링 없이 실행한다.</li>
+<li><strong>content/</strong>　부지·시설·경로·번역 데이터. 안정적인 영문 ID와 스키마 버전을 둔다. 콘텐츠가 코드를 실행하지 않게 한다.</li>
+<li><strong>world/</strong>　유역 장면, 카메라 기준점, 경로 그래프, 건물 슬롯. **actors/**에 플레이어와 주민 시각 동작을 둔다.</li>
+<li><strong>art/</strong>　원본, 내보낸 모델, 셰이더, 음원, 출처 대장. **ui/**에 접근성 설정과 연대기를 둔다.</li>
+<li><strong>tests/</strong>　정산 사례, 세이브 샘플, 스크린샷 경로, 성능 로그 양식. **docs/**에 빌드·공개·기여 방법과 설계 변경 이유를 기록한다.</li>
+</ul>
+<h3>상태 전이와 저장</h3>
+<p>정착 전 → 부지 확정 → 측량 → 수차 가동 → 교량 개통 → 자립. 교량 예약은 측량 후라면 수차가 완공되기 전에도 가능하다. 자립일과 마지막 전망 방문 여부는 서로 독립적이다. H를 먼저 방문한 유저에게 재등반을 강제하지 않는다.</p>
+<p>명령에는 고유 ID, 적용 일수, 종류, 대상을 저장한다. 일몰 경계는 명령 큐를 먼저 닫고 정산한 후 새 명령을 다음 날로 보낸다. 일몰·정착·측량·교량 승인·종료에서 자동 저장한다. 임시 파일 검증 후 교체하고 이전 두 세대를 보존한다. 지도 위 임의 좌표 대신 마지막 안전 지면과 시선 방향을 복구한다.</p>
+<p>불러올 때 버전과 참조 ID, 재고, 집 수와 인구, 시설 선후 관계를 검사한다. 손상 시 직전 백업을 제안하고 원본을 보존한다. 더 높은 버전은 덮어쓰지 않는다. 저장 도중 종료, 반복 불러오기, 자정 직전 배속 전환을 시험한다.</p>
+<h3>오픈소스 운영안</h3>
+<p>엔진은 <a href="https://godotengine.org/license/">Godot의 라이선스 안내</a>를 따른다. 자체 코드에는 <a href="https://opensource.org/license/mit">MIT</a>, 권리를 보유한 원본 아트와 문서에는 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>을 제안한다. 이 조합은 상업적 재사용과 재배포를 허용하는 방향이다. 독점 판매가 전제인 수익 계획과 함께 채택하지 않는다. 명칭·로고는 공개 자산과 분리한다.</p>
+<p>이는 공개 전 검토안이다. 이번 문서로 실제 라이선스를 부여하거나 저장소를 공개하지 않는다. 유료 배포·공개 시점은 PM이 결정한다. 외부 에셋은 원본 주소, 저자, 라이선스 버전, 수정 내역, 소스 재배포 가능 여부, 표시 문구를 기록한다. 불명확한 파일을 배제하고 새로 복제한 저장소만으로 데모가 실행되는지 확인한다. 엔진·폰트·음원 고지는 빌드의 크레딧과 배포 폴더 양쪽에 포함한다.</p>
+<h2 id="s9">09　제작 순서와 중단 기준</h2>
+<p>각 단계는 다음 작업을 시작할 근거를 남긴다. 규모 예측은 첫 두 단계의 실제 작업량을 재고 갱신한다. 일정과 최종 출시일을 먼저 약속하지 않는다.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>순서</th>
+<th>먼저 만들 것</th>
+<th>다음 단계로 넘어갈 증거</th>
+<th>부족할 때</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0A · 회색 지형</td>
+<td>축척, 인물 이동, A의 렌즈, C의 폭포, D의 귀환로, 집 크기 상자</td>
+<td>처음 보는 5명 중 4명이 3분 내 C를 찾고 4명이 귀환 후 지붕 변화를 짚는다.</td>
+<td>표식이나 콘텐츠 추가 전에 길의 굴곡과 시야를 고친다.</td>
+</tr>
+<tr>
+<td>0B · 그래픽</td>
+<td>셰이더, 물, 식생, 시간, 걸음, 소리, 비교 세트</td>
+<td>고정 컷 4개, 180초 경로 3회 성능표, 막힘 없는 5회 왕복. 5명 중 4명이 지시 없이 한 곳에서 멈춰 둘러본다.</td>
+<td>부담이 크면 원경·야간 효과부터 줄인다. 풍경 비교와 이동은 유지한다.</td>
+</tr>
+<tr>
+<td>1 · 독립 정산</td>
+<td>날짜, 자원, 명령, 저장, 시각화 없는 테스트</td>
+<td>아래 기준 사례 재현. 40일 중 매일 저장 후 재시작 결과와 연속 결과가 같다. 시험 모형과 실제 구현을 구분해 기록한다.</td>
+<td>정산 순서와 중복 처리를 점검하고 모델이 달라지면 함께 버전업한다.</td>
+</tr>
+<tr>
+<td>2A · 통합</td>
+<td>B1과 남쪽 다리부터 주민·공사·연대기를 연결</td>
+<td>10→14명, 다리 건설, 주민 도하, 자립 후 재접속까지 한 번에 재현.</td>
+<td>이동 연출과 생산을 분리하고 누락된 상태를 수정한다.</td>
+</tr>
+<tr>
+<td>2B · 첫 단편</td>
+<td>B2, E, 북쪽 다리, H, 접근성, 장부, 안내</td>
+<td>처음 보는 10명 중 8명 이상이 도움 없이 자립하고 무슨 선택이 마을을 바꿨는지 설명한다.</td>
+<td>원인에 따라 수치, 정보, 풍경 중 한 가지만 바꿔 재시험한다.</td>
+</tr>
+<tr>
+<td>3 · 확장 검증</td>
+<td>두 번째 마을과 첫 교역로의 작은 실험</td>
+<td>플레이어가 두 마을 각각에서 교역이 만든 변화와 손해를 설명한다.</td>
+<td>공동 국가·기술 시대 확장은 보류한다.</td>
+</tr>
+</tbody></table></div>
+<h3>구현 인수 시험</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>장면 또는 입력</th>
+<th>반드시 관측할 결과</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>T01</td>
+<td>강가, 측량 없음, 40일</td>
+<td>집 1, 주민 12, 수차·다리 없음. 재고는 음수가 되지 않는다.</td>
+</tr>
+<tr>
+<td>T02</td>
+<td>강가, 4일 측량, 10일 승인, 관개</td>
+<td>첫 집 2일, 수차 6일, 14명 8일, 다리·자립 20일</td>
+</tr>
+<tr>
+<td>T03</td>
+<td>같은 조건, 제재</td>
+<td>다리 11일, 자립 15일. 어장 효과는 12일부터다.</td>
+</tr>
+<tr>
+<td>T04</td>
+<td>같은 조건, 제재 후 11일 관개</td>
+<td>12일 종료 값은 주민 14, 식량 20, 원목 32, 판재 0</td>
+</tr>
+<tr>
+<td>T05</td>
+<td>단구, 4일 측량, 10일 승인, 제재</td>
+<td>첫 이주 4일, 다리 12일, 자립 13일</td>
+</tr>
+<tr>
+<td>T06</td>
+<td>관개로 14명 도달 후 다리 미승인, 제재 유지</td>
+<td>시작 식량 12 미만이면 자동 관개. 관개 표시와 예약 방향이 구분된다.</td>
+</tr>
+<tr>
+<td>T07</td>
+<td>카메라를 마을 안팎으로 50회 이동</td>
+<td>건물·주민 ID 중복 0, 같은 명령에 같은 정산 결과</td>
+</tr>
+<tr>
+<td>T08</td>
+<td>일몰 직전 저장, 불러오기, 다리 승인 2회</td>
+<td>교량 1개, 비용 1회, 어장 1회, 동일한 공사일</td>
+</tr>
+<tr>
+<td>T09</td>
+<td>다리 완공 전후 두 노선 각각 확인</td>
+<td>선택한 간선만 개방. 주민이 물 위를 걷거나 반대편에 먼저 나타나지 않는다.</td>
+</tr>
+<tr>
+<td>T10</td>
+<td>회고 중 입력 취소·재시작</td>
+<td>플레이 위치, 시간, 재고 유지. 처음과 현재의 카메라 축이 일치한다.</td>
+</tr>
+<tr>
+<td>T11</td>
+<td>기존 폴더·캐시 없는 새 환경</td>
+<td>문서대로 실행. 사유 플러그인·깨진 링크·한글 누락·미표기 자산 0건</td>
+</tr>
+</tbody></table></div>
+<p>중대 결함은 저장 손실, 막힌 필수 진행, 크래시, 권리 미확인 재배포, 반복 가능한 자원 복제다. 한 건이라도 열려 있으면 해당 단계는 통과하지 못한다.</p>
+<h2 id="s10">10　7개 항목의 9.5점 기준</h2>
+<p><strong>판정 대기</strong>　현재 완료한 것은 설계 및 정산 모형 시험이다. 이 표의 점수는 실제 플레이 결과와 구현 증거를 받은 뒤에만 채운다. 7개 중 최저점이 전체 기준이다. 평균으로 대체하지 않는다.</p>
+<h3>어떻게 채점할 것인가</h3>
+<p>경험 항목은 같은 빌드에서 처음 접하는 목표 이용자 20명에게 각 항목의 두 과제를 관찰한다. 한 명당 두 관찰이 모두 충족돼야 그 항목의 통과자다. 점수는 통과자 수 ÷ 2, 19명이 통과하면 9.5점이다. 제작 관계자는 제외하고 건설 중심 10명·탐험 중심 10명을 모집한다. 작은 표본의 내부 결정 기준이므로 시장 전체의 95%가 좋아한다는 의미는 없다.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>기준</th>
+<th>통과에 필요한 두 관찰</th>
+<th>미달 시 바꿀 것</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>세계관 매력도</td>
+<td>자유 회상에서 고유한 장소와 생활 흔적을 하나씩 말한다. 다시 보고 싶은 장소를 고르고 공간적 이유를 설명한다.</td>
+<td>하얀 수로의 형태·생활음·사람의 흔적</td>
+</tr>
+<tr>
+<td>장기 성장의 쾌감</td>
+<td>2회차에 첫 거점과 연결된 다른 마을의 변화를 설명한다. 선택 가능한 추가 10분을 실제로 도시 발전에 쓴다.</td>
+<td>두 도시 간 가시적 교환과 다음 목표. 두 번째 마을 전까지 채점 보류</td>
+</tr>
+<tr>
+<td>탐험 동기</td>
+<td>강제 핀 없이 C를 찾는다. 이후 필수 길 밖의 E 또는 보상 없는 바람굴 안쪽 방을 스스로 둘러본다.</td>
+<td>진입 구도, 멀리서 보이는 움직임, 복귀 비용</td>
+</tr>
+<tr>
+<td>독창성</td>
+<td>소개 문구 없이 ‘혼자 찾은 곳을 주민이 이용한다’는 관계를 회상한다. 자신이 해 본 유사 게임과 다른 선택 결과를 실제 장면으로 짚는다.</td>
+<td>주민 동선이 바뀌는 순간을 확대한다. 유사 플레이 경험이 있는 참가자로 검증하며 최초 발명 여부는 별도다.</td>
+</tr>
+<tr>
+<td>핵심 게임성의 명확성</td>
+<td>정착 후 5분 안에 다음 할 일과 이유를 말한다. 자립 후 자신이 바꾼 정책·경로와 그 결과를 정확히 연결한다.</td>
+<td>장부의 첫 문장과 선행 조건, 행동 직후 피드백</td>
+</tr>
+</tbody></table></div>
+<p>나머지 두 항목은 각 4묶음 × 5개 검사다. 검사를 통과할 때마다 0.5점이다. <strong>19/20 이상과 중대 결함 0건</strong>을 동시에 요구한다. 기록을 제출하지 못한 검사는 미판정으로 둔다.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>기술 항목</th>
+<th>다섯 개씩 독립 확인할 검사</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>개발 현실성 ① 공간</td>
+<td>S–A 조작, A–C 길 찾기, D 귀환, H 진입 차단과 해제, 카메라 충돌</td>
+</tr>
+<tr>
+<td>개발 현실성 ② 경제</td>
+<td>T01, T02, T03, T04, T05</td>
+</tr>
+<tr>
+<td>개발 현실성 ③ 안정성</td>
+<td>비상 관개, 저장 백업, 중복 명령, 주민 경로 복구, 회고 상태 복원</td>
+</tr>
+<tr>
+<td>개발 현실성 ④ 납품</td>
+<td>새 환경 실행, 프레임 목표, 메모리 목표, 한글 UI, 실측 작업량으로 다음 단편의 PM 승인 예산 내 제작 가능성 입증</td>
+</tr>
+<tr>
+<td>확장 가능성 ① 데이터</td>
+<td>새 부지, 새 직업, 새 레시피, 새 명칭, 새 비교 시점을 정산 함수 수정 없이 각각 추가</td>
+</tr>
+<tr>
+<td>확장 가능성 ② 지역</td>
+<td>두 번째 마을 독립 정산, 공유 간선, 물자 출고·입고 보존, 재방문 동기화, 통행 중단 복구</td>
+</tr>
+<tr>
+<td>확장 가능성 ③ 버전</td>
+<td>옛 저장 변환, 미지원 버전 보호, 삭제 ID 대체, 잘못된 콘텐츠 거부, 장시간 반복 재현</td>
+</tr>
+<tr>
+<td>확장 가능성 ④ 제작</td>
+<td>새 장면 추가 설명서, 외부 기여자의 새 빌드 실행, 에셋 출처 추적, 테스트 자동 실행, 두 번째 유역 추가 후 같은 성능 기준 충족</td>
+</tr>
+</tbody></table></div>
+<h3>플레이테스트 진행문과 기록</h3>
+<p>첫 안내는 “이곳에 마을을 세워 보세요. 궁금한 곳은 자유롭게 가셔도 됩니다.”로 끝낸다. 최초 5분은 개입하지 않는다. 진행을 멈추면 힌트를 요청한 시점과 내용만 기록한다. 설문은 자유 회상 → 다음 할 일 → 변화의 원인 → 다른 게임과의 차이 → 아쉬운 점 순이다. 정답을 암시하는 선택지는 주지 않는다.</p>
+<p>기록할 값은 익명 참가 번호, 빌드, 경로, 부지, 첫 자발적 멈춤, 측량·승인·도하·자립 시각, 전환일, 도움 요청, 이탈 지점, 본인 표현 한 문장이다. 동의 없이 영상이나 개인 식별 정보를 수집하지 않는다. 실패한 세션을 분모에서 빼지 않는다.</p>
+<p>하나의 9.5점 목표를 맞추기 위해 경치 앞에 강제 정지를 넣거나 선택 구간을 필수화하지 않는다. 점수가 낮으면 원인을 찾고 수정 빌드에서 다시 관찰한다. 엇갈리는 결과는 원자료와 함께 PM에게 보고한다.</p>
+<h2 id="s11">11　첫 제작 지시</h2>
+<p><strong>첫 커밋의 목적은 한 언덕에서 같은 마을을 두 번 바라보는 경험을 검증하는 것이다.</strong> S와 A를 놓고 렌즈부터 고정한다. 두 후보지에 지붕 높이 5m의 상자, W에 지름 5m 원판, C에 흰 물기둥을 놓는다. A에서 구분되면 C–D–A를 연결한다. 안 보이면 지형부터 고친다.</p>
+<p>다음 리뷰에는 동일 렌즈의 출발·귀환 두 컷과 실제 조작 왕복 영상, 성능 기록, 미해결 결함 목록을 제출한다. 첫 조망이 실패하면 국가 시스템을 추가하지 않는다. 조망이 통과하면 같은 지형 위에 0B의 미술 작업을 적용한다.</p>
+<p>이 문서는 기획 기준판 1.0이다. 부지 보너스, 일수, 인구, 노선, 미술 수치와 공개 방식은 제작을 위해 설정한 초기값이다. 변경할 때에는 어떤 경험을 개선하려는지, 어떤 관찰이 근거인지, 어떤 시험이 다시 필요한지를 남긴다.</p>
+</main></div><script>function run(site='bank',survey=4,flow='field',swap=0,order=10,end=40,again=0) {
+ let n=10,f=20,w=6,p=0,h=0,m=0,b=0,win=0,rows=[],short=0;
+ for(let d=1;d<=end;d++){
+  let a=[],o=swap&&d>=swap&&(!again||d<again)?(flow==='field'?'mill':'field'):flow;
+  if(m&&!b&&n===14&&f<12&&o==='mill'){o='field';a.push('비상 관개')}
+  let field=m&&o==='field', saw=m&&o==='mill';
+  if(d===survey)a.push('측량'); if(d===order)a.push('다리 승인');
+  f+=12+(site==='hill'?1:0)+(field?6:0)+(b?3:0)-n;
+  if(f<0){short++;f=0;a.push('비상 배급')}
+  w+=4+(n-10)/2+(site==='bank'?1:0);
+  let made=Math.min(w,saw?(site==='bank'?6:5):2);w-=made;p+=made;
+  if(!h&&p>=4){p-=4;h++;a.push('첫 집')}
+  else if(h&&!m&&survey&&d>=survey&&p>=8){p-=8;m=d;a.push('수차')}
+  else if(m&&h===1&&p>=4){p-=4;h++;a.push('둘째 집')}
+  else if(h===2&&!b&&order&&d>=order&&p>=24){p-=24;b=d;a.push('다리')}
+  if(n<10+2*h&&f>=32){f-=12;n+=2;a.push('이주 +2')}
+  f=Math.min(f,64);w=Math.min(w,60);p=Math.min(p,60);
+  if(!win&&b&&n===14&&f>=20){win=d;a.push('마을 자립')}
+  rows.push({d,n,f,w,p,h,m,b,win,short,mode:(d>m&&m)?o:'off',event:a.join(' · ')})
+ }
+ return rows
+}
+const el=id=>document.getElementById(id), val=id=>el(id).value
+function opts(id,a,b,sel){
+ let s=el(id);s.replaceChildren(new Option('없음',0));
+ for(let i=a;i<=b;i++)s.add(new Option(i+'일',i));
+ s.value=sel>=a&&sel<=b?sel:0;s.disabled=a>b;
+}
+function refresh(){
+ let q=+val('survey'),x=+val('swap');
+ opts('order',q?q+1:41,40,+val('order'));opts('again',x?x+1:41,40,+val('again'));
+ let r=run(val('site'),q,val('flow'),x,+val('order'),40,+val('again')),z=r.at(-1);
+ el('out').innerHTML=[['수차 완공',z.m],['14명 입주',r.find(t=>t.n===14)?.d],['첫 다리',z.b],['자립',z.win]].map(([l,d])=>'<span>'+l+'<strong>'+(d?d+'일':'—')+'</strong></span>').join('');
+ el('rows').innerHTML=r.map(t=>'<tr class="'+(t.event?'event':'')+'">'+[t.d,t.n,t.f,t.w,t.p,({field:'관개',mill:'제재',off:'—'})[t.mode],t.event||''].map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('');
+ el('note').textContent=z.win?'자립까지 '+z.win*2.5+'분 (정착 후 1배속, 메뉴·일시정지 제외).':!q?'수로를 측량해야 첫 집 이후의 공사가 열린다.':!+val('order')?'다리 공사 승인이 필요하다.':'40일까지 자립 조건 미충족. 늦은 승인으로 어장 생산이 아직 부족할 수 있다.';
+ el('rows').closest('div').scrollTop=0;
+}
+function preset(i){
+ el('site').value='bank';el('flow').value=i?'mill':'field';
+ opts('survey',1,39,i===3?0:4);opts('order',5,40,10);opts('swap',1,40,i===2?11:0);opts('again',12,40,0);refresh();
+}
+el('fields').onchange=refresh;
+document.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>preset(i));preset(2)
+</script></body></html>

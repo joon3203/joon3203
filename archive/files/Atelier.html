@@ -1,0 +1,51 @@
+<!doctype html><html lang="ko"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Atelier · 두 형제</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eae9e4;color:#222924;font:14px system-ui;display:flex;flex-direction:column;height:100dvh}header,footer,nav{display:flex;align-items:center;gap:10px;padding:12px 3vw;flex-wrap:wrap;background:#faf9f6}b{font:italic bold 24px Georgia;margin-right:12px}button,select{border:1px solid #dadbd4;border-radius:9px;background:transparent;font:inherit;color:inherit;padding:9px 13px;cursor:pointer}button:hover,button.active{background:#e2ebe4;border-color:#89ad97}#save,#play{background:#1f5042;color:white}main{flex:1;min-height:180px;display:grid;place-items:center;padding:2.5vmin;container-type:size;background:radial-gradient(#cbc9c2 .7px,transparent .9px) 0 0/14px 14px}section{position:relative;width:min(100cqw,177.68cqh);aspect-ratio:1672/941;box-shadow:0 5px 22px #302a2126;background:white}canvas{position:absolute;width:100%;height:100%;touch-action:none;cursor:crosshair}nav{justify-content:center;border-top:1px solid #ddd}input{accent-color:#225c49;cursor:pointer}#seek{flex:1;min-width:90px}#size{width:90px}#save{margin-left:auto}#color,.dot{width:27px;height:27px;padding:0;border-radius:50%;border:1px solid #8885;overflow:hidden}#color{border-radius:6px}small{color:#68746b}#pct{font-variant-numeric:tabular-nums;width:40px}footer{border-top:1px solid #ddd} @media(max-width:650px){button,select{padding:7px;font-size:12px}nav,footer,header{gap:6px;padding:9px}small,.dot{display:none}#stage{font-size:12px}}
+</style>
+<header><b>Atelier</b> 두 형제 <small>1672 × 941 px</small><button id="blank">새 종이</button><button id="save">PNG 저장 ↓</button></header>
+<main><section><canvas id="paper"></canvas><canvas id="ink"></canvas></section></main>
+<footer><button id="restart" title="처음부터">↺</button><button id="play">Ⅱ 정지</button><span id="stage">밑그림</span><input aria-label="진행률" type=range id="seek" min=0 max=1000 value=0><span id=pct></span><select id=speed aria-label="재생 속도"><option value=".5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option><option value="5">5×</option></select><button id=end>완성작</button></footer>
+<nav><button class=active id=brush>붓</button><button id=erase>지우개</button><button id=pick>스포이트</button><input type=color id=color value="#263c33" aria-label="색상"><input type=range min=1 max=100 value=8 id=size aria-label="굵기"><span id=px>8 px</span><button id=undo>↶ 취소</button><button id=redo>↷ 복원</button></nav>
+<script>
+const $=s=>document.getElementById(s),W=1672,H=941;
+function ctx(el=document.createElement('canvas')){el.width=W;el.height=H;return el.getContext('2d')}
+const c=ctx($('paper')),d=ctx($('ink')),src=ctx(),im=new Image();
+let t=0,running=true,last=0,steps=[],index=0,seed=56,tool='brush',down=false,historyInk=[],future=[],line;
+function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+function clean(){c.fillStyle='#fffdf7';c.fillRect(0,0,W,H);index=0}
+function build(){
+src.drawImage(im,0,0);let p=src.getImageData(0,0,W,H).data;
+for(let [pass,s] of [4,42,16,5,21].entries()){
+let batch=[];
+for(let y=0;y<H+s;y+=s)for(let x=0;x<W+s;x+=s){
+let X=Math.round(x+(rand()-.5)*s*.65),Y=Math.round(y+(rand()-.5)*s*.65),i=4*(Math.max(5,Math.min(H-6,Y))*W+Math.max(5,Math.min(W-6,X))),a=p[i+12]-p[i-12],b=p[i+12*W]-p[i-12*W],g=Math.hypot(a,b);
+if(!pass&&g<40||pass===3&&g<9&&rand()<.68)continue;
+let angle=g>10?Math.atan2(a,-b):-.4+rand()*.55;
+let order=X/W+.25*Math.sin(Y/180)+rand()*.18;
+if(!pass)order=Math.hypot(X-550,Y-250)+rand()*80;
+batch.push([order,()=>{c.beginPath();if(pass===4){c.moveTo(X-26,Y+16);c.lineTo(X+26,Y-16);c.lineWidth=43;c.strokeStyle=pattern}
+else{let u=Math.cos(angle)*s*1.38,v=Math.sin(angle)*s*1.38;c.moveTo(X-u,Y-v);c.quadraticCurveTo(X+s*.27,Y,X+u,Y+v);c.lineWidth=pass?s*1.68:1.5;c.strokeStyle=pass?'rgb('+p[i]+','+p[i+1]+','+p[i+2]+')':'#493e334f'}c.stroke()}])
+}
+batch.sort((a,b)=>a[0]-b[0]);let limits=[0,150,350,550,810,1000];batch.forEach((v,j)=>steps.push([limits[pass]+(limits[pass+1]-limits[pass])*j/batch.length,v[1]]))}
+}
+let pattern;
+function draw(q){if(q<t)clean();t=q;while(index<steps.length&&steps[index][0]<=t)steps[index++][1]();if(t===1000){c.drawImage(im,0,0);run(false)}
+$('seek').value=t;$('pct').textContent=Math.floor(t/10)+'%';$('stage').textContent=t===1000?'완성':t<150?'밑그림':t<350?'밑색':t<550?'명암':t<810?'세부 묘사':'질감'}
+function run(v){running=v;$('play').textContent=v?'Ⅱ 정지':'▶ 재생'}
+function tick(now){if(running)draw(Math.min(1000,t+Math.min(80,now-last)*$('speed').value/30));last=now;requestAnimationFrame(tick)}
+clean();im.onload=()=>{pattern=c.createPattern(im,'no-repeat');c.lineCap='round';build();requestAnimationFrame(tick)};im.src='artwork.png';
+$('play').onclick=()=>{if(t===1000)draw(0);run(!running)};$('restart').onclick=()=>{clean();draw(0);run(true)};$('end').onclick=()=>draw(1000);$('seek').oninput=e=>{run(false);draw(+e.target.value)};
+function choose(v){tool=v;for(let k of ['brush','erase','pick'])$(k).classList.toggle('active',k===v)}
+for(let k of ['brush','erase','pick'])$(k).onclick=()=>choose(k);
+$('size').oninput=e=>$('px').textContent=e.target.value+' px';$('color').oninput=()=>choose('brush');
+for(let v of ['#263c33','#273146','#bb7448','#ecc395','#fffcf6']){let el=document.createElement('button');el.className='dot';el.style.background=v;el.title=v;el.onclick=()=>{$('color').value=v;choose('brush')};$('size').before(el)}
+function point(e){let r=d.canvas.getBoundingClientRect();return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]}
+function stroke(l){d.globalCompositeOperation=l.erase?'destination-out':'source-over';d.lineCap=d.lineJoin='round';d.lineWidth=l.w;d.strokeStyle=l.color;d.beginPath();d.moveTo(...l.pts[0]);for(let p of l.pts)d.lineTo(...p);d.stroke()}
+function refresh(){d.clearRect(0,0,W,H);historyInk.forEach(stroke)}
+d.canvas.onpointerdown=e=>{run(false);let [x,y]=point(e);if(tool==='pick'){let p=d.getImageData(x,y,1,1).data;if(!p[3])p=c.getImageData(x,y,1,1).data;$('color').value='#'+Array.from(p.slice(0,3),v=>v.toString(16).padStart(2,'0')).join('');choose('brush');return}
+d.canvas.setPointerCapture(e.pointerId);down=true;line={erase:tool==='erase',color:$('color').value,w:+$('size').value,pts:[[x,y],[x+.01,y]]};historyInk.push(line);future=[];stroke(line)};
+d.canvas.onpointermove=e=>{if(down){line.pts.push(point(e));stroke({...line,pts:line.pts.slice(-2)})}};d.canvas.onlostpointercapture=d.canvas.onpointerup=d.canvas.onpointercancel=()=>down=false;
+$('undo').onclick=()=>{if(historyInk.length)future.push(historyInk.pop());refresh()};$('redo').onclick=()=>{if(future.length)historyInk.push(future.pop());refresh()};
+$('blank').onclick=()=>{if(historyInk.length&&!confirm('직접 그린 선을 지우고 새로 시작할까?'))return;run(false);historyInk=[];future=[];refresh();clean();t=0;$('seek').value=0;$('stage').textContent='새 종이';$('pct').textContent='0%'};
+$('save').onclick=()=>{let out=ctx();out.drawImage(c.canvas,0,0);out.drawImage(d.canvas,0,0);let a=document.createElement('a');a.download='Brothers.png';a.href=out.canvas.toDataURL();a.click()}
+</script></html>

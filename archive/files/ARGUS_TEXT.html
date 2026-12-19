@@ -1,0 +1,693 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARGUS · 텍스트 독서실 1.1</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c131e;color:#ecf3fa;font:15px/1.65 system-ui;overflow:hidden}
+main{height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 42%,#17293c,transparent 68%)}
+article{width:min(850px,94vw);padding:32px;max-height:94vh;overflow:auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{padding-bottom:20px;border-bottom:1px solid #334559}b,small{font:600 12px monospace;letter-spacing:2px;color:#6ee6c7}
+h1{font-size:clamp(26px,4vw,42px);letter-spacing:-.05em;margin:16px 0 8px}p{color:#b1c2d5;margin:8px 0 22px}
+section{display:grid;gap:26px;align-items:center;margin:24px 0}
+button{font:600 14px system-ui;background:#22364a;color:white;padding:12px 18px;border:0;border-radius:10px;cursor:pointer}button:hover{filter:brightness(1.16)}button:disabled{opacity:.45;cursor:wait}
+#go{background:#77ecd0;color:#071b1c}footer{border-top:1px solid #334559;padding-top:20px;color:#97aec4;font-size:13px}
+#msg{color:#78e7ca}#dot{position:fixed;transform:translate(-50%,-50%);width:32px;height:32px;border-radius:50%;background:radial-gradient(circle,#fff 13%,#142933 15% 56%,transparent 58%),conic-gradient(#6effcb var(--a),#42647d 0);box-shadow:0 0 28px #65ebcd55;pointer-events:none}
+#bar{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);color:#b2c8db;background:#0c131edd;padding:3px 14px;border-radius:14px;font-size:13px;white-space:nowrap}
+#grid{position:fixed;inset:0;background-image:radial-gradient(#48637b 1px,transparent 1.5px);background-size:40px 40px}
+[hidden]{display:none!important}#stats{white-space:pre-line;color:#e8faf6;font-variant-numeric:tabular-nums}
+button{padding:9px 13px;font-size:13px}button:hover{background:#325471}button:focus-visible,input:focus-visible{outline:2px solid #70e1d1}
+#enter,#run,.active{background:#76ebcd;color:#0b2127}.shelf{margin-bottom:20px}
+#lab{position:fixed;inset:0;background:#0d1724;display:flex;flex-direction:column}
+nav,.tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid #2d3a49}nav{justify-content:space-between}
+#layout{display:grid;grid-template-columns:minmax(0,1fr) 315px;min-height:0;flex:1}
+aside{overflow:auto;padding:15px;font-size:13px;border-left:1px solid #2d3a49}
+#desk{overflow:auto;background:#202c39;scrollbar-gutter:stable;padding:22px}
+.paper{position:relative;margin:0 auto 22px;background:white;box-shadow:0 7px 20px #060e1855}
+canvas{display:block;width:100%;height:100%}.layer{position:absolute;inset:0}
+input,textarea,select{background:#172738;border:1px solid #395069;color:#eaf6ff;border-radius:7px;padding:7px;max-width:100%;font:inherit}textarea{width:100%;resize:vertical}
+aside button{padding:7px 9px}aside>*{margin-bottom:10px}details{border-top:1px solid #324354;padding-top:10px}summary{cursor:pointer;color:#a8c6dc;margin-bottom:9px;font-weight:600}
+#book{max-width:215px}#pg{width:59px}.fine,#status{color:#9eadc4;font-size:12px;white-space:pre-line}.value{font-size:21px;font-weight:650;letter-spacing:-.03em}
+#dot{z-index:20;background-color:#10bba4;border-radius:50%;border:2px solid #27d9bb}
+#bar{z-index:25;color:white;font-size:16px;background:#142339}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#113746;color:white;border:1px solid #75eacc;padding:12px;border-radius:10px;z-index:30}
+pre{font:13px/1.75 system-ui;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0;color:#cae0ef}
+#clock{color:#80efce;font:600 18px monospace}
+#lab.focus #layout{grid-template-columns:1fr}#lab.focus aside{display:none}
+#lab.focus .tools{display:none}
+@media(max-width:900px){#layout{grid-template-columns:minmax(0,1fr) 267px}#desk{padding:10px}aside{padding:10px}}
+dialog{background:#122136;color:#def3ff;border:1px solid #466477;border-radius:20px;width:min(680px,94vw);padding:30px}dialog::backdrop{background:#020b19bd}dialog textarea,dialog input{width:100%;margin:10px 0}#learned{font-size:16px;color:#76efd3}#stats{font-size:17px}#home button{margin:4px 0}#enter{padding:12px 18px}#msg{margin-top:10px}#home section{margin:14px 0}#home p{margin-bottom:12px}#home footer{line-height:1.6}#home h1{margin:10px 0}#deep{color:#abe3fb}
+#desk{background:#faf9f4;padding:20px;position:relative}
+.paper{background:transparent;margin:0 auto;box-shadow:none;color:#192930}
+.prose{width:800px;padding:28px 44px 22px;font:22px/1.88 system-ui;word-break:keep-all;overflow-wrap:anywhere}
+.prose h3{margin:0 0 24px;color:#247266;font-size:15px;letter-spacing:.04em}
+.prose p{white-space:pre-wrap;color:inherit;margin:0 0 20px;user-select:text}
+.prose p.ask{color:#106357;font-weight:650}
+.layer{pointer-events:none}.inking .layer{pointer-events:auto}
+::selection{background:#aaedd8;color:#123830}
+</style>
+
+<main><article id="home"><header><b>◎ ARGUS &nbsp; / &nbsp; 1.1 TEXT</b><small> PROMETHEUS · GAZE LAB </small></header>
+<section>
+<div><h1 id="title">시선으로 읽기</h1><div id="learned"></div><p>평소 읽는 자세로 흰 점을 따라봐. 클릭할 필요 없어. 자세를 자주 바꾸면 정밀 학습을 선택해 줘.</p><div id="stats"></div><div id="msg" role="status">카메라 없이 바로 글을 읽어도 돼.</div></div></section>
+<div class="row"><div><button id="go">카메라 연결</button> <button id="again" hidden>다시 보정</button> <button id="save" hidden>검증 CSV</button></div><button id="stop" hidden>카메라 끄기</button></div>
+<div class="row"><div><button id="change">사용자 변경</button> <select id="people" aria-label="기록 선택"></select> <button id="deep">정밀 학습 · 24점</button> <button id="retest" hidden>다시 검증</button></div><button id="enter">텍스트 독서실 열기 →</button></div>
+<p><label><input type="checkbox" id="share" checked> 검증을 통과한 학습의 통계값을 이 기기에서 다음 사람에게 활용</label> <button id="forget">학습값 초기화</button></p><input type=checkbox id=basic hidden><footer>시선 모드에서 눈 감지가 1.8초 이상 끊기면 추적을 멈춰. 사람이 바뀌면 사용자 변경을 눌러 줘. 진행 중인 기록은 자동 완료돼. 글과 메모는 공유돼. 선택한 세션의 기록을 열 수 있으니 공용 기기에서는 주의해. 카메라 영상은 표시하거나 저장하지 않아. 카메라 모델 다운로드에 인터넷이 필요해.</footer></article>
+<div id="grid" hidden></div><div id="dot" hidden></div><div id="bar" hidden></div></main><dialog id="editor"><b>ARGUS　 /　 TEXT</b><h2>새 글 만들기</h2><input id="heading" maxlength=80 placeholder="제목"><textarea id="bodytext" rows=13 maxlength=100000 placeholder="글을 쓰거나 붙여넣어 줘. 빈 줄은 문단 구분, 한 줄에 --- 를 쓰면 새 구간이 시작돼. 문 1. 과 ①~⑤로 발문과 선지를 구분해."></textarea><div id="warn"></div><button onclick="this.closest('dialog').close()">취소</button> <button class="active" id="create">서재에 저장하고 읽기</button></dialog><div id="lab" hidden>
+<nav><div><b>◎ ARGUS TEXT</b>　<button id="back">시선 학습</button> <button id="swap">사용자 변경</button> <button id="open">＋ 글 붙여넣기</button> <select id="book"></select></div>
+<div><span id="clock">00:00</span>　<button id="run">기록 시작</button> <button id="finish">기록 완료</button> <button id="focus">집중 모드</button></div></nav>
+<div class="tools"><button id="left">‹</button><input type=number id="pg" min=1 value=1><span id="count"></span><button id="right">›</button>
+<button id="minus">−</button><button id="zoom">100%</button><button id="plus">＋</button>
+<button id="flow">연속 보기</button><button id="mark">☆</button>
+<select id="tool"><option>탐색</option><option>펜</option><option>형광펜</option><option>지문</option><option>발문</option><option>선지</option><option>기타</option></select><button id="undo">되돌리기</button>
+<select id="view"><option>원문</option><option>히트맵</option><option>시선 경로</option><option>역행 후보</option><option>관찰 영역</option></select>
+<label><input type=checkbox id="show">시선 점</label><button id="fix">중앙 재보정</button></div>
+<div id="layout"><div id="desk"></div><aside>
+<b>01　/　TRACKING</b>
+<div id="status"></div>
+<select id="source"><option value="eye">시선 추적</option><option value="mouse">포인터 연습 · 시선 아님</option><option value="timer">시간만 측정</option></select>
+<div class="fine">시선 점은 기본 숨김 · 자세가 바뀌면 중앙 재보정. Esc로 집중 모드 종료.</div>
+<details><summary>서재 · 본문 메모</summary><select id="marks"></select><textarea id="note" rows=3 placeholder="이 본문의 메모"></textarea> <button id="remove">글 삭제</button><pre id="excerpt"></pre></details>
+<details open><summary>PSAT · 문항 설정</summary>
+<input id="question" placeholder="문항 번호 / 이름" size=15>
+<select id="strategy"><option>자유 독해</option><option>지문 우선</option><option>선지 우선</option><option>정밀 독해</option><option>구조 중심</option><option>언어 추론</option><option>시각 표상</option></select>
+<div style="margin:9px 0"><button id="auto">영역 자동 추정</button> <button id="clear">영역 지우기</button></div>
+<div class="fine">문 1. 은 발문, ①~⑤는 선지로 자동 분류해. 상단 탐색 메뉴에서 지문·발문·선지를 골라 드래그로 직접 지정 가능. 한 문항마다 기록 완료.</div>
+<div id="answers" style="margin-top:10px">답 <select id="ans"></select> 정답 <select id="key"></select> 확신 <select id="conf"></select></div></details>
+<b>02　/　NOESIS</b>
+<div><select id="history"></select></div>
+<div class=row><button id="play">▶ 재생</button><select id="rate"><option>1</option><option>2</option><option>5</option><option>10</option></select>배속 <button id="csv">CSV</button><button id="json">JSON</button></div>
+<input id="seek" type="range" value=0 min=0 style="width:100%">
+<pre id="metrics"></pre><details open><summary>전략별 비교 · 현재 글</summary><pre id="compare"></pre></details>
+<details><summary>해석 기준 · 개인정보</summary><div class="fine">좌표는 본문 폭·높이 대비 비율. 히트맵은 체류 시간, 경로는 응시 후보 순서, 관찰 영역은 표본이 있는 격자야. 위쪽으로 돌아간 움직임을 역행 후보로 집계해. 세로 오차가 줄 간격보다 크면 문항·문단 단위로만 봐. 기록률은 전체 시간 중 본문에 매핑한 시간 비율이야. 자동 태그는 단어 규칙 기반이며 이해도나 인과관계를 추정하지 않아.
+글·메모·좌표·답안은 이 기기의 브라우저에 저장돼. 글과 메모는 모든 사용자가 공유해. 계정이나 접근 제한 기능은 없어. 녹화나 얼굴 인식은 하지 않아. 검증으로 확인한 오차는 측정 당시의 값이야.</div></details>
+</aside></div></div><div id="toast" hidden></div>
+
+<script>
+const $=id=>document.getElementById(id),v=Object.assign(document.createElement('video'),{muted:true,playsInline:true,hidden:true}),dot=$('dot'),go=$('go'),bar=$('bar')
+const nine=[[.5,.5],[.1,.1],[.5,.1],[.9,.1],[.9,.5],[.9,.9],[.5,.9],[.1,.9],[.1,.5]]
+const test=[[.29,.3],[.73,.27],[.46,.62],[.71,.76],[.25,.72]]
+let train,valid
+let adaptive,offset=[0,0],shift=0,blink=false,quality=0,latest,ref,blocked=false;let state='off',model,stream,epoch=0,ready=false,last=-1,idx,rows,report=[],fit,start,buf,prev,w,h,summary='',lastGood=0
+const median=a=>a.slice().sort((a,b)=>a-b)[a.length>>1]
+const center=a=>a[0].map((_,i)=>median(a.map(r=>r[i])))
+function features(p){
+ blink=false;if(!p?.[477])return
+ const W=v.videoWidth,H=v.videoHeight
+ function iris(l,r,u,d,i){
+ const dx=(p[r].x-p[l].x)*W,dy=(p[r].y-p[l].y)*H,n=dx*dx+dy*dy
+ if(n<225||Math.abs((p[d].y-p[u].y)*H*dx-(p[d].x-p[u].x)*W*dy)<.115*n)return
+ const x=(p[i].x-(p[l].x+p[r].x)/2)*W,y=(p[i].y-(p[l].y+p[r].y)/2)*H
+ return [(x*dx+y*dy)/n,(y*dx-x*dy)/n]
+ }
+ let a=iris(33,133,159,145,468),b=iris(362,263,386,374,473)
+ blink=!a&&!b
+ if(!a||!b)return
+ const l=p[33],r=p[263],dx=(r.x-l.x)*W,dy=(r.y-l.y)*H,L=Math.hypot(dx,dy)
+ if(L<75)return
+ let X=(l.x+r.x)/2,Y=(l.y+r.y)/2,nx=(p[1].x-X)*W/L,ny=(p[1].y-Y)*H/L
+ return [...a.map((x,i)=>(x+b[i])/2),X,Y,Math.log(L/W),dy/L,nx,ny,a[0]-b[0],a[1]-b[1]]
+}
+function screen(s){
+ $('deep').disabled=!stream;$('change').disabled=s==='loading';$('people').disabled=s==='loading';$('enter').disabled=s==='loading';$('retest').hidden=s!=='result';$('basic').disabled=s!=='result'
+ state=s;let active=['train','test','live'].includes(s)
+ $('home').hidden=active;bar.hidden=!active;dot.hidden=true;$('grid').hidden=s!=='live'
+ $('stop').hidden=s==='off'
+ $('again').hidden=$('save').hidden=s!=='result'
+ $('title').textContent=s==='result'?'검증 결과':'시선으로 읽기'
+ $('stats').textContent=s==='result'?summary:''
+ go.textContent=({off:'카메라 연결',loading:'연결 중…',ready:'빠른 학습 시작',result:'실시간 추적'})[s]||''
+ go.disabled=s==='loading'||(s==='ready'&&!ready)
+}
+function closeCam(message){fixbuf=null;
+ if(state==='reading'){pauseRun();$('lab').hidden=true;$('dot').hidden=true}epoch++;stream?.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;ready=false;last=-1;report=[];fit=null
+ screen('off');$('msg').textContent=message
+}
+$('stop').onclick=()=>closeCam('카메라가 꺼졌어.')
+async function connect(){
+ let id=++epoch;screen('loading');$('msg').textContent='시선 추정 모델을 불러오는 중…'
+ try{
+ if(!model){
+ const base='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14'
+ const {FilesetResolver,FaceLandmarker}=await import(base+'/vision_bundle.mjs')
+ const files=await FilesetResolver.forVisionTasks(base+'/wasm')
+ model=await FaceLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'},runningMode:'VIDEO',numFaces:2})
+ }
+ if(id!==epoch)return
+ $('msg').textContent='카메라 권한을 허용해 줘.'
+ let s=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720}},audio:false})
+ if(id!==epoch){s.getTracks().forEach(t=>t.stop());return}
+ stream=s;s.getVideoTracks()[0].onended=()=>{if(epoch===id)closeCam('카메라 연결이 끊겼어.')}
+ v.srcObject=s;await v.play();if(id!==epoch)return
+ screen('ready');loop(id)
+ }catch(e){if(id===epoch)closeCam(e.name==='NotAllowedError'?'Chrome과 macOS의 카메라 권한을 확인해 줘.':'연결 실패 · 인터넷과 카메라를 확인하고 Chrome에서 재시도해 줘. '+e.message)}
+}
+function place([x,y]){
+ dot.hidden=false;dot.style.left=x*w+'px';dot.style.top=y*h+'px'
+}
+// Center each session separately. Retain only pooled second moments, never frames or raw calibration rows.
+const scales=[.05,.045,.08,.08,.18,.1,.1,.1,.055,.055]
+const matrix=()=>Array.from({length:10},()=>Array(12).fill(0))
+const poolKey='argus10_moments'
+let pool=JSON.parse(localStorage.getItem(poolKey)||'null'),session=crypto.randomUUID(),lost=0,checkedRows=[],committed=false,deep=false,started,pausedFace=false
+function moments(data){
+ let mu=data[0].map((_,i)=>data.reduce((a,r)=>a+r[i],0)/data.length),C=matrix()
+ for(let r of data){
+ let z=r.map((x,i)=>(x-mu[i])/(scales[i]||1))
+ for(let i=0;i<10;i++)for(let j=0;j<12;j++)C[i][j]+=z[i]*z[j]
+ }
+ return {C,mu}
+}
+function solve(C,reg,prior){
+ let A=C.map((r,i)=>r.map((x,j)=>x+(i===j?reg[i]:0)+(j>=10&&prior?reg[i]*prior[i][j-10]:0)))
+ for(let i=0;i<10;i++){
+ let d=A[i][i];A[i]=A[i].map(x=>x/d)
+ for(let j=0;j<10;j++)if(i!==j){let k=A[j][i];A[j]=A[j].map((x,l)=>x-k*A[i][l])}
+ }
+ return A.map(r=>r.slice(10))
+}
+function trainModel(data){
+ let {C,mu}=moments(data)
+ if(C[0][0]<.03||C[1][1]<.022||C[0][1]**2>.985*C[0][0]*C[1][1])throw Error('눈의 좌우·상하 움직임 구분이 어려워. 조명을 확인하고 다시 시도해 줘.')
+ let prior=pool?solve(pool.C,[.05,.05,3,3,3,3,3,3,5,5]):null
+ let k=prior?(data.length===3?.8:.19):.017,p=data.length>9?1:9
+ let B=solve(C,[k,k,p,p,p,p,p,p,12,12],prior)
+ return f=>[0,1].map(j=>mu[10+j]+B.reduce((a,r,i)=>a+r[j]*(f[i]-mu[i])/scales[i],0))
+}
+function poolUI(){
+ $('learned').textContent=pool?'공용 모델 · '+pool.n+'회 학습  /  빠른 적응 3점 + 검증 3점':'첫 학습 5점 + 검증 3점'
+ $('forget').disabled=!pool
+}
+$('forget').onclick=()=>{if(confirm('기기에 저장한 공용 학습값을 지울까?')){localStorage.removeItem(poolKey);pool=null;poolUI();fit=null;rows=[];screen(stream?'ready':'off')}}
+poolUI()
+function savePool(){
+ if(committed||!$('share').checked||rows.length+checkedRows.length<5)return
+ let {C}=moments([...rows,...checkedRows]),prevC=pool?.C||matrix()
+ let next={n:(pool?.n||0)+1,C:C.map((r,i)=>r.map((x,j)=>x+prevC[i][j]*.94))}
+ try{localStorage.setItem(poolKey,JSON.stringify(next));pool=next;committed=true;poolUI()}catch{say('저장 공간 부족 · 이번 세션에서만 적용')}
+}
+function target(){
+ buf=[];start=performance.now()+(state==='train'&&deep&&[9,14,19].includes(idx)?1750:0)
+ dot.style.setProperty('--a','0%');place((state==='train'?train:valid)[idx]);lastGood=start
+}
+function calibrate(full=false){
+ if(!stream||!ready)return say('양쪽 눈이 감지되면 다시 눌러 줘.')
+ deep=full;committed=false;fit=null;offset=[0,0];prev=null;lost=0
+ train=full?[...nine,...Array(3).fill([nine[0],nine[1],nine[3],nine[5],nine[7]]).flat()]:pool?[nine[1],nine[3],nine[6]]:[nine[0],nine[1],nine[3],nine[5],nine[7]]
+ valid=full?test:[test[0],test[3],[.32,.74]]
+ w=innerWidth;h=innerHeight;idx=0;rows=[];report=[];checkedRows=[];screen('train');started=performance.now();target()
+}
+go.onclick=()=>{if(state==='off')connect();else if(state==='ready')calibrate();else if(state==='result'){prev=null;screen('live')}}
+$('again').onclick=()=>calibrate()
+$('deep').onclick=()=>calibrate(true)
+$('retest').onclick=()=>{idx=0;report=[];checkedRows=[];started=now();screen('test');target()}
+const users=JSON.parse(localStorage.getItem('argus11_people')||'{}')
+function sessionMenu(){
+ $('people').replaceChildren(opt(users[session]||'새 기록 세션',session),...Object.entries(users).reverse().filter(([id])=>id!==session).map(([id,name])=>opt(name,id)))
+}
+function rememberSession(){
+ if(!users[session]){users[session]='기록 '+(Object.keys(users).length+1)+' · '+new Date().toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'});localStorage.setItem('argus11_people',JSON.stringify(users));sessionMenu()}
+}
+queueMicrotask(sessionMenu)
+$('people').onchange=e=>newPerson(e.target.value)
+async function newPerson(id){
+ if(draft){pauseRun();await $('finish').onclick();if(draft)return}
+ if(state==='reading')leave()
+ session=id||crypto.randomUUID();sessionMenu();fit=null;prev=null;rows=[];report=[];offset=[0,0];lost=0;latest=null;fixbuf=null
+ hist=book?(await io('runs','getAll')).filter(x=>x.book===book.id&&x.session===session).sort((a,b)=>b.date-a.date):[];chosen=null;historyList();$('question').value=$('key').value=$('ans').value=$('conf').value=''
+ screen(stream?'ready':'off');$('stats').textContent=id?'선택한 기록을 열었어. 시선 보정은 새로 진행해.':'새 세션 · 이전 사용자 보정값과 기록을 분리했어.'
+ if(stream&&ready)calibrate()
+}
+$('change').onclick=$('swap').onclick=()=>newPerson()
+function sample(f,t){
+ ready=!!f;latest=f
+ if(!f){if(!lost)lost=t}else lost=0
+ if(lost&&t-lost>1800&&['train','test'].includes(state)){
+ fit=null;rows=[];report=[];prev=null;screen('ready');$('stats').textContent='눈을 놓쳐 이번 학습을 취소했어. 다시 시작해 줘.'
+ }
+ if(lost&&t-lost>1800&&fit&&['reading','live','result'].includes(state)&&(state!=='reading'||mode==='eye')){
+ if(state==='reading')leave()
+ fit=null;prev=null;rows=[];offset=[0,0];screen('ready')
+ $('stats').textContent='얼굴 감지가 끊겨 추적을 멈췄어. 같은 사람이면 다시 학습하고, 다른 사람이면 사용자 변경을 눌러 줘.'
+ }
+ if(state==='reading'){readFrame(f,t);return}
+ if(state==='ready'||state==='result'){
+ go.disabled=!ready;$('msg').textContent=f?'양쪽 눈 감지됨':pausedFace?'한 사람만 화면에 들어와 줘.':'눈을 찾고 있어.';return
+ }
+ if(state==='live'){
+ if(!f){dot.hidden=true;prev=null;bar.textContent='시선 놓침 · Esc로 돌아가기';return}
+ prev=smooth(fit(f),prev);place(prev.map(x=>clamp(x,.01,.99)));bar.textContent='실시간 추적  ·  Esc로 결과 보기';return
+ }
+ if(!['train','test'].includes(state))return
+ const training=state==='train',points=training?train:valid
+ const pose=!training?'검증':!deep||idx<9?'학습':idx<14?'몸을 왼쪽으로':idx<19?'몸을 오른쪽으로':'뒤로 기대기'
+ bar.textContent=pose+'　'+(idx+1)+' / '+points.length+'　·　'+(f?'흰 점을 봐 줘':pausedFace?'한 사람만 보여야 해':'눈 감지 중')+'　·　Esc 취소'
+ if(t<start)return
+ if(!f){if(t-lastGood>160){buf=[];start=t;dot.style.setProperty('--a','0%')}return}
+ lastGood=t
+ const settle=deep?520:360,span=deep?620:390
+ if(t-start<settle)return
+ buf.push(f);let ratio=Math.min(1,(t-start-settle)/span,buf.length/(deep?9:6))
+ dot.style.setProperty('--a',ratio*100+'%')
+ if(ratio<1)return
+ let m=center(buf),goal=points[idx]
+ if(median(buf.map(r=>Math.hypot(r[0]-m[0],r[1]-m[1])))>.029){target();return}
+ if(training)rows.push([...m,...goal])
+ else{
+ let q=fit(m),dx=(q[0]-goal[0])*w,dy=(q[1]-goal[1])*h
+ checkedRows.push([...m,...goal]);report.push([w,h,...goal,...q,dx,dy,Math.hypot(dx,dy)])
+ }
+ if(++idx<points.length){target();return}
+ if(training){
+ try{adaptive=trainModel(rows);fit=f=>adaptive(f).map((x,i)=>x+offset[i])}
+ catch(e){screen('ready');$('stats').textContent=e.message;return}
+ idx=0;screen('test');target();return
+ }
+ let avg=i=>Math.round(report.reduce((a,r)=>a+Math.abs(r[i]),0)/report.length)
+ let max=Math.max(...report.map(r=>r[8])),good=avg(8)<.08*Math.hypot(w,h)&&max<.15*Math.hypot(w,h)&&avg(7)<h*.095
+ if(good)savePool()
+ summary=rows.length+'점 학습 · '+report.length+'점 검증  /  이번 측정 '+((t-started)/1000).toFixed(1)+'초\n평균 '+avg(8)+' px　세로 평균 '+avg(7)+' px　최대 '+Math.round(max)+' px\n'+(good?'문단 단위로 먼저 확인해 봐.':'오차가 커서 공용 학습에 반영하지 않았어. 정밀 학습을 권장해.')
+ screen('result')
+}
+function loop(id){
+ if(epoch!==id)return
+ try{if(v.readyState>=2&&last!==v.currentTime){
+ last=v.currentTime;const t=performance.now();const faces=model.detectForVideo(v,t).faceLandmarks;pausedFace=faces.length>1;sample(features(faces.length===1?faces[0]:null),t)
+ }}catch(e){closeCam('추적 중단 · '+e.message);return}
+ requestAnimationFrame(()=>loop(id))
+}
+$('save').onclick=()=>{
+ let a=document.createElement('a');a.download='ARGUS-validation.csv'
+ a.href=URL.createObjectURL(new Blob(['width_px,height_px,target_x_norm,target_y_norm,pred_x_norm,pred_y_norm,dx_px,dy_px,error_px\n'+report.map(r=>r.join(',')).join('\n')],{type:'text/csv'}))
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+function smooth(q,p){
+ if(!p)return q
+ let a=Math.min(.82,.15+Math.hypot(q[0]-p[0],q[1]-p[1])*3)
+ return q.map((x,i)=>p[i]+a*(x-p[i]))
+}
+const desk=$('desk'),lab=$('lab'),now=()=>performance.now(),opt=(s,v=s)=>new Option(s,v),clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x))
+let timer
+function say(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,4100)}
+window.addEventListener('unhandledrejection',e=>say('처리 실패 · '+e.reason.message))
+let db,book,page=1,zoom=1,continuous=false,version=0,paintToken=0,scrollTime=-1e4,scrollTimer,observer,books=[],hist=[],draft,chosen,running=false,since=0,elapsed=0,origin,mode='timer',pointer,fixbuf,fixTime,playId,playAt=null,pausedAt=0,queued=false
+const init=new Promise((res,rej)=>{
+ let q=indexedDB.open('ARGUSProse11',1)
+ q.onupgradeneeded=()=>['books','runs'].forEach(k=>q.result.createObjectStore(k))
+ q.onsuccess=()=>{db=q.result;res()};q.onerror=()=>rej(q.error)
+})
+async function io(k,op,...args){
+ await init;return new Promise((res,rej)=>{
+ const t=db.transaction(k,op.startsWith('get')?'readonly':'readwrite'),q=t.objectStore(k)[op](...args)
+ t.oncomplete=()=>res(q.result);t.onabort=()=>rej(t.error)
+ })
+}
+function meta(n=page){return book.pages[n]??={marks:[],areas:[],text:'',note:'',star:false}}
+function persist(){if(book)io('books','put',book,book.id)}
+function paginate(text){
+ let chunks=[],part=[],len=0
+ function flush(){if(part.length)chunks.push(part);part=[];len=0}
+ for(let raw of text.replace(/\r/g,'').split('\n')){
+ if(raw.trim()==='---'){flush();continue}
+ if(!raw.trim())continue
+ let tag=/^[①②③④⑤]/.test(raw.trim())?'선지 '+raw.trim()[0]:/^(문\s*\d+|\d+[.)])/.test(raw.trim())?'발문':'지문'
+ let chars=Array.from(raw)
+ for(let i=0;i<chars.length;i+=1600){
+ let s=chars.slice(i,i+1600).join('')
+ if(len+s.length>1600||part.length>=27)flush()
+ part.push({s,tag});len+=s.length
+ }
+ }
+ flush();return chunks
+}
+const lesson=`문 1. 윗글에서 반드시 도출할 수 있는 결론은?
+
+한 연구팀은 새로운 독해 훈련을 시험했다. 훈련을 끝낸 사람은 모두 두 번째 시험에 응시했다. 그러나 두 번째 시험에 응시한 사람 중에는 훈련을 끝내지 않은 사람도 있었다.
+
+민수는 두 번째 시험에 응시했다. 지연은 두 번째 시험에 응시하지 않았다. 두 사람 모두 첫 시험에는 응시했다.
+
+① 민수는 훈련을 끝냈다.
+② 지연은 훈련을 끝내지 않았다.
+③ 첫 시험에 응시한 사람은 모두 훈련을 끝냈다.
+④ 두 번째 시험 응시자는 모두 훈련을 끝냈다.
+⑤ 민수는 훈련을 끝내지 않았다.
+---
+문 2. 다음 글의 해석으로 적절한 것은?
+
+한 도서관의 방문자 수는 지난해 100명에서 올해 120명으로 늘었다. 같은 기간 대출 건수는 200건에서 216건으로 늘었다. 두 해의 운영 일수는 같다.
+
+① 방문자 수는 10% 증가했다.
+② 방문자 한 명당 평균 대출 건수는 줄었다.
+③ 대출 건수는 20% 증가했다.
+④ 방문자 한 명당 평균 대출 건수는 같았다.
+⑤ 올해 방문자는 지난해보다 적다.
+---
+수열의 여섯 번째 항
+
+첫 다섯 항이 2, 6, 12, 20, 30인 수열을 보자. 각 항을 연속한 두 자연수의 곱으로 읽으면 다음 값은 42다. 그런데 관찰한 다섯 항이 이 규칙만을 허용할까?
+
+식에 (n−1)(n−2)(n−3)(n−4)(n−5)를 더해 보자. 첫 다섯 자리에서는 곱의 한 인수가 반드시 0이다. 여섯 번째 자리에서는 이 곱이 120이 된다. 이제 새 식은 같은 다섯 항을 가지면서 여섯 번째 항으로 162를 내놓는다.
+
+관측 결과와 일치하는 규칙은 여러 개일 수 있다. 우리가 42를 자연스럽다고 보는 이유를 설명하려면 어떤 규칙을 더 선호하는지도 함께 밝혀야 한다.`
+function makeBook(name,text,id=crypto.randomUUID()){
+ let chunks=paginate(text)
+ if(!chunks.length)throw Error('내용을 입력해 줘.')
+ return {id,name,chunks,pages:{}}
+}
+async function shelf(id){
+ books=await io('books','getAll')
+ if(!books.some(b=>b.id==='demo'))books.unshift(makeBook('기본 독해 · 논리와 추론',lesson,'demo'))
+ $('book').replaceChildren(...books.map(b=>opt(b.name,b.id)))
+ $('book').value=books.some(b=>b.id===id)?id:books[0].id;await loadBook()
+}
+async function loadBook(){
+ let b=books.find(b=>b.id===$('book').value);if(!b)return
+ stopPlay();clearTimeout(scrollTimer);book=b;localStorage.argusProse11=b.id
+ page=b.page||1;zoom=b.zoom||1;continuous=b.flow??true;hist=(await io('runs','getAll')).filter(x=>x.book===b.id&&x.session===session).sort((a,b)=>b.date-a.date)
+ await layout(b.scroll||0);historyList();$('remove').disabled=b.id==='demo'
+}
+$('open').onclick=()=>$('editor').showModal()
+$('create').onclick=async()=>{
+ let body=$('bodytext').value.trim()
+ if(!body||body.length>100000||!body.replace(/[-\s]/g,''))return $('warn').textContent='본문을 1~100,000자로 입력해 줘.'
+ let b=makeBook($('heading').value.trim()||body.slice(0,22),body)
+ await io('books','put',b,b.id);await shelf(b.id);$('editor').close();$('bodytext').value=$('heading').value=$('warn').textContent=''
+}
+$('remove').onclick=async()=>{
+ if(!confirm('모든 세션의 해당 글과 메모, 기록을 삭제할까?'))return
+ clearTimeout(scrollTimer);const id=book.id;book=null
+ let runs=await io('runs','getAll')
+ await Promise.all([io('books','delete',id),...runs.filter(r=>r.book===id).map(r=>io('runs','delete',r.id))]);await shelf('demo')
+}
+$('book').onchange=loadBook
+const total=()=>book.chunks.length
+function panel(){
+ $('pg').value=page;$('count').textContent='/ '+total();$('note').value=meta().note;$('mark').textContent=meta().star?'★':'☆'
+ $('marks').replaceChildren(opt('책갈피',''),...Object.keys(book.pages).filter(k=>meta(k).star).map(k=>opt(k+'구간',k)))
+ $('excerpt').textContent=meta().text.slice(0,340)
+}
+function savePos(){if(!book||lab.hidden)return;Object.assign(book,{page,zoom,flow:continuous,scroll:desk.scrollTop});persist()}
+async function layout(scroll=null){
+ let token=++version;observer?.disconnect();desk.replaceChildren()
+ $('zoom').textContent=Math.round(zoom*100)+'%';$('flow').textContent=continuous?'한 구간 보기':'연속 보기'
+ const width=Math.max(310,Math.min(900,desk.clientWidth-46))*zoom
+ observer=new IntersectionObserver(entries=>entries.forEach(({target:p,isIntersecting:yes})=>{
+ if(token!==version)return
+ if(yes&&!p.loaded)render(p,token)
+ else if(!yes&&p.loaded===2){p.loaded=0;p.querySelector('canvas')?.remove()}
+ }),{root:desk,rootMargin:'500px'})
+ for(let i=continuous?1:page;i<=(continuous?total():page);i++){
+ let p=document.createElement('div');p.className='paper';p.dataset.n=i;p.id='paper'+i
+ p.style.width=width+'px';desk.append(p)
+ const text=document.createElement('article');text.className='prose'
+ text.style.cssText='width:800px;max-height:none;overflow:visible;zoom:'+(width/800)
+ let h=document.createElement('h3');h.textContent=book.name+'　·　'+i;text.append(h)
+ let m=meta(i);m.lines=book.chunks[i-1];m.text=m.lines.map(l=>l.s).join('\n')
+ for(let l of m.lines){let para=document.createElement('p');para.textContent=l.s;if(l.tag==='발문')para.className='ask';text.append(para)}
+ p.append(text)
+ let rect=p.getBoundingClientRect()
+ text.querySelectorAll('p').forEach((el,j)=>{let a=el.getBoundingClientRect();Object.assign(m.lines[j],{x:(a.x-rect.x)/rect.width,y:(a.y-rect.y)/rect.height,w:a.width/rect.width,h:a.height/rect.height})})
+ if(!m.initial){m.areas=zones(m.lines);m.initial=true}
+ observer.observe(p)
+ }
+ panel();desk.scrollTop=scroll??(continuous?$('paper'+page).offsetTop-20:0);scrollTime=now()
+}
+function render(p,t){
+ let n=+p.dataset.n,over=document.createElement('canvas');over.className='layer'
+ let ratio=p.clientHeight/p.clientWidth;over.width=Math.min(1400,Math.floor(7000/ratio));over.height=Math.round(over.width*ratio)
+ p.append(over);p.loaded=2;bind(over,n);draw(over,n)
+}
+function zones(lines){
+ let a=[]
+ for(let l of lines){
+ let last=a.at(-1)
+ if(last&&last.k===l.tag&&l.y-last.y-last.h<.027)last.h=l.y+l.h-last.y
+ else a.push({k:l.tag,x:.055,w:.89,y:l.y,h:l.h,time:0})
+ }
+ return a
+}
+function jump(n){
+ if(!book)return;page=clamp(Math.round(+n||1),1,total());if(continuous){$('paper'+page).scrollIntoView({block:'start'});panel()}else layout(0);savePos()
+}
+desk.onscroll=()=>{
+ scrollTime=now();clearTimeout(scrollTimer)
+ scrollTimer=setTimeout(()=>{
+ if(!book||lab.hidden)return
+ if(continuous){let d=desk.getBoundingClientRect(),y=d.top+d.height*.4
+ const p=document.elementFromPoint(d.left+d.width*.5,y)?.closest('.paper');if(p&&page!==+p.dataset.n){page=+p.dataset.n;panel()}}
+ savePos()},160)
+}
+$('left').onclick=()=>jump(page-1);$('right').onclick=()=>jump(page+1);$('pg').onchange=e=>jump(e.target.value)
+$('marks').onchange=e=>e.target.value&&jump(e.target.value)
+for(let [k,x] of [['plus',.15],['minus',-.15],['zoom',0],['flow',0]])$(k).onclick=()=>{
+ let y=desk.scrollTop/zoom
+ if(k==='flow')continuous=!continuous;else zoom=x?clamp(zoom+x,.55,3):1
+ layout(k==='flow'?null:y*zoom);savePos()
+}
+$('mark').onclick=()=>{meta().star=!meta().star;panel();persist()}
+$('note').oninput=e=>{meta().note=e.target.value;persist()}
+function bind(cv,n){
+ let pos=e=>{let a=cv.getBoundingClientRect();return [clamp((e.clientX-a.x)/a.width),clamp((e.clientY-a.y)/a.height)]},stroke
+ cv.onpointerdown=e=>{
+ let k=$('tool').value;if(k==='탐색'||running)return
+ cv.setPointerCapture(e.pointerId);page=n;panel();stroke={k,pts:[pos(e)]}
+ }
+ cv.onpointermove=e=>{if(stroke){stroke.pts.push(pos(e));draw(cv,n,stroke)}}
+ cv.onpointerup=e=>{
+ if(!stroke)return
+ const [x,y]=stroke.pts[0],[u,v]=pos(e)
+ if(['펜','형광펜'].includes(stroke.k))meta(n).marks.push({...stroke,time:Date.now()})
+ else if(Math.abs(u-x)>.01&&Math.abs(y-v)>.01)meta(n).areas.push({k:stroke.k,x:Math.min(x,u),y:Math.min(y,v),w:Math.abs(u-x),h:Math.abs(v-y),time:Date.now()})
+ stroke=null;persist();draw(cv,n)
+ };cv.onpointercancel=()=>{stroke=null;draw(cv,n)}
+}
+$('undo').onclick=()=>{let {areas,marks}=meta();((areas.at(-1)?.time||0)>(marks.at(-1)?.time||0)?areas:marks).pop();persist();redraw()}
+$('clear').onclick=()=>{meta().areas=[];persist();redraw()}
+$('auto').onclick=()=>{meta().areas=zones(meta().lines||[]);redraw();persist()}
+function redraw(){desk.querySelectorAll('.layer').forEach(c=>draw(c,+c.parentElement.dataset.n))}
+function draw(cv,n,tmp){
+ const c=cv.getContext('2d'),W=cv.width,H=cv.height,m=meta(n),view=$('view').value
+ c.clearRect(0,0,W,H)
+ c.lineCap='round';c.lineJoin='round'
+ const path=(ps,color,width)=>{
+ c.beginPath();for(let [x,y] of ps)c.lineTo(x*W,y*H);c.lineWidth=width;c.strokeStyle=color;c.stroke()
+ }
+ for(let a of [...m.marks,...(tmp?[tmp]:[])]){
+ let ps=a.pts
+ if(a.k==='펜'||a.k==='형광펜')path(ps,a.k==='펜'?'#155398':'#ffd30066',W*(a.k==='펜'?.0025:.025))
+ else{let [x,y]=ps[0],[u,v]=ps.at(-1);c.strokeStyle='#159d9e';c.strokeRect(x*W,y*H,(u-x)*W,(v-y)*H)}
+ }
+ if(!running&&!lab.classList.contains('focus')&&$('tool').value!=='탐색')for(let a of m.areas){
+ c.strokeStyle='#167a9777';c.lineWidth=W*.0015;c.strokeRect(a.x*W,a.y*H,a.w*W,a.h*H);c.fillStyle='#166987';c.font=W*.013+'px system-ui';c.fillText(a.k,a.x*W+4,a.y*H+.016*W)
+ }
+ if(!chosen||draft)return
+ let points=chosen.s.filter(p=>p[1]===n&&(playAt===null||p[0]<=playAt)),fs=chosen.events.filter(f=>f.n===n&&(playAt===null||f.t<=playAt))
+ if(view==='히트맵'||view==='관찰 영역'){
+ let bins=new Map()
+ for(let [,_,x,y,d] of points){let k=Math.floor(x*25)+Math.floor(y*35)*25;bins.set(k,(bins.get(k)||0)+d)}
+ for(let [k,d] of bins){let x=(k%25)*W/25,y=Math.floor(k/25)*H/35
+ if(view==='관찰 영역'){c.fillStyle='#0da4a84d';c.fillRect(x,y,W/25,H/35)}
+ else{let r=W*.061,g=c.createRadialGradient(x+W/50,y+H/70,0,x+W/50,y+H/70,r)
+ g.addColorStop(0,'rgba(255,55,16,'+Math.min(.85,d/900)+')');g.addColorStop(.55,'rgba(255,175,0,'+Math.min(.35,d/1500)+')');g.addColorStop(1,'#ffdc0000');c.fillStyle=g;c.fillRect(x-r,y-r,3*r,3*r)}
+ }
+ }
+ if(view==='시선 경로'||view==='역행 후보')fs.forEach((f,i)=>{
+ if(view==='역행 후보'&&!f.rev)return
+ let color=f.rev?'#df4734':'#006eac',a=fs[i-1]
+ if(a&&a.part===f.part&&a.i===f.i-1&&f.t-a.end<500)path([[a.x,a.y],[f.x,f.y]],color,W*.002)
+ c.beginPath();c.arc(f.x*W,f.y*H,W*.014,0,7);c.fillStyle=color;c.fill();c.fillStyle='white';c.font=W*.014+'px system-ui';c.textAlign='center';c.fillText(f.i+1,f.x*W,f.y*H+W*.005);c.textAlign='left'
+ })
+ if(playAt!==null&&points.length){const [t,_,x,y]=points.at(-1);if(playAt-t<230){c.fillStyle='#e64560';c.beginPath();c.arc(W*x,H*y,W*.016,0,7);c.fill()}}
+}
+$('tool').onchange=()=>{desk.classList.toggle('inking',$('tool').selectedIndex!==0);redraw()};$('view').onchange=redraw
+for(let k of ['ans','key','conf'])$(k).replaceChildren(opt('–',''),...(k==='conf'?[0,25,50,75,100]:[1,2,3,4,5]).map(x=>opt(x+(k==='conf'?'%':''),x)))
+function switchMode(){
+ mode=$('source').value;prev=null;dot.hidden=true
+ $('fix').disabled=mode!=='eye';$('status').textContent=mode==='eye'?'눈 감지 대기':mode==='mouse'?'포인터 연습 · 실제 시선과 별도 집계':'타이머 · 좌표 기록 없음'
+}
+$('source').onchange=switchMode
+async function enter(){
+ if(!['off','ready','result'].includes(state))return
+ prev=null;closedAt=null;statusTime=now();frameCount=0;const eye=!!(fit&&stream&&state==='result')
+ screen('reading');lab.hidden=false
+ $('source').options[0].disabled=!eye;$('source').value=eye?'eye':'timer';switchMode()
+ if(draft&&mode!==draft.mode){$('source').value=draft.mode==='eye'&&!eye?'timer':draft.mode;switchMode();if(mode!==draft.mode)say('시선 기록이 일시정지됐어. 기록을 완료하거나 다시 보정해 줘.')}
+ if(!book)await shelf(localStorage.argusProse11)
+ else await layout(book.scroll||0)
+}
+$('enter').onclick=enter
+function leave(){
+ pauseRun();savePos();stopPlay();fixbuf=null;lab.hidden=true;dot.hidden=true;lab.classList.remove('focus');$('focus').textContent='집중 모드'
+ screen(stream?(fit?'result':'ready'):'off')
+}
+$('back').onclick=leave
+$('focus').onclick=()=>{let f=lab.classList.toggle('focus');$('focus').textContent=f?'집중 종료':'집중 모드';if(book)layout()}
+$('fix').onclick=()=>{
+ if(!fit||state!=='reading')return
+ pauseRun();fixbuf=[];fixTime=now();place([.5,.5]);say('화면 한가운데 점을 2초 동안 봐 줘.')
+ $('toast').style.bottom='10%'
+}
+let lastTick=0,closedAt,frameCount=0,statusTime=0
+function readFrame(f,t){
+ if(mode!=='eye')return
+ if(fixbuf){
+ if(t-fixTime>650&&f)fixbuf.push(fit(f))
+ if(t-fixTime>2000&&fixbuf.length>=9){
+ let z=center(fixbuf)
+ if(Math.hypot(z[0]-.5,z[1]-.5)<.23){offset=offset.map((x,i)=>clamp(x+.5-z[i],-.2,.2));say('중앙 보정 완료')}else say('편차가 커서 전체 보정을 권장해.')
+ fixbuf=null;prev=null;dot.hidden=true
+ }else if(t-fixTime>5500){fixbuf=null;dot.hidden=true;say('시선 감지 부족')}
+ return
+ }
+ if(blink&&!closedAt)closedAt=t
+ if(!blink&&closedAt){if(f&&running&&t-closedAt>=65&&t-closedAt<=480)draft.blinks++;closedAt=null}
+ let delta=f?Math.min(...rows.map(r=>Math.hypot(...[2,3,4,5,6,7].map((i,k)=>(f[i]-r[i])/[.105,.105,.18,.13,.13,.13][k])))):9
+ quality=delta<1?'범위 안':delta<2?'경계':'범위 밖'
+ frameCount++
+ if(t-statusTime>=1000){$('status').textContent=(f?'자세 '+quality:'눈 감지 중단')+' · '+Math.round(frameCount*1000/(t-statusTime))+' fps'+(delta>=2?' · 자세 확인':'');statusTime=t;frameCount=0}
+ if(!f||delta>2.5){prev=null;dot.hidden=true;lastTick=t;return}
+ prev=smooth(fit(f),prev)
+ if($('show').checked&&prev.every(x=>x>=0&&x<=1))place(prev);else dot.hidden=true
+ record(t,prev[0]*w,prev[1]*h,delta)
+}
+const time=()=>Math.round(elapsed+(running?now()-since:0))
+function record(t,x,y,q){
+ let dt=Math.min(125,Math.round(t-lastTick));lastTick=t
+ if(!running||dt<=0||t-scrollTime<200||t-since<dt)return
+ const cv=document.elementFromPoint(x,y)?.closest('.paper')?.querySelector('.layer')
+ if(!cv)return
+ const n=+cv.parentElement.dataset.n,r=cv.getBoundingClientRect(),u=(x-r.x)/r.width,v=(y-r.y)/r.height,m=meta(n)
+ const a=m.areas.slice().reverse().find(a=>u>=a.x&&u<a.x+a.w&&v>=a.y&&v<a.y+a.h)
+ draft.s.push([time(),n,+u.toFixed(5),+v.toFixed(5),dt,a?.k||'미지정',+q.toFixed(2),Math.round(r.height),draft.part])
+}
+desk.onpointermove=e=>pointer=[e.clientX,e.clientY];desk.onpointerleave=()=>pointer=null
+setInterval(()=>{
+ if(running){$('clock').textContent=fmt(time());if(mode==='mouse'&&pointer)record(now(),...pointer,0)}
+},50)
+function fmt(ms){return [Math.floor(ms/60000),Math.floor(ms/1000)%60].map(x=>String(x).padStart(2,'0')).join(':')}
+function lock(b){
+ for(let id of ['open','book','source','tool','auto','clear','remove','history','play','seek','strategy','question','undo','view'])$(id).disabled=b||(id==='remove'&&book?.id==='demo')
+ $('finish').disabled=!b
+}
+function pauseRun(){if(!running)return;elapsed=time();running=false;$('run').textContent='계속 기록';redraw()}
+$('run').onclick=()=>{
+ if(!book||fixbuf||!$('paper'+page)?.querySelector('.layer'))return say('본문 로딩이나 중앙 보정이 끝난 뒤 시작해 줘.')
+ if(running)return pauseRun()
+ if(draft&&draft.mode!==mode)return say('이전 기록부터 완료해 줘.')
+ stopPlay()
+ if(!draft){
+ elapsed=0;chosen=null;lock(true);$('tool').selectedIndex=0;desk.classList.remove('inking');$('view').selectedIndex=0;$('metrics').textContent='기록 중 · 완료하면 분석이 표시돼.'
+ draft={session,id:crypto.randomUUID(),book:book.id,date:Date.now(),q:$('question').value||page+'구간',strategy:$('strategy').value,mode,s:[],part:0,blinks:0,cal:mode==='eye'?{report,baseline:$('basic').checked,w,h}:null}
+ }
+ draft.part++;(draft.segments??=[]).push({part:draft.part,ms:elapsed,correction:offset.slice(),baseline:$('basic').checked});since=lastTick=now();running=true;$('run').textContent='일시정지';redraw()
+}
+function analyze(r){
+ const fs=[],regions={},pages={},seq=[],tags={},s=r.s
+ let group=[],valid=0,returns=0,shifts=0,visits=new Set(),repeat=0
+ const uncertainty=r.cal?Math.max(...r.cal.report.map(a=>Math.abs(a[7]))):0
+ function flush(){
+ if(!group.length)return
+ const p=group[0],d=group.reduce((a,b)=>a+b[4],0)
+ if(d>=120&&group.length>=2){
+ let x=group.reduce((a,b)=>a+b[2],0)/group.length,y=group.reduce((a,b)=>a+b[3],0)/group.length,last=fs.at(-1)
+ let linked=last&&last.n===p[1]&&last.part===p[8]&&p[0]-last.end<500
+ let rev=!!(linked&&last.y-y>Math.max(.045,uncertainty/p[7]))
+ if(rev)returns++
+ if(linked&&Math.hypot(last.x-x,last.y-y)>.065)shifts++
+ let cell=p[1]+'·'+Math.floor(y*8)
+ if(last?.cell!==cell&&visits.has(cell))repeat+=d
+ else if(last?.cell===cell&&last.again)repeat+=d
+ fs.push({x,y,n:p[1],part:p[8],t:p[0],end:group.at(-1)[0],d,rev,i:fs.length,cell,again:last?.cell===cell?last.again:visits.has(cell)})
+ visits.add(cell)
+ const line=meta(p[1]).lines?.find(l=>y>=l.y&&y<=l.y+l.h&&x>=l.x&&x<l.x+l.w)
+ if(line&&uncertainty/p[7]<line.h/2)for(const [name,rx] of [['조건',/경우|하면|라면|한하여/],['예외',/다만|제외|단,/],['대조',/그러나|반면|하지만/],['정의',/이란|정의|란 /]])if(rx.test(line.s))tags[name]=(tags[name]||0)+d
+ }
+ group=[]
+ }
+ for(let p of s){
+ valid+=p[4];regions[p[5]]=(regions[p[5]]||0)+p[4];pages[p[1]]=(pages[p[1]]||0)+p[4]
+ if(p[5]!=='미지정'&&seq.at(-1)!==p[5])seq.push(p[5])
+ let a=group[0]
+ if(a&&(p[1]!==a[1]||a[8]!==p[8]||p[0]-group.at(-1)[0]>180||Math.hypot(p[2]-a[2],(p[3]-a[3])*1.4)>.052))flush()
+ group.push(p)
+ }
+ flush();Object.assign(r,{events:fs,regions,pages,seq,valid,returns,shifts,repeat,tags,uncertainty})
+}
+$('finish').onclick=async()=>{
+ if(!draft)return
+ pauseRun();$('finish').disabled=true;$('run').disabled=true;let r=draft;r.ms=elapsed;r.answer=$('ans').value;r.key=$('key').value;r.conf=$('conf').value;r.correct=r.answer&&r.key?r.answer===r.key:null
+ analyze(r);try{await io('runs','put',r,r.id)}catch(err){$('finish').disabled=false;say('저장 공간을 확인하고 완료를 다시 눌러 줘.');return}finally{$('run').disabled=false}hist.unshift(r);draft=null;rememberSession();lock(false);$('run').textContent='기록 시작'
+ $('ans').value=$('key').value=$('conf').value=$('question').value='';historyList();savePos();say('기록 저장 완료 · NOESIS 분석')
+}
+const label={eye:'시선',mouse:'포인터',timer:'시간'},sec=x=>(x/1000).toFixed(1)+'초',pct=x=>Math.round(x*100)+'%'
+function historyList(){
+ $('history').replaceChildren(...hist.map((r,i)=>opt(label[r.mode]+' · '+r.q+' · '+new Date(r.date).toLocaleString('ko-KR'),i)));showRun()
+}
+function showRun(){
+ stopPlay();chosen=hist[+$('history').value];let r=chosen
+ $('metrics').textContent='기록을 완료하면 결과가 여기에 표시돼.';$('compare').textContent='';redraw()
+ if(!r){$('seek').value=0;$('clock').textContent='00:00';return}
+ $('seek').max=r.ms;$('seek').value=0;$('clock').textContent=fmt(r.ms)
+ let lines=[label[r.mode]+'  /  '+r.strategy+'  ·  '+sec(r.ms),'답 '+(r.answer||'–')+'   정답 '+(r.key||'–')+'   '+(r.correct===null?'미채점':r.correct?'정답':'오답')+'   확신 '+(r.conf?r.conf+'%':'–')]
+ if(r.mode!=='timer'){
+ lines.push('본문 기록률 '+pct(r.valid/Math.max(1,r.ms))+'  ·  '+r.s.length+'표본')
+ if(r.mode==='eye')lines.push('깜빡임 후보 '+r.blinks+'회  ·  검증 오차 기준 '+Math.round(r.uncertainty)+'px')
+ lines.push('응시 후보 '+r.events.length+'  /  도약 후보 '+r.shifts,'역행 후보 '+r.returns+'  /  재방문 '+sec(r.repeat))
+ for(const [name,map] of [['구간별',r.pages],['영역별',r.regions],['문장 단서',r.tags]])if(Object.keys(map).length)lines.push('\n'+name+' 체류\n'+Object.entries(map).map(([k,x])=>k+'　'+sec(x)).join('\n'))
+ const choices=r.seq.filter(v=>v.startsWith('선지'))
+ if(choices.length>1)lines.push('선지 간 전환 후보 '+choices.slice(1).filter((v,i)=>v!==choices[i]).length+'회')
+ if(r.seq.length)lines.push('처음 12회 이동\n'+r.seq.slice(0,12).join(' → '))
+ if(r.valid<.5*r.ms||r.s.length<20)lines.push('본문 표본이 적어 해석에 주의해.')
+ if(r.mode==='eye'&&r.s.length){
+ let height=median(r.s.slice(0,600).map(p=>p[7])),near=r.s.filter(p=>p[6]>=1).length/r.s.length
+ lines.push('자세 경계·외부 표본 '+pct(near))
+ if(near>.3)lines.push('보정 자세와 차이가 커. 같은 자세에서 검증을 반복해 봐.')
+ if(r.uncertainty>height/24)lines.push('검증 오차가 본문 높이의 4%를 넘어. 세부 영역 간 이동은 해석을 보류해.')
+ if(r.segments?.some(a=>a.correction.some(x=>Math.abs(x)>.001)))lines.push('중앙 재보정 이후의 오차는 별도로 검증되지 않았어.')
+ }
+ let ranked=Object.entries(r.regions).filter(a=>a[0]!=='미지정').sort((a,b)=>b[1]-a[1])
+ if(ranked.length&&r.valid>=.5*r.ms&&r.s.length>=20)lines.push('가장 오래 머문 영역 · '+ranked[0][0]+' ('+pct(ranked[0][1]/r.valid)+' / 본문 체류)')
+ 
+ if(!Object.keys(r.tags).length)lines.push('문장 단서는 텍스트와 위치 정밀도가 충분할 때만 표시돼.')
+ }
+ $('metrics').textContent=lines.join('\n')
+ const list=hist.filter(a=>a.mode===r.mode),stats=a=>{
+ let graded=a.filter(x=>x.correct!==null)
+ return a.length+'건 · 평균 '+sec(a.reduce((s,x)=>s+x.ms,0)/a.length)+' · '+(graded.length?pct(graded.filter(x=>x.correct).length/graded.length)+' 정답 ('+graded.length+'건)':'미채점')+' · 역행 '+(a.reduce((s,x)=>s+x.returns,0)/a.length).toFixed(1)+'회'
+ }
+ let groups=Array.from(new Set(list.map(x=>x.strategy))).map(k=>k+'\n'+stats(list.filter(a=>a.strategy===k)))
+ for(let b of [true,false]){let a=list.filter(x=>x.correct===b);if(a.length)groups.push((b?'정답':'오답')+' 기록\n'+stats(a))}
+ if(list.length<4)groups.push('아직 4건 미만이야. 같은 난이도의 새 문항으로 전략을 번갈아 측정해 봐.')
+ if(list.length>=4){let n=Math.floor(list.length/2);groups.push('초기\n'+stats(list.slice(-n))+'\n최근\n'+stats(list.slice(0,n)))}
+ $('compare').textContent=label[r.mode]+' 기록만 집계 · 난이도 미통제\n'+groups.join('\n\n')
+}
+$('history').onchange=showRun
+function stopPlay(){clearInterval(playId);playId=null;playAt=null;$('play').textContent='▶ 재생'}
+function locate(){
+ let p=chosen.s.findLast(x=>x[0]<=playAt)
+ if(p){if(p[1]!==page)jump(p[1]);let a=$('paper'+p[1])?.getBoundingClientRect(),d=desk.getBoundingClientRect()
+ if(a){let y=a.y+a.height*p[3],x=a.x+a.width*p[2];if(y<d.top||y>d.bottom)desk.scrollTop+=y-d.top-d.height/2;if(x<d.left||x>d.right)desk.scrollLeft+=x-d.left-d.width/2}}
+ $('clock').textContent=fmt(playAt);$('seek').value=playAt;redraw()
+}
+$('seek').oninput=e=>{if(chosen){playAt=+e.target.value;locate()}}
+$('play').onclick=()=>{
+ if(!chosen?.s.length)return say('좌표가 있는 기록을 선택해 줘.')
+ if(playId){clearInterval(playId);playId=null;$('play').textContent='▶ 계속';return}
+ playAt=+$('seek').value;if(playAt>=chosen.ms)playAt=0
+ $('play').textContent='Ⅱ 정지';let last=now()
+ playId=setInterval(()=>{let t=now();playAt=Math.min(chosen.ms,playAt+(t-last)*+$('rate').value);last=t;locate();if(playAt>=chosen.ms){stopPlay();redraw()}},65)
+}
+function download(data,ext){
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/plain;charset=utf-8'}));a.download='ARGUS-'+chosen.date+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+$('csv').onclick=()=>{if(chosen)download('\ufefft_ms,page,x_norm,y_norm,dwell_ms,region,pose_distance,page_height_css_px,segment,source\n'+chosen.s.map(a=>[...a,chosen.mode].join(',')).join('\n'),'csv')}
+$('json').onclick=()=>{if(chosen)download(JSON.stringify(chosen),'json')}
+$('finish').disabled=true
+$('deep').disabled=true;onkeydown=e=>{if(e.key==='Escape'){if(state==='live')screen('result');else if(['train','test'].includes(state))screen('ready');else if(state==='reading'){if(fixbuf){fixbuf=null;dot.hidden=true}else if(lab.classList.contains('focus'))$('focus').click();else pauseRun()}}}
+onresize=()=>{
+ if(state==='reading'&&mode!=='eye'){if(book)layout();fit=null;$('source').options[0].disabled=true;return}
+ if(['live','result','train','test','reading'].includes(state)){if(state==='reading')leave();fit=null;screen(stream?'ready':'off');$('stats').textContent='창 크기가 바뀌었어. 다시 보정해 줘.'}
+}
+onpagehide=()=>{savePos();closeCam('카메라가 꺼졌어.')}
+onbeforeunload=e=>{if(draft){e.preventDefault();e.returnValue=''}}
+document.onvisibilitychange=()=>{if(document.hidden){pauseRun();stopPlay();if(stream){if(state==='reading'){leave()}closeCam('탭을 벗어나 카메라가 꺼졌어.')}}}
+queueMicrotask(enter)
+</script></html>

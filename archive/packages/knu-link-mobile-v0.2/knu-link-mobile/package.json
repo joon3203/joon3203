@@ -1,0 +1,25 @@
+{
+  "name": "knu-link-mobile",
+  "private": true,
+  "version": "0.2.0",
+  "main": "node_modules/expo/AppEntry.js",
+  "scripts": {
+    "start": "expo start --dev-client",
+    "ios": "expo run:ios --device",
+    "android": "expo run:android",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "expo": "~56.0.0",
+    "react": "19.2.3",
+    "react-native": "0.85.0",
+    "react-native-webrtc": "124.0.7",
+    "@config-plugins/react-native-webrtc": "15.0.0",
+    "expo-build-properties": "~56.0.27",
+    "expo-dev-client": "~56.0.28"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.3",
+    "@types/react": "^19.2.0"
+  }
+}

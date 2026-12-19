@@ -1,0 +1,64 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOESIS 0.3 · 한눈에 보이는 관계</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:960px;padding:32px 18px 70px;background:#f3f4f1;color:#172e38;font:16px/1.72 system-ui;word-break:keep-all}small,b{color:#12645c}small{letter-spacing:.1em;font-weight:700}h1,h2{line-height:1.3;letter-spacing:-.04em}h1{font-size:clamp(28px,5vw,42px);margin:14px 0}h2{font-size:22px;margin:8px 0}section{background:white;border:1px solid #d9e0df;border-radius:18px;padding:clamp(14px,3vw,30px);margin:20px 0}button{font:inherit;color:inherit;background:#fff;padding:6px 12px;border:1px solid #ccd4d6;border-radius:9px;cursor:pointer;margin:3px}button:hover{background:#e7f4f1}svg{width:100%;display:block;max-height:365px}text{font:bold 19px system-ui;fill:#172e38;text-anchor:middle}#status{padding:16px;background:#f2f6f8;border-radius:10px;margin-top:12px}input{width:100%;accent-color:#12645c}label{font-weight:600}meter{width:100%}p{margin:10px 0}.bar{height:12px;border-radius:6px;background:#12786e;margin:6px 0 16px}#second{background:#536498}a{color:#12645c}summary{cursor:pointer;font-weight:600}#edges{text-align:center}
+</style>
+<small>PROJECT PROMETHEUS　/　NOESIS 0.3　·　006</small>
+<h1>같은 모양, 다른 결론</h1>
+<p>각 화살표는 ‘앞이 참이면 뒤도 참’이라는 규칙이다. 아래에서는 A가 참일 때 E가 반드시 참인지 살펴본다.</p>
+<section>
+<small>01　/　결론을 결정하는 최소 근거</small>
+<svg id="plot" viewBox="0 0 360 345" role="img" aria-label="A에서 B와 C로 갈라지고 D에서 합류해 E로 이어지는 구조. 현재 방향은 아래 버튼에 표시된다."></svg>
+<div id="edges"></div>
+<p>위의 화살표 버튼을 누르면 방향이 바뀐다. 굵은 선만으로도 현재 판정을 내릴 수 있다. 나머지 선은 방향이 바뀌어도 판정에 영향이 없다.</p>
+<button onclick="render(31)">원래 그림</button><button onclick="render(30)">끝만 뒤집기</button><button onclick="render(21)">두 입구 뒤집기</button><button onclick="render((w+1)%32)">다음 배치</button>
+<div id="status" aria-live="polite"><small id="idx"></small><h2 id="verdict"></h2><div id="why"></div></div>
+<p>굵은 선은 판정 후에 고른 설명이다. 사람이 처음부터 이 선만 보면 된다는 의미는 아니다. 가능한 근거가 여러 개면 하나만 표시한다.</p>
+</section>
+<section>
+<small>02　/　보기 전에 어디부터 확인할까</small>
+<h2>화살표를 하나씩 확인할 때 드는 평균 비용</h2>
+<p>위 그림 한 장과 별개로, 같은 모양의 그림이 여러 번 나온다고 가정한다. 네 갈래 선은 각각 독립적으로 절반씩 뒤집힌다. 마지막 선의 방향 확률만 바꿔 본다.</p>
+<label for="p">D → E일 확률　<output id="pct"></output></label>
+<input id="p" type="range" min="1" max="99" value="50">
+<div>끝부터 확인　<b id="ng"></b></div><div class="bar" id="first"></div>
+<div>가지부터 확인　<b id="nb"></b></div><div class="bar" id="second"></div>
+<strong id="choice"></strong>
+<p>두 전략 모두 결론이 정해지면 즉시 멈춘다. 방향을 한 번 확인하는 비용은 모두 1이다. 이 비교에는 시선 이동, 규칙을 배우는 시간, 여러 방향을 한눈에 보는 효과가 들어 있지 않다.</p>
+<details><summary>계산식과 가정</summary>
+<p>한 가지는 두 방향이 모두 맞아야 열린다. 평균 1.5회 확인하고 3/4 확률로 다른 가지도 본다. 두 가지를 평가하는 평균 비용은 1.5 × (1 + 3/4) = 21/8이고 적어도 하나가 열릴 확률은 7/16이다.</p>
+<p>끝부터 보면 1 + p × 21/8, 가지부터 보면 21/8 + 7/16이다. 두 비용은 p = 11/14에서 같다. 이 식은 표시한 두 전략을 비교한다. 마지막 비용이 1이 아니면 각각 첫 항 1과 둘째 식의 7/16에 그 비용을 곱한다.</p>
+</details></section>
+<section>
+<small>03　/　검증 기록</small>
+<h2>결론을 안 뒤의 설명과 찾는 과정은 다르다</h2>
+<p>32개 방향 배치 가운데 16개는 끝 선 하나, 9개는 막힌 방향 두 개, 7개는 열린 경로 세 개의 선으로 설명된다. 평균 최소 근거는 1.719개다. 어느 선이 근거인지 모르는 상태에서 순차적으로 찾아내는 최적 전략은 균등 분포에서 평균 2.313개를 확인한다.</p>
+<p>모든 방향을 독립적으로 바꾼 뒤 각 배치에서 A가 참이고 E가 거짓인 반례를 전수 검사했다. 모든 상태에서 가능한 다음 확인 위치를 비교해 기대 비용을 최소화했다. B–E 직통선을 추가하면 균등 분포에서 첫 확인 위치가 A–B로 바뀐다.</p>
+<p>그래프 규칙만 있는 경우에 한한다. 두 전제가 함께 있어야 성립하는 규칙, 부정, 확률적 인과관계에는 그대로 적용할 수 없다.</p>
+<h2>다음 검증의 기준</h2>
+<p>사람이 전체 모양에 의존하는지 알아보려면 아래로만 향하는 그림을 반복해서는 구별하기 어렵다. 같은 모양에서 방향 하나가 결론을 바꾸는 경우와 유지하는 경우를 섞는다. 한 번에 하나만 제시하고, 처음 보는 배치에서 도움 표시를 제거한 뒤 정확도와 체감 노력, 시간을 비교한다. 아직 사람 대상 측정은 하지 않았다.</p>
+<p>연구 배경　<a href="https://www.cs.ubc.ca/labs/imager/tr/2014/SearchSet/">그래프 경로 추적</a> · <a href="https://par.nsf.gov/servlets/purl/10435780">확률적 불 함수 평가</a></p>
+</section>
+<script>
+const el=id=>document.getElementById(id),pts={A:[180,30],B:[65,126],C:[295,126],D:[180,218],E:[180,314]},names=['DE','AB','BD','AC','CD'];
+let w=31;
+function render(x){
+ w=x;let arcs=names.map((e,i)=>x>>i&1?e:e[1]+e[0]),a=x&2,b=x&4,c=x&8,d=x&16;
+ let yes=!!((x&1)&&((a&&b)||(c&&d))),key=!(x&1)?[0]:yes?(a&&b?[1,2,0]:[3,4,0]):[a?2:1,c?4:3];
+ let seen=new Set('A');for(let j=0;j<5;j++)for(let [u,v] of arcs)if(seen.has(u))seen.add(v);
+ let html='';
+ arcs.forEach(([u,v],i)=>{
+ let [sx,sy]=pts[u],[tx,ty]=pts[v],ang=Math.atan2(ty-sy,tx-sx)*180/Math.PI,L=Math.hypot(tx-sx,ty-sy)-24,hi=key.includes(i),col=hi?(yes?'#087568':'#b74824'):'#85949c';
+ html+='<g transform="translate('+sx+' '+sy+') rotate('+ang+')" fill="'+col+'"><path stroke="'+col+'" stroke-width="'+(hi?5:2)+'" d="M24 0 H'+(L-10)+'"/><path d="M'+L+' 0 l-14 -7 v14 z"/></g>';
+ });
+ for(let [s,[X,Y]] of Object.entries(pts))html+='<circle cx="'+X+'" cy="'+Y+'" r="21" fill="#f1f5f6" stroke="#adc1c5"/><text x="'+X+'" y="'+(Y+7)+'">'+s+'</text>';
+ el('plot').innerHTML=html;
+ el('edges').innerHTML=arcs.map((e,i)=>'<button onclick="render(w^'+(1<<i)+')" aria-label="'+e+' 방향 바꾸기">'+e[0]+' → '+e[1]+'</button>').join('');
+ el('idx').textContent='배치 '+(x+1)+' / 32　·　최소 근거 '+key.length+'개';
+ el('verdict').textContent=yes?'A이면 E가 반드시 참이다':'A만으로 E를 보장할 수 없다';
+ el('why').textContent=yes?(a&&b?'A → B → D → E':'A → C → D → E')+' 경로로 충분하다.'+(a&&b&&c&&d?' 이 배치에선 두 경로 모두 성립한다.':''):'반례로 '+[...seen].sort().join(', ')+'만 참이고 나머지는 모두 거짓이어도 다섯 규칙이 성립한다. E가 참인 경우도 가능하다.';
+ return {yes,key}
+}
+function change(){let p=el('p').value/100,g=1+p*21/8,h=49/16;el('pct').textContent=el('p').value+'%';el('ng').textContent=g.toFixed(3)+'회';el('nb').textContent=h.toFixed(3)+'회';el('first').style.width=g*25+'%';el('second').style.width=h*25+'%';el('choice').textContent=(g<h?'끝부터':'가지부터')+' 확인하면 평균 '+Math.abs(g-h).toFixed(3)+'회 덜 본다.'}
+el('p').oninput=change;change();render(31);
+</script></html>

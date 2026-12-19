@@ -1,0 +1,33 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ICARUS · 블라인드 리플레이</title>
+<style>
+body{max-width:930px;margin:4vh auto;padding:0 16px;background:#09141e;color:#e7f0fa;font:16px/1.6 system-ui;font-variant-numeric:tabular-nums}header,.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}header,b{color:#6be6cb}h1{font-size:29px;margin:15px 0 0}p,small{color:#abc2d2}section{padding:18px;border:1px solid #254051;background:#102332;border-radius:16px;margin:12px 0}canvas{width:100%}button{padding:14px;border:0;border-radius:10px;background:#293e55;color:white;flex:1;font:bold 16px system-ui;cursor:pointer}button:first-child{background:#a74050}button:nth-child(2){background:#265f9f}button:disabled{opacity:.5}strong{font-size:24px;display:block}#result{color:#ffdaa2}
+</style>
+<header>ICARUS 2.0　/　BLIND REPLAY <span id="progress"></span></header>
+<h1>다음 봉은 시가보다 높게 끝날까?</h1>
+<p>최근 20개 봉과 거래량이야. 빨강은 상승, 파랑은 하락 또는 보합. 네 선택을 기록한 뒤 AI의 예측과 실제 결과를 공개해.</p>
+<section><canvas id="chart" width="1100" height="440"></canvas><div class="row"><button data-c="up">상승</button><button data-c="down">하락·보합</button><button data-c="pass">관망</button></div>
+<p id="result">첫 선택을 기다리는 중</p></section>
+<section><b>같은 봉에서 방향 비교 · 관망 제외</b><div class="row" id="pair"></div></section>
+<section><b>모의 매매 · 다음 시가 매수 → 종가 매도</b><p id="trades"></p><small>상승을 선택한 경우에만 매수. AI는 상승 확률 50% 기준과 55% 기준을 함께 표시해. 매번 왕복 0.20%p를 빼고 양수일 때 승리로 세어. 실제 주문은 없어.</small></section>
+<script>
+const $=id=>document.getElementById(id),pct=x=>x==null?'—':x.toFixed(2)+'%',btns=Array.from(document.querySelectorAll('button'));let state;
+function draw(bars){
+ const ctx=$('chart').getContext('2d'),hi=Math.max(...bars.map(r=>r[1])),lo=Math.min(...bars.map(r=>r[2])),vol=Math.max(1,...bars.map(r=>r[4])),y=x=>20+300*(hi-x)/(hi-lo||1);
+ ctx.clearRect(0,0,1100,440);ctx.fillStyle='#263f52';for(let i=0;i<5;i++)ctx.fillRect(0,20+i*75,1100,2);
+ bars.forEach(([o,h,l,c,v],i)=>{let x=27+i*55;ctx.fillStyle=c>o?'#ff7783':'#6faeff';ctx.fillRect(x-2,y(h),4,Math.max(2,y(l)-y(h)));ctx.fillRect(x-15,y(Math.max(c,o)),30,Math.max(3,Math.abs(y(o)-y(c))));ctx.fillRect(x-15,430-80*v/vol,30,80*v/vol)})
+}
+function render(d){
+ state=d;draw(d.bars);const s=d.stats,r=d.last;
+ $('progress').textContent=d.backend+' · '+s.n+' / '+d.total;
+ if(r)$('result').textContent=(d.done?'완료 · ':'')+'직전 봉 '+r.date+' ｜ 나 '+({up:'상승',down:'하락·보합',pass:'관망'}[r.choice])+' ｜ AI 상승 확률 '+pct(100*r.po)+' ｜ 실제 '+(r.yo?'상승':'하락·보합')+' ｜ 매수 가정 순수익률 '+pct(r.net);
+ $('pair').replaceChildren();for(let [k,v] of [['내 적중률',pct(s.human)],['AI 적중률',pct(s.paired_ai)],['대결',s.paired+'건']]){let a=document.createElement('div');a.textContent=k;let b=document.createElement('strong');b.textContent=v;a.append(b);$('pair').append(a)}
+ $('trades').style.whiteSpace='pre-line';$('trades').textContent=[['나',s.human_trades],['AI 50%',s.ai_up],['AI 55%',s.ai_trades]].map(([k,t])=>k+'　'+t.count+'건　승률 '+pct(t.win)+'　평균 '+pct(t.mean)).join('\n');
+ btns.forEach(b=>b.disabled=d.done)
+}
+async function send(c){
+ btns.forEach(b=>b.disabled=true);
+ try{let r=await fetch(c?'answer':'state',c?{method:'POST',body:JSON.stringify({i:state.i,choice:c})}:{});if(!r.ok)throw Error();render(await r.json())}
+ catch{$('result').textContent='연결 상태를 확인하고 새로고침해.'}
+}
+btns.forEach(b=>b.onclick=()=>send(b.dataset.c));send()
+</script></html>

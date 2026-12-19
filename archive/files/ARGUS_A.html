@@ -1,0 +1,159 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARGUS · 시선 추적 실험실</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c131e;color:#ecf3fa;font:15px/1.65 system-ui;overflow:hidden}
+main{height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 42%,#17293c,transparent 68%)}
+article{width:min(850px,94vw);padding:32px;max-height:94vh;overflow:auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{padding-bottom:20px;border-bottom:1px solid #334559}b,small{font:600 12px monospace;letter-spacing:2px;color:#6ee6c7}
+h1{font-size:clamp(26px,4vw,42px);letter-spacing:-.05em;margin:16px 0 8px}p{color:#b1c2d5;margin:8px 0 22px}
+section{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:center;margin:24px 0}
+figure{margin:0;position:relative;display:grid;place-items:center;overflow:hidden;border-radius:18px;background:#08101b;border:1px solid #34475a}
+video{width:100%;aspect-ratio:16/10;object-fit:cover;transform:scaleX(-1)}
+#eye{position:absolute;width:110px;height:66px;border:2px solid #5ce5c2;transform:rotate(-45deg);border-radius:95% 0;background:radial-gradient(circle,#77f6d3 9%,#173942 10% 28%,#5ce5c2 29% 31%,transparent 32%)}
+button{font:600 14px system-ui;background:#22364a;color:white;padding:12px 18px;border:0;border-radius:10px;cursor:pointer}button:hover{filter:brightness(1.16)}button:disabled{opacity:.45;cursor:wait}
+#go{background:#77ecd0;color:#071b1c}footer{border-top:1px solid #334559;padding-top:20px;color:#97aec4;font-size:13px}
+#msg{color:#78e7ca}#dot{position:fixed;transform:translate(-50%,-50%);width:32px;height:32px;border-radius:50%;background:radial-gradient(circle,#fff 13%,#142933 15% 56%,transparent 58%),conic-gradient(#6effcb var(--a),#42647d 0);box-shadow:0 0 28px #65ebcd55;pointer-events:none}
+#bar{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);color:#b2c8db;background:#0c131edd;padding:3px 14px;border-radius:14px;font-size:13px;white-space:nowrap}
+#grid{position:fixed;inset:0;background-image:radial-gradient(#48637b 1px,transparent 1.5px);background-size:40px 40px}
+[hidden]{display:none!important}#stats{white-space:pre-line;color:#e8faf6;font-variant-numeric:tabular-nums}
+</style>
+<main><article id="home"><header><b>◎ ARGUS &nbsp; / &nbsp; 01</b><small> PROMETHEUS · GAZE LAB </small></header>
+<section><figure><video muted playsinline></video><div id="eye"></div></figure>
+<div><h1 id="title">시선 추적 실험</h1><p id="info">창 크기를 먼저 정하고 얼굴을 밝게 비춰 줘. 머리는 편하게 고정하고 움직이는 점의 흰 중심을 바라봐.</p>
+<div id="stats"></div><div id="msg" role="status">9점 보정 → 별도 5점 검증 → 실시간 추적</div></div></section>
+<div class="row"><div><button id="go">카메라 연결</button> <button id="again" hidden>다시 보정</button> <button id="save" hidden>검증 CSV</button></div><button id="stop" hidden>카메라 끄기</button></div>
+<p>보정 중에는 클릭할 필요 없어. 점 둘레가 다 차면 다음 위치로 이동해. 실시간 추적 중에는 Esc로 결과 화면에 돌아올 수 있어.</p>
+<footer>영상은 이 탭에서 처리하며 저장하지 않아. 모델과 실행 파일을 불러올 때 인터넷이 필요해.</footer></article>
+<div id="grid" hidden></div><div id="dot" hidden></div><div id="bar" hidden></div></main>
+<script>
+const $=id=>document.getElementById(id),v=document.querySelector('video'),dot=$('dot'),go=$('go'),bar=$('bar')
+const train=[[.5,.5],[.1,.1],[.5,.1],[.9,.1],[.9,.5],[.9,.9],[.5,.9],[.1,.9],[.1,.5]]
+const test=[[.29,.3],[.73,.27],[.46,.62],[.71,.76],[.25,.72]]
+let state='off',model,stream,epoch=0,ready=false,last=-1,idx,rows,report=[],fit,start,buf,prev,w,h,summary='',lastGood=0
+const median=a=>a.slice().sort((a,b)=>a-b)[a.length>>1]
+const center=a=>a[0].map((_,i)=>median(a.map(r=>r[i])))
+function features(p){
+ if(!p?.[477])return
+ const W=v.videoWidth,H=v.videoHeight
+ function iris(l,r,u,d,i){
+ const dx=(p[r].x-p[l].x)*W,dy=(p[r].y-p[l].y)*H,n=dx*dx+dy*dy
+ if(n<225||Math.abs((p[d].y-p[u].y)*H*dx-(p[d].x-p[u].x)*W*dy)<.115*n)return
+ const x=(p[i].x-(p[l].x+p[r].x)/2)*W,y=(p[i].y-(p[l].y+p[r].y)/2)*H
+ return [(x*dx+y*dy)/n,(y*dx-x*dy)/n]
+ }
+ let a=iris(33,133,159,145,468),b=iris(362,263,386,374,473)
+ if(a&&b)return a.map((x,i)=>(x+b[i])/2)
+}
+// Two-dimensional ridge regression with a free intercept
+function learn(data){
+ const mean=i=>data.reduce((s,r)=>s+r[i],0)/data.length
+ const m=[0,1,2,3].map(mean),cov=(i,j)=>data.reduce((s,r)=>s+(r[i]-m[i])*(r[j]-m[j]),0)
+ let a=cov(0,0),b=cov(0,1),c=cov(1,1)
+ if(a<.00012||c<.00006||a*c-b*b<.04*a*c)throw Error('눈 움직임이 충분히 구분되지 않아. 카메라에 조금 더 가까이 앉고 다시 보정해 줘.')
+ a*=1.04;c*=1.04
+ return ([x,y])=>[2,3].map(i=>m[i]+((x-m[0])*(c*cov(0,i)-b*cov(1,i))+(y-m[1])*(a*cov(1,i)-b*cov(0,i)))/(a*c-b*b))
+}
+function screen(s){
+ state=s;let active=['train','test','live'].includes(s)
+ $('home').hidden=active;bar.hidden=!active;dot.hidden=true;$('grid').hidden=s!=='live'
+ $('eye').hidden=!!stream;$('stop').hidden=s==='off'
+ $('again').hidden=$('save').hidden=s!=='result'
+ $('title').textContent=s==='result'?'검증 결과':'시선 추적 실험'
+ $('stats').textContent=s==='result'?summary:''
+ go.textContent=({off:'카메라 연결',loading:'연결 중…',ready:'9점 보정 시작',result:'실시간 추적'})[s]||''
+ go.disabled=s==='loading'||(s==='ready'&&!ready)
+}
+function closeCam(message){
+ epoch++;stream?.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;ready=false;last=-1;report=[];fit=null
+ screen('off');$('msg').textContent=message
+}
+$('stop').onclick=()=>closeCam('카메라가 꺼졌어.')
+async function connect(){
+ let id=++epoch;screen('loading');$('msg').textContent='시선 추정 모델을 불러오는 중…'
+ try{
+ if(!model){
+ const base='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14'
+ const {FilesetResolver,FaceLandmarker}=await import(base+'/vision_bundle.mjs')
+ const files=await FilesetResolver.forVisionTasks(base+'/wasm')
+ model=await FaceLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'},runningMode:'VIDEO',numFaces:1})
+ }
+ if(id!==epoch)return
+ $('msg').textContent='카메라 권한을 허용해 줘.'
+ let s=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720}},audio:false})
+ if(id!==epoch){s.getTracks().forEach(t=>t.stop());return}
+ stream=s;s.getVideoTracks()[0].onended=()=>{if(epoch===id)closeCam('카메라 연결이 끊겼어.')}
+ v.srcObject=s;await v.play();if(id!==epoch)return
+ screen('ready');loop(id)
+ }catch(e){if(id===epoch)closeCam(e.name==='NotAllowedError'?'Chrome과 macOS의 카메라 권한을 확인해 줘.':'연결 실패 · 인터넷과 카메라를 확인하고 Chrome에서 재시도해 줘. '+e.message)}
+}
+function place([x,y]){
+ dot.hidden=false;dot.style.left=x*w+'px';dot.style.top=y*h+'px'
+}
+function target(){
+ buf=[];start=performance.now();dot.style.setProperty('--a','0%')
+ place((state==='train'?train:test)[idx])
+}
+function calibrate(){
+ w=innerWidth;h=innerHeight;idx=0;rows=[];report=[];screen('train');target()
+}
+go.onclick=()=>{
+ if(state==='off')connect()
+ else if(state==='ready')calibrate()
+ else if(state==='result'){prev=null;screen('live');bar.textContent='시선 찾는 중…'}
+}
+$('again').onclick=calibrate
+function sample(f,t){
+ ready=!!f
+ if(state==='ready'||state==='result'){
+ go.disabled=!ready;$('msg').textContent=f?'양쪽 눈 감지됨':'얼굴을 정면으로 두고 눈을 떠 줘.';return
+ }
+ if(state==='live'){
+ if(!f){dot.hidden=true;prev=null;bar.textContent='시선 놓침 · Esc로 돌아가기';return}
+ const q=fit(f);prev=prev?q.map((x,i)=>.3*x+.7*prev[i]):q
+ const outside=prev.some(x=>x<0||x>1)
+ place(prev.map(x=>Math.max(.01,Math.min(.99,x))))
+ bar.textContent=(outside?'화면 밖 추정':prev.map((x,i)=>Math.round(x*[w,h][i])).join(' × ')+' px')+'　·　Esc 결과 보기';return
+ }
+ if(!['train','test'].includes(state))return
+ const training=state==='train',points=training?train:test
+ bar.textContent=(training?'보정 ':'검증 ')+(idx+1)+' / '+points.length+(f?'　·　흰 점을 응시해 줘':'　·　눈을 찾는 중…')+'　·　Esc 취소'
+ if(!f){if(t-lastGood>350)target();return}
+ lastGood=t
+ if(t-start<700)return
+ buf.push(f)
+ let ratio=Math.min(1,(t-start-700)/800,buf.length/9)
+ dot.style.setProperty('--a',ratio*100+'%')
+ if(ratio<1)return
+ const goal=points[idx],m=center(buf)
+ if(training)rows.push([...m,...goal])
+ else{
+ const q=fit(m),dx=(q[0]-goal[0])*w,dy=(q[1]-goal[1])*h
+ report.push([w,h,...goal,...q,dx,dy,Math.hypot(dx,dy)])
+ }
+ if(++idx<points.length){target();return}
+ if(training){
+ try{fit=learn(rows)}catch(e){screen('ready');$('stats').textContent=e.message;return}
+ idx=0;screen('test');target();return
+ }
+ let errors=report.map(r=>r[8]),avg=errors.reduce((a,b)=>a+b)/5
+ summary='5개 지점 평균 '+avg.toFixed(0)+' px　·　최대 '+Math.max(...errors).toFixed(0)+' px\n세로 평균 절대 오차 '+(report.reduce((s,r)=>s+Math.abs(r[7]),0)/5).toFixed(0)+' px\n'+(avg>.15*Math.hypot(w,h)?'오차가 커서 재보정을 권장해.':'각 지점의 대표값으로 측정한 오차야.')
+ screen('result')
+}
+function loop(id){
+ if(epoch!==id)return
+ try{if(v.readyState>=2&&last!==v.currentTime){
+ last=v.currentTime;const t=performance.now();sample(features(model.detectForVideo(v,t).faceLandmarks[0]),t)
+ }}catch(e){closeCam('추적 중단 · '+e.message);return}
+ requestAnimationFrame(()=>loop(id))
+}
+$('save').onclick=()=>{
+ let a=document.createElement('a');a.download='ARGUS-validation.csv'
+ a.href=URL.createObjectURL(new Blob(['width_px,height_px,target_x_norm,target_y_norm,pred_x_norm,pred_y_norm,dx_px,dy_px,error_px\n'+report.map(r=>r.join(',')).join('\n')],{type:'text/csv'}))
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+onkeydown=e=>{if(e.key==='Escape'){if(state==='live')screen('result');else if(['train','test'].includes(state))screen('ready')}}
+onresize=()=>{if(['live','result','train','test'].includes(state)){screen('ready');$('stats').textContent='창 크기가 바뀌었어. 다시 보정해 줘.'}}
+onpagehide=()=>closeCam('카메라가 꺼졌어.')
+document.onvisibilitychange=()=>{if(document.hidden&&stream)closeCam('탭을 벗어나 카메라가 꺼졌어.')}
+</script></html>

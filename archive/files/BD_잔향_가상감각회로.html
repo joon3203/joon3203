@@ -1,0 +1,47 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>잔향 · 가상 감각 회로</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#101619;color:#e8f7f3;font:16px/1.55 system-ui,sans-serif}main{max-width:970px;margin:auto;padding:clamp(18px,5vw,56px)}header{color:#9fc3ba;border-bottom:1px solid #3d524d;padding-bottom:10px;font:600 13px ui-monospace,monospace;letter-spacing:.1em}h1{font-size:clamp(32px,7vw,70px);letter-spacing:-.065em;line-height:1.1;margin:18px 0 8px}h2{font-size:20px;margin:0}p{color:#adc7c2}section{border:1px solid #39524e;background:#162321;padding:16px;margin:16px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid section{margin:0}label{display:block;margin:5px 0 10px}input{accent-color:#a9fbcf;width:min(140px,100%)}select,button{font:inherit;background:#244039;color:#e8f7f3;border:1px solid #6c9385;padding:7px 10px}button{background:#a9fbcf;color:#132720;font-weight:700;cursor:pointer}svg{width:100%;height:auto;display:block;background:#0c1717}output{color:#a9fbcf;font-weight:700}small,footer{font-size:13px;color:#a8c0ba}ul{padding-left:20px}.legend span{margin-right:10px}.real{color:#a9fbcf}.replay{color:#ffc487}a{color:#a9fbcf}@media(max-width:620px){.grid{grid-template-columns:1fr}}</style>
+<main><header>JUPITER / ECHO LAB / SOFTWARE ONLY</header><h1>잔향: 가상 감각 회로</h1><p>가상 복도에서 들어온 신호를 기록한 다음, 복도 입력을 끊고 그 기록만 새 회로에 재생한다. 뇌 복제나 실제 자극이 아니라, 어떤 정보가 남아야 방향이 재현되는지 보는 모형이다.</p>
+<div class="grid"><section><h2>가상 장면</h2><label>물체 방향 <input id="angle" type="range" min="-70" max="70" value="-38"> <output id="angleV"></output></label><label>고개 방향 <input id="yaw" type="range" min="-45" max="45" value="0"> <output id="yawV"></output></label><svg id="scene" viewBox="0 0 360 180" role="img" aria-label="물체와 가상 관찰자의 상대 방향"></svg></section>
+<section><h2>기록 재생</h2><label>저장 형식 <select id="mode"><option value="full">왼쪽·오른쪽 채널 보존</option><option value="sum">두 채널을 합쳐 저장</option><option value="none">입력 없음</option></select></label><label>재생 회로의 초기 좌우 편향 <input id="bias" type="range" min="-1" max="1" step=".05" value="0"> <output id="biasV"></output></label><p id="result" aria-live="polite"></p><small>조작값은 단위 없는 소프트웨어 변수. 실제 전극·생체·뇌 자극을 나타내지 않음.</small></section></div>
+<section><h2>회로 상태: 오른쪽 minus 왼쪽</h2><p class="legend"><span class="real">● 가상 환경에서 기록</span><span class="replay">● 환경 없이 재생</span></p><svg id="plot" viewBox="0 0 760 220" role="img" aria-label="원본과 재생 회로의 방향 신호 비교"></svg><p id="error"></p></section>
+<section><h2>64개 합성 장면 일괄 검사</h2><p>고개 방향·물체 방향·거리·지속 시간을 바꿔 기록 보존 여부를 비교해.</p><button id="batch">일괄 검사 실행</button><ul id="batchResult" aria-live="polite"></ul></section><footer>방향 신호를 누적하는 두 채널 모형. 심리·신경 과학 피험자 데이터 없음. 브라우저 외부 전송 없음.</footer></main>
+<script id="logic">
+'use strict';
+const $=id=>document.getElementById(id);
+const D=36, DECAY=.8, SCALE=1.2;
+function encode(angle,yaw,distance=1,duration=12){
+ const pan=Math.sin((angle-yaw)*Math.PI/180), strength=1/(1+distance*distance);
+ return Array.from({length:D},(_,i)=> i>=4&&i<4+duration ? [strength*(1-pan)/2,strength*(1+pan)/2] : [0,0]);
+}
+function record(input,mode){return input.map(([l,r])=>mode==='full'?[l,r]:mode==='sum' ? [(l+r)/2,(l+r)/2]:[0,0]);}
+function integrate(samples,bias=0){
+ let l=Math.max(0,-bias),r=Math.max(0,bias);
+ return samples.map(([a,b])=>{l=DECAY*l+(1-DECAY)*a;r=DECAY*r+(1-DECAY)*b;return r-l;});
+}
+function classify(trace){const area=trace.reduce((a,b)=>a+b,0);return Math.abs(area)<1e-8?'미정':area<0?'왼쪽':'오른쪽';}
+function cases(){
+ const res={n:0,full:0,fullDirection:0,sum:0,sumUnknown:0,noneUnknown:0,biased:0};
+ for(const relative of [-60,-36,-20,-7,7,20,36,60])for(const yaw of [-15,15])for(const dist of [1,2])for(const dur of [6,12]){
+  const x=encode(relative+yaw,yaw,dist,dur), a=integrate(x), b=integrate(record(x,'full')), c=integrate(record(x,'sum')), n=integrate(record(x,'none'));
+  res.n++;if(a.every((v,i)=>v===b[i]))res.full++;if(classify(b)===(relative<0?'왼쪽':'오른쪽'))res.fullDirection++;if(classify(c)===classify(a))res.sum++;
+  if(classify(c)==='미정')res.sumUnknown++;if(classify(n)==='미정')res.noneUnknown++;
+  if(classify(integrate(record(x,'full'),relative<0?1:-1))!==classify(a))res.biased++;
+ }
+ return res;
+}
+function draw(){
+ const angle=Number($('angle').value),yaw=Number($('yaw').value),bias=Number($('bias').value), mode=$('mode').value;
+ const x=encode(angle,yaw), a=integrate(x), b=integrate(record(x,mode),bias);
+ $('angleV').textContent=angle+'°'; $('yawV').textContent=yaw+'°';$('biasV').textContent=bias.toFixed(2);
+ $('result').textContent='가상 장면 방향: '+classify(a)+' / 재생 판정: '+classify(b);
+ const delta=Math.max(...a.map((v,i)=>Math.abs(v-b[i])));
+ $('error').textContent='시간대별 방향 신호 사이의 최대 차이: '+delta.toFixed(4);
+ const tx=(u)=>180+115*Math.sin(u*Math.PI/180), ty=(u)=>150-115*Math.cos(u*Math.PI/180);
+ $('scene').innerHTML='<path d="M20 157H340 M180 24V158" fill="none" stroke="#34514a" stroke-dasharray="4 4"/><path d="M180 150 L'+tx(yaw)+' '+ty(yaw)+'" stroke="#a9fbcf" stroke-width="2"/><circle cx="180" cy="150" r="8" fill="#a9fbcf"/><circle cx="'+tx(angle)+'" cy="'+ty(angle)+'" r="10" fill="#ffc487"/><text x="16" y="24" fill="#d1e7df" font-size="14">민트: 고개 방향 · 주황: 물체</text>';
+ const px=i=>46+i*19.4, py=v=>110-v/SCALE*104;
+ const line=(v,col,dash)=>'<polyline points="'+v.map((z,i)=>px(i)+','+py(z)).join(' ')+'" fill="none" stroke="'+col+'" stroke-width="3" '+(dash?'stroke-dasharray="7 5"':'')+'/>';
+ $('plot').innerHTML='<path d="M46 110H726" stroke="#526c65"/><text x="8" y="36" fill="#d1e7df" font-size="14">우</text><text x="8" y="199" fill="#d1e7df" font-size="14">좌</text>'+line(a,'#a9fbcf',false)+line(b,'#ffc487',true);
+}
+for(const id of ['angle','yaw','bias','mode'])$(id).addEventListener('input',draw);
+$('batch').onclick=()=>{const r=cases();$('batchResult').innerHTML='<li>채널 보존: 궤적 '+r.full+'/'+r.n+' 완전 일치, 방향 '+r.fullDirection+'/'+r.n+' 일치.</li><li>채널 합산: '+r.sumUnknown+'/'+r.n+' 방향 미정. 입력 없음: '+r.noneUnknown+'/'+r.n+' 미정.</li><li>같은 기록을 반대 초기 편향 회로에 넣으면: '+r.biased+'/'+r.n+'에서 방향 판정이 달라짐.</li>';};draw();
+</script></html>

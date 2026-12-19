@@ -1,0 +1,100 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="무명인의 시대 (Age of the Nameless)"
+config/version="0.26.0"
+run/main_scene="res://scenes/Main.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+boot_splash/bg_color=Color(0.07, 0.055, 0.1, 1)
+boot_splash/show_image=false
+config/icon="res://assets/icon.png"
+
+[autoload]
+
+Bus="*res://scripts/autoload/Bus.gd"
+DB="*res://scripts/autoload/DB.gd"
+Regions="*res://scripts/autoload/Regions.gd"
+G="*res://scripts/autoload/G.gd"
+Clock="*res://scripts/autoload/Clock.gd"
+P="*res://scripts/autoload/PlayerData.gd"
+Inv="*res://scripts/autoload/Inventory.gd"
+Prof="*res://scripts/autoload/Professions.gd"
+Social="*res://scripts/autoload/Social.gd"
+Crime="*res://scripts/autoload/Crime.gd"
+Economy="*res://scripts/autoload/Economy.gd"
+Contracts="*res://scripts/autoload/Contracts.gd"
+Magic="*res://scripts/autoload/Magic.gd"
+Research="*res://scripts/autoload/Research.gd"
+Housing="*res://scripts/autoload/Housing.gd"
+Farming="*res://scripts/autoload/Farming.gd"
+WS="*res://scripts/autoload/WorldState.gd"
+Duty="*res://scripts/autoload/Duty.gd"
+Politics="*res://scripts/autoload/Politics.gd"
+Power="*res://scripts/autoload/Power.gd"
+Court="*res://scripts/autoload/Court.gd"
+Science="*res://scripts/autoload/Science.gd"
+Letters="*res://scripts/autoload/Letters.gd"
+Assassin="*res://scripts/autoload/Assassin.gd"
+Merchants="*res://scripts/autoload/Merchants.gd"
+Romance="*res://scripts/autoload/Romance.gd"
+Stable="*res://scripts/autoload/Stable.gd"
+Children="*res://scripts/autoload/Children.gd"
+Succession="*res://scripts/autoload/Succession.gd"
+Fishing="*res://scripts/autoload/Fishing.gd"
+Incidents="*res://scripts/autoload/Incidents.gd"
+Bonds="*res://scripts/autoload/Bonds.gd"
+Goals="*res://scripts/autoload/Goals.gd"
+Cases="*res://scripts/autoload/Cases.gd"
+Festivals="*res://scripts/autoload/Festivals.gd"
+Combos="*res://scripts/autoload/Combos.gd"
+Quests="*res://scripts/autoload/Quests.gd"
+Encounters="*res://scripts/autoload/Encounters.gd"
+SaveGame="*res://scripts/autoload/SaveGame.gd"
+Sfx="*res://scripts/autoload/Sfx.gd"
+
+[debug]
+
+gdscript/warnings/unused_parameter=0
+gdscript/warnings/unused_signal=0
+gdscript/warnings/shadowed_variable=0
+gdscript/warnings/shadowed_global_identifier=0
+gdscript/warnings/integer_division=0
+gdscript/warnings/narrowing_conversion=0
+gdscript/warnings/inference_on_variant=0
+
+[display]
+
+window/size/viewport_width=720
+window/size/viewport_height=405
+window/size/window_width_override=1440
+window/size/window_height_override=810
+window/stretch/mode="canvas_items"
+window/stretch/scale_mode="integer"
+window/vsync/vsync_mode=1
+window/energy_saving/keep_screen_on=true
+
+[physics]
+
+2d/default_gravity=0.0
+
+[rendering]
+
+textures/canvas_textures/default_texture_filter=0
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+environment/defaults/default_clear_color=Color(0.07, 0.055, 0.1, 1)
+2d/snap/snap_2d_transforms_to_pixel=true
+2d/snap/snap_2d_vertices_to_pixel=true
+gl_compatibility/driver.windows="opengl3"
+gl_compatibility/driver.macos="opengl3"
+gl_compatibility/fallback_to_angle=true

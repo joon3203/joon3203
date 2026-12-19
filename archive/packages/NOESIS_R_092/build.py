@@ -1,0 +1,13 @@
+from pathlib import Path as P
+engine=P('core.js').read_text()+'\n'+P('language.js').read_text()+chr(10)+P('extra.js').read_text()
+P('noesis.js').write_text(engine)
+P('NOESIS_R_092.html').write_text(P('shell.html').read_text().replace('/*ENGINE*/',engine+'\n'+P('examples.js').read_text()))
+s=P('ref/sky_shell.html').read_text().replace('/*CORE*/',P('ref/bit.js').read_text()+'\n'+P('skyR.js').read_text())
+s='\n'.join(x for x in s.splitlines() if 'fonts.googleapis' not in x)
+s=s.replace('href="./"','href="#night"').replace('빛결의 하늘</h1>','빛결의 하늘 · R</h1>').replace('등이 꺼지는 것이 아니라 <b>모름</b>으로 돌아갑니다. 구름이 있는지 아직 모르면 등 대신 보름달이 뜹니다.','예외가 있으면 이 줄기만 막힙니다. 다른 근거는 남습니다. 예외가 미확인이면 빈 등에 물음표를 그립니다.').replace('지금까지는 책임이 있어 보입니다. 하지만 예외를 확인하지 않았으니 보름달까지만입니다.','면책 여부가 확인되지 않았습니다. 책임의 확률은 주어지지 않았습니다.')
+s=s.replace("r==='moon'?moon(240,258,1,'',26)","r==='pending'?lamp(240,258,undefined,'',{r:26})+'<text x=\"240\" y=\"266\" text-anchor=\"middle\">?</text>'").replace("r==='none'?2:5","r==='lamp'?5:2")
+s=s.replace("const[,e,t]=O[k],p=Sky.rain(e);","const[,e,t,r=.3,w=.2]=O[k],{p,logic}=Sky.assess(e,r,w);").replace("p===1?lamp","logic==='필연'?lamp").replace("p<1?\x60<text","logic!=='필연'?\x60<text").replace("+' (가정: 비 30%, 물 뿌림 20%)'","+' (비 '+r*100+'%, 물 뿌림 '+w*100+'%, 서로 독립. 젖음은 둘 중 하나 이상과 동치.)'")
+s=s.replace("달 대신 등이 켜집니다.']","달 대신 등이 켜집니다.'],['확률 1인 반례',{wet:1},'물 뿌림의 모형 확률만 0으로 두었습니다. 비 없이 물만 뿌린 경우도 규칙상 가능합니다. 비의 확률은 100%지만 논리적으로는 미정입니다.',.3,0]")
+s=s.replace('걸음 하나만 빠져도 끝의 등은 켜지지 않습니다.','이 예시에서는 걸음 하나를 빼면 이 증명 경로가 끊깁니다.').replace('const gap=k===2,ok=!gap;',"""const gap=k===2,S=Sky.steps,K=S.slice(1).map((x,i)=>({u:[S[i]],d:[x]})).filter((_,i)=>!gap||i!==1),ok=Bit.flow(K,{[S[0]]:1}).s[S[3]]===1;""")
+s=s.replace('href="#night">빛결 강의부터 배우기','href="#s2">달의 반례 살펴보기').replace("빛결 강의로","처음으로")
+P('NOESIS_Sky_R.html').write_text(s)

@@ -1,0 +1,328 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>NEXUS / Autonomous Lane</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080f16;color:#e1edf5;font:14px/1.5 system-ui,sans-serif}main{max-width:1170px;margin:auto;padding:22px 3%}header,nav,.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid #243644;padding-bottom:15px}h1{margin:0;font:700 20px system-ui;letter-spacing:4px}h1 span,#mode{color:#66efcb}small{font:12px monospace;color:#9eb2c3;letter-spacing:1px}#hud{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:18px;padding:18px 0}#hud>div:last-child{text-align:right}strong{font-size:19px}#left{color:#6de8ff}#right{color:#ff9292}#clock{font:21px monospace;text-align:center}
+canvas{width:100%;height:auto;display:block;border-radius:14px;outline:1px solid #334856;background:#0c1a21;touch-action:none;cursor:crosshair}canvas:focus{outline-color:#456978}
+section{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:10px;margin:14px 0}section>div{background:#101d28;border:1px solid #233442;padding:14px;border-radius:12px}b{display:block;font-size:17px;margin-top:4px}#action{color:#79ebcd}
+button,select{border:1px solid #304655;background:#152532;color:#d2e3ef;font:inherit;cursor:pointer;border-radius:9px;padding:9px 15px}button:hover{border-color:#61e5c5}#pause{background:#70edc8;color:#092117;font-weight:700}button:disabled,select:disabled{opacity:.45}nav{justify-content:flex-start}#save{margin-left:auto}p,#info{color:#9fb5c5}#log{font:13px/1.8 monospace;white-space:pre-wrap;color:#aec4d6;min-height:74px}details{margin-top:14px;border-top:1px solid #243644;padding-top:12px}summary{cursor:pointer}
+@media(max-width:700px){main{padding:12px}section{grid-template-columns:1fr 1fr}section>div:first-child{grid-column:1/-1}small{font-size:10px}b,strong{font-size:14px}button,select{padding:7px 9px}#hud{gap:5px;font-size:12px}#clock{font-size:16px}#save{margin:0}}
+</style><main>
+<header><h1><span>◈</span> NEXUS</h1><small>ARENA　/　01　　AUTONOMOUS LANE</small><span id="mode"></span></header>
+<div id="hud"><div><strong id="left"></strong><div id="ls"></div></div><div id="clock"></div><div><strong id="right"></strong><div id="rs"></div></div></div>
+<canvas width="1000" height="420" tabindex="0" aria-label="독립 라인전 경기장"></canvas>
+<section><div><small>현재 판단</small><b id="action">관측 중</b></div><div><small>우클릭　/　Q　/　E</small><b id="keys"></b></div><div><small>시각 인식　·　추론 시간</small><b id="diag"></b></div></section>
+<nav><button id="pause">일시정지</button><button id="manual">직접 조작</button><button id="reset">새 경기</button><select id="speed" aria-label="재생 속도"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select><button id="save">기록 저장</button></nav>
+<p id="info">청록색이 조작 대상입니다. 우클릭으로 이동·공격하고 Q로 범위 공격, E로 돌진합니다. 노란 원은 상대 스킬의 착탄 범위입니다.</p>
+<div id="log"></div>
+<details><summary>경기 규칙과 입력 방식</summary><p>독립 1대1 경기입니다. 90초 안에 상대 포탑을 먼저 파괴하면 승리합니다. 시간 초과 시 남은 포탑 체력 + 킬 × 25 + 막타 × 4로 계산합니다. 아군 미니언을 앞세워 포탑에 접근하세요. 기지에서 체력이 회복됩니다.</p><p>단독 HTML은 이 캔버스 안에서 합성 입력 이벤트를 발생시킵니다. Python 실행기는 별도 Chromium 창의 마우스와 키보드로 입력합니다. 두 방식 모두 다른 창이나 운영체제 커서를 조작하지 않습니다. 자동 모드는 화면에 그려진 체력바와 스킬 표시를 읽습니다.</p></details>
+</main><script>
+'use strict';
+const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),g=canvas.getContext('2d',{willReadFrequently:true});
+const external=location.hash==='#driver',W=1000,H=420;
+const palette=['#50e1fe','#ff727b','#559cff','#ee9352','#86f2cb','#e992fe'];
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const base=s=>s?917:83,sign=s=>s?-1:1;
+let time,units,fx,zones,hero,enemy,ended,paused,manual,record,log,seed=0,rng,stats,cursor,order,serial,oldFoe,observed,decisionMs,lastAction,winner;
+function rand(){rng=(Math.imul(1664525,rng)+1013904223)>>>0;return rng/4294967296}
+function unit(type,s,x,y,hp){
+ const u={id:++serial,type,s,x,y,hp,max:hp,cd:0,q:0,e:0,dest:null,dead:0};units.push(u);return u
+}
+function wave(){
+ for(let j=0;j<3;j++){
+  const hp=34+Math.floor(rand()*6),y=158+j*52+Math.floor(rand()*12)-6;
+  for(let s=0;s<2;s++)unit('mob',s,base(s)+(34+j*17)*sign(s),y,hp)
+ }
+}
+function reset(){
+ lastCmd=null;age=0;time=serial=0;seed++;rng=seed;units=[];zones=[];fx=[];ended=paused=manual=false;record=[];log=[];oldFoe=null;observed=decisionMs=0;winner=null;
+ stats={mouse:0,Q:0,E:0,acceptedQ:0,acceptedE:0,trusted:0,moves:0,attacks:0,damage:0,dodged:0,cs:[0,0],kills:[0,0]};
+ hero=unit('hero',0,134,210,120);enemy=unit('hero',1,866,210,120);
+ for(let s=0;s<2;s++)unit('tower',s,base(s),210,250);
+ wave();cursor={x:250,y:210};order=null;lastAction='화면 관측';note('시드 '+seed+' · 대전 시작');
+ $('pause').textContent='일시정지';$('manual').textContent='직접 조작';render();ui()
+}
+function note(str){log.unshift((time/10).toFixed(1).padStart(4,'0')+'s   '+str);log.length=Math.min(3,log.length)}
+function move(u,p,v){
+ const d=dist(u,p);if(d<.01)return;
+ const a=Math.min(1,v/d);u.x=clamp(u.x+(p.x-u.x)*a,34,966);u.y=clamp(u.y+(p.y-u.y)*a,66,354)
+}
+function hit(src,u,n){
+ if(!u||u.hp<=0)return;
+ if(src===hero)stats.damage+=Math.min(n,u.hp);
+ u.hp=Math.max(0,u.hp-n);
+ if(u.hp===0){
+  if(u.type==='mob'&&src.type==='hero'){stats.cs[src.s]++;if(!src.s)note('미니언 막타 +1')}
+  if(u.type==='hero'){stats.kills[1-u.s]++;u.dead=32;note(u.s?'상대 처치':'아군 전사 · 3.2초 후 복귀')}
+ }
+}
+function shoot(src,target,n,cd){
+ if(src.cd||target.hp<=0)return;
+ src.cd=cd;if(src===hero)stats.attacks++;
+ fx.push({a:{x:src.x,y:src.y},b:{x:target.x,y:target.y},s:src.s,t:3});hit(src,target,n)
+}
+function cast(u,p){
+ if(u.q||dist(u,p)>205)return false;
+ zones.push({x:p.x,y:p.y,r:48,t:u.s?8:5,src:u,atRisk:dist(p,hero)<=48});
+ u.q=u.s?32:25;return true
+}
+function nearest(u,arr){
+ return arr.reduce((best,v)=>!best||dist(u,v)<dist(u,best)?v:best,null)
+}
+function enemies(u){return units.filter(v=>v.hp>0&&u.s!==v.s)}
+function act(cmd,trusted){
+ if(ended||paused||hero.hp<=0)return;
+ const {x,y,key}=cmd;
+ if(!Number.isFinite(x+y)||x<0||x>W||y<0||y>H)return;
+ cursor={x,y};let ok=false;
+ if(key==='mouse'){
+  const target=nearest(cursor,enemies(hero));
+  order=target&&dist(target,cursor)<21?{target}: {x,y};ok=true
+ }else if(key==='Q'){
+  ok=cast(hero,cursor);if(ok){stats.acceptedQ++;note('Q · 범위 공격')}
+ }else if(key==='E'&&!hero.e){
+  move(hero,cursor,86);hero.e=38;stats.acceptedE++;order=null;ok=true;note('E · 돌진')
+ }
+ stats[key]++;if(trusted)stats.trusted++;
+ record.push({tick:time,key,x:Math.round(x),y:Math.round(y),trusted,ok,reason:lastAction})
+}
+function pointer(e){
+ const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}
+}
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+canvas.addEventListener('mousemove',e=>{if(manual||external)cursor=pointer(e)});
+canvas.addEventListener('mousedown',e=>{
+ if(e.button!==2)return;e.preventDefault();canvas.focus({preventScroll:true});
+ if(e.isTrusted&&!manual&&!external)return;act({...pointer(e),key:'mouse'},e.isTrusted)
+});
+canvas.addEventListener('keydown',e=>{
+ if(e.repeat||(!manual&&!external&&e.isTrusted))return;
+ const key=e.key.toUpperCase();if(key==='Q'||key==='E')act({...cursor,key},e.isTrusted)
+});
+function send(cmd){
+ if(!cmd)return;
+ const r=canvas.getBoundingClientRect(),options={bubbles:true,cancelable:true,clientX:r.left+r.width*cmd.x/W,clientY:r.top+r.height*cmd.y/H};
+ cursor={x:cmd.x,y:cmd.y};
+ canvas.dispatchEvent(new MouseEvent('mousemove',options));
+ if(cmd.key==='mouse'){
+  canvas.dispatchEvent(new MouseEvent('mousedown',{...options,button:2,buttons:2}));
+  canvas.dispatchEvent(new MouseEvent('mouseup',{...options,button:2}))
+ }else for(const type of ['keydown','keyup'])canvas.dispatchEvent(new KeyboardEvent(type,{key:cmd.key,code:'Key'+cmd.key,bubbles:true}))
+}
+function step(){
+ if(ended||paused)return;
+ time++;if(time%96===0)wave();
+ fx=fx.filter(f=>--f.t>0);
+ for(const u of units){
+  if(u.hp<=0&&u.type==='hero'&&--u.dead===0){u.hp=u.max;u.x=base(u.s);u.y=210;if(!u.s)order=null}
+  for(const k of ['cd','q','e'])if(u[k])u[k]--
+ }
+ for(const z of zones)if(--z.t===0){
+  if(z.src.s&&z.atRisk&&hero.hp>0&&dist(z,hero)>z.r)stats.dodged++;
+  for(const v of enemies(z.src))if(v.type!=='tower'&&dist(v,z)<=z.r)hit(z.src,v,28)
+ }
+ zones=zones.filter(z=>z.t>0);
+ for(const u of units){
+  if(!u.hp)continue;
+  const foes=enemies(u),mobs=foes.filter(v=>v.type==='mob');
+  if(u.type==='tower'){
+   const a=nearest(u,mobs.filter(v=>dist(u,v)<=170))||nearest(u,foes.filter(v=>dist(u,v)<=170));
+   if(a)shoot(u,a,23,9);continue
+  }
+  if(u.type==='mob'){
+   const a=nearest(u,foes);
+   if(a&&dist(u,a)<76)shoot(u,a,5,10);
+   else if(a&&dist(u,a)<150)move(u,a,4);
+   else move(u,{x:base(1-u.s),y:u.y},4);
+   continue
+  }
+  if(dist(u,{x:base(u.s),y:210})<68)u.hp=Math.min(120,u.hp+3);
+  if(u===hero){
+   if(!order)continue;
+   const a=order.target;
+   if(a&&!a.hp){order=null;continue}
+   if(a&&dist(u,a)<=132)shoot(u,a,16,7);
+   else{const before={x:u.x,y:u.y};move(u,a||order,7);if(dist(u,before)>.1)stats.moves++}
+  }else{
+   const a=nearest(u,foes);
+   if(hero.hp&&dist(hero,u)<=199&&!u.q)cast(u,hero);
+   if(u.hp<30&&u.x<855)move(u,{x:902,y:210},6);
+   else if(a&&dist(u,a)<120)shoot(u,a,13,9);
+   else move(u,a||{x:120,y:210},5.2)
+  }
+ }
+ units=units.filter(u=>u.hp||u.type!=='mob');
+ const towers=units.filter(u=>u.type==='tower');
+ if(time>=900||towers.some(t=>!t.hp)){
+  ended=true;const scores=towers.map((u,s)=>u.hp+stats.kills[s]*25+stats.cs[s]*4);
+  winner=Math.sign(towers.some(t=>!t.hp)?towers[0].hp-towers[1].hp:scores[0]-scores[1]);
+  lastAction=winner===0?'무승부':winner>0?'청록 승리':'코랄 승리';note('종료 · '+scores.join(' : '));$('pause').disabled=true
+ }
+ render();ui()
+}
+function circle(c,x,y,r,fill,stroke,w=1){
+ c.beginPath();c.arc(x,y,r,0,Math.PI*2);
+ if(fill){c.fillStyle=fill;c.fill()}
+ if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke()}
+}
+function line(c,a,b,col,w){c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.strokeStyle=col;c.lineWidth=w;c.stroke()}
+function rect(c,x,y,w,h,col){c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),w,h)}
+function label(t,x,y,col,size=13){
+ g.fillStyle=col;g.textAlign='center';g.font='bold '+size+'px system-ui';g.fillText(t,x,y)
+}
+const bg=document.createElement('canvas');bg.width=W;bg.height=H;
+function ground(){
+ const c=bg.getContext('2d');
+ rect(c,0,0,W,H,'#0d222b');
+ const grad=c.createLinearGradient(0,40,0,380);
+ grad.addColorStop(0,'#142d33');grad.addColorStop(.5,'#25434a');grad.addColorStop(1,'#142d33');
+ rect(c,0,44,W,332,grad);
+ for(let y=44;y<380;y+=28)for(let x=0;x<W;x+=42){
+  const a=x+((y-44)%56?21:0);rect(c,a,y,40,26,'#061b231c')
+ }
+ for(let i=0;i<120;i++){
+  const x=i*139%1000,y=i*97%44,r=9+i*41%21;
+  for(const a of [y,H-y]){circle(c,x,a,r,'#0d222a','#1d3e43',2);circle(c,x-3,a-3,r*.65,'#19373d')}
+ }
+ for(const s of [0,1]){
+  const color=s?'#ff807b':'#65edfa';
+  circle(c,base(s),210,170,color+'09',color+'38',1.5);circle(c,base(s),210,52,color+'11',color+'45',2);
+  for(let i=0;i<7;i++){
+   const x=base(s)+sign(s)*(80+i*46);
+   for(const y of [95,325]){
+    line(c,{x,y:y-5},{x:x+sign(s)*6,y},color+'55',2);
+    line(c,{x,y:y+5},{x:x+sign(s)*6,y},color+'55',2)
+   }
+  }
+ }
+ c.setLineDash([5,10]);line(c,{x:500,y:40},{x:500,y:380},'#93e0d342',2)
+}
+ground();
+function render(){
+ g.drawImage(bg,0,0);
+ for(const z of zones){
+  const c=z.src.s?'#ffb040':'#54deee';
+  circle(g,z.x,z.y,z.r,c+'33',c,2);circle(g,z.x,z.y,z.r*z.t/(z.src.s?8:5),null,c,2)
+ }
+ for(const u of units){
+  if(!u.hp)continue;
+  const c=u.s?'#ff857d':'#66e6ff',x=Math.round(u.x),y=Math.round(u.y),r=u.type==='mob'?9:u.type==='hero'?18:24;
+  circle(g,x,y+5,r+2,'#08161fb0');
+  if(u.type==='tower'){
+   rect(g,x-20,y-20,40,40,'#071a24');rect(g,x-16,y-16,32,32,c);rect(g,x-11,y-11,22,22,'#1b3744');circle(g,x,y,6,c)
+  }else{
+   circle(g,x,y,r,'#0a2330',c,2);circle(g,x,y,r*.72,c+'55');
+   const d=sign(u.s);g.beginPath();g.moveTo(x+d*r*.8,y);g.lineTo(x-d*r*.5,y-r*.6);g.lineTo(x-d*r*.22,y);g.lineTo(x-d*r*.5,y+r*.6);g.closePath();g.fillStyle=c;g.fill();
+   if(u.type==='hero'){circle(g,x,y,23,null,c+'66',1.5);label(u.s?'R':'A',x,y+40,c)}
+  }
+ }
+ for(const f of fx)line(g,f.a,f.b,f.s?'#ffb7a2':'#b1f8ff',f.t);
+ // Visible health bars: fill width encodes remaining health, not entity IDs.
+ for(const u of units){
+  if(!u.hp)continue;
+  const kind=u.type==='hero'?0:u.type==='mob'?1:2;
+  const len=[60,24,80][kind],x=Math.round(u.x)-len/2,y=Math.round(u.y)-[32,17,39][kind];
+  rect(g,x-2,y-1,len+4,6,'#031219');rect(g,x,y,Math.max(1,Math.round(len*u.hp/u.max)),4,palette[2*kind+u.s]);
+ }
+ for(const z of zones)if(z.src.s){
+  rect(g,z.x-6,z.y-1,13,3,'#ffce36');rect(g,z.x-1,z.y-6,3,13,'#ffce36')
+ }
+ for(const [j,cd] of [hero.q,hero.e].entries()){
+  const x=451+j*56;
+  rect(g,x,376,43,32,'#08151e');rect(g,x+3,403,cd?Math.round(37*(1-cd/(j?38:25))):37,3,cd?'#638497':'#44ffbb');
+  label(cd?(cd/10).toFixed(1):j?'E':'Q',x+21,397,cd?'#a8bbcf':'#c8fff2',15)
+ }
+ label('RMB   /   이동 · 공격',116,398,'#b2cbd5');
+ label('Q   /   범위 공격      E   /   돌진',864,398,'#b2cbd5');
+ if(ended){rect(g,310,165,380,90,'#07121aee');label(lastAction,500,220,'#f0f8fc',28)}
+}
+function cursorMark(){
+ const {x,y}=cursor;circle(g,x,y,13,null,'#ffffff90',1);
+ g.beginPath();g.moveTo(x,y);g.lineTo(x+5,y+20);g.lineTo(x+10,y+12);g.lineTo(x+20,y+9);g.closePath();g.fillStyle='white';g.fill();g.strokeStyle='#061322';g.lineWidth=2;g.stroke()
+}
+const rgb=palette.map(v=>parseInt(v.slice(1),16));
+function readPixels(image){
+ const p=image.data,seen=[],danger=[];
+ const color=i=>(p[i]<<16)|(p[i+1]<<8)|p[i+2];
+ for(let y=20;y<370;y+=3){
+  const end=(y+1)*W*4;
+  for(let i=y*W*4;i<end;i+=4){
+   const r=p[i];if(r!==80&&r!==255&&r!==85&&r!==238&&r!==134&&r!==233)continue;
+   const c=color(i);if(c===0xffce36){
+    if(i+48<end&&color(i+48)===c)danger.push({x:(i/4)%W+6,y});continue
+   }
+   const k=rgb.indexOf(c);if(k<0)continue;
+   const x=(i/4)%W;let len=1;while(i+4<end&&color(i+4)===c){i+=4;len++}
+   const type=k>>1;
+   if(seen.some(v=>v.k===k&&v.start===x&&y-v.row<4))continue;
+   seen.push({k,start:x,row:y,x:x+[30,12,40][type],y:y+[31,16,38][type],hp:len/[60,24,80][type]})
+  }
+ }
+ return {seen,danger,q:color((404*W+465)*4)===0x44ffbb,e:color((404*W+521)*4)===0x44ffbb}
+}
+function decide(image){
+ const {seen,danger,q,e}=readPixels(image);
+ observed=seen.length;
+ const me=seen.find(v=>v.k===0),foe=seen.find(v=>v.k===1),tower=seen.find(v=>v.k===5);
+ const cmd=(key,x,y,why)=>{lastAction=why;return {key,x:clamp(Math.round(x),35,965),y:clamp(Math.round(y),67,353)}};
+ if(!me){lastAction='체력바 재탐색';oldFoe=null;return null}
+ const vx=foe&&oldFoe?clamp(foe.x-oldFoe.x,-6,6):0,vy=foe&&oldFoe?clamp(foe.y-oldFoe.y,-6,6):0;oldFoe=foe;
+ const dangerHere=danger.find(v=>dist(v,me)<54);
+ if(dangerHere){
+  const dy=me.y>210?-1:1;
+  return cmd(e?'E':'mouse',me.x-24,me.y+dy*98,e?'E · 범위 이탈':'위험 지역 벗어나기')
+ }
+ if(me.hp<.29||me.x<155&&me.hp<.84)return cmd('mouse',90,210,'후퇴 · 체력 회복');
+ const wave=seen.filter(v=>v.k===2);
+ const covered=tower&&wave.some(v=>dist(tower,v)<164);
+ if(tower&&dist(me,tower)<184&&!covered)return cmd('mouse',680,210,'포탑 사거리 이탈')
+ const mobs=seen.filter(v=>v.k===3&&dist(me,v)<152).sort((a,b)=>a.hp-b.hp);
+ if(mobs.length&&mobs[0].hp<=.42)return cmd('mouse',mobs[0].x,mobs[0].y,'미니언 막타')
+ if(foe&&dist(me,foe)<189&&q)return cmd('Q',foe.x+vx*3,foe.y+vy*3,'Q · 3틱 앞 조준')
+ if(foe&&dist(me,foe)<128)return cmd('mouse',foe.x,foe.y,'상대 영웅 교전')
+ if(mobs.length)return cmd('mouse',mobs[0].x,mobs[0].y,'웨이브 정리')
+ if(covered&&dist(me,tower)<252)return cmd('mouse',tower.x,tower.y,'미니언과 포탑 압박')
+ if(foe&&dist(me,foe)<177&&foe.x<730)return cmd('mouse',foe.x,foe.y,'교전 거리 좁히기')
+ return cmd('mouse',721,210,me.x>706?'지원 웨이브 대기':'라인 전진')
+}
+function ui(){
+ $('mode').textContent=(paused?'Ⅱ 일시정지':ended?'경기 종료':manual?'수동 조작':external?'브라우저 입력 · 자동':'캔버스 입력 · 자동');
+ for(const [s,id,sub] of [[0,'left','ls'],[1,'right','rs']]){
+  const u=s?enemy:hero;
+  $(id).textContent=(s?'코랄':'청록')+'　HP '+u.hp;
+  $(sub).textContent='CS '+stats.cs[s]+'　킬 '+stats.kills[s]+'　포탑 '+units.find(v=>v.type==='tower'&&v.s===s).hp
+ }
+ $('clock').textContent=Math.floor(time/600)+':'+String(Math.floor(time/10)%60).padStart(2,'0');
+ $('action').textContent=lastAction;$('keys').textContent=[stats.mouse,stats.Q,stats.E].join('　/　');
+ $('diag').textContent=observed+'개　·　'+decisionMs.toFixed(1)+' ms';$('log').textContent=log.join('\n');
+ $('pause').disabled=ended;$('manual').disabled=external||ended
+}
+let lastCmd=null,age=0;
+function plan(){
+ if(paused||ended||manual)return null;
+ render();const a=performance.now(),cmd=decide(g.getImageData(0,0,W,H));decisionMs=performance.now()-a;
+ if(!cmd){lastCmd=null;return null}
+ if(cmd.key==='mouse'&&lastCmd&&lastCmd.key==='mouse'&&lastCmd.reason===lastAction&&dist(lastCmd,cmd)<8&&age<5){age++;return null}
+ lastCmd={...cmd,reason:lastAction};age=0;return cmd
+}
+function auto(){
+ if(!paused&&!ended){
+  const cmd=plan();if(cmd)send(cmd);step();if(!manual&&!ended)cursorMark()
+ }
+}
+function summary(){return {seed,time,ended,winner,stats,record}}
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'계속':'일시정지';ui()};
+$('manual').onclick=()=>{manual=!manual;lastCmd=null;order=null;oldFoe=null;$('manual').textContent=manual?'자동 복귀':'직접 조작';lastAction=manual?'수동 조작':'관측 재개';ui();canvas.focus({preventScroll:true})};
+$('reset').onclick=()=>reset();
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(summary())],{type:'application/json'}));a.download='nexus-'+seed+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+reset();
+if(!external){
+ let due=performance.now();
+ function loop(t){if(t>=due){auto();due=t+100/Number($('speed').value)-2}requestAnimationFrame(loop)}
+ requestAnimationFrame(loop)
+}else{
+ $('speed').disabled=true;
+ window.driver={plan,advance:()=>{step();if(!ended)cursorMark();return {time,paused,ended,seed}},reset,summary}
+}
+</script></html>

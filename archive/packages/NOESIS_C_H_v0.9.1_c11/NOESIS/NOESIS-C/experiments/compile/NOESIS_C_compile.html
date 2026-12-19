@@ -1,0 +1,62 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NOESIS-C 구조 꺼내기</title><style>
+:root{--bg:#f4f5f1;--ink:#132a38;--soft:#51656f;--main:#006f61;--line:#cfd8d3;--card:#fff;--bad:#a3461c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all}
+main{max-width:760px;margin:auto;padding:24px 18px 48px;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;gap:12px;color:var(--soft);font-size:14px}header button{all:unset;cursor:pointer;text-decoration:underline;padding:4px}
+h1{font-size:28px;line-height:1.3;margin:28px 0 10px}p{margin:8px 0}small{color:var(--soft);font-size:14px}
+#bar{height:4px;background:var(--line);margin:10px 0 0}#bar i{display:block;height:100%;width:0;background:var(--main)}
+button,.btn{font:inherit;min-height:48px;padding:10px 20px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;cursor:pointer}
+button:hover{border-color:var(--main)}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #7fc7b8;outline-offset:2px}.go{background:var(--main);border-color:var(--main);color:#fff}button:disabled{opacity:.45;cursor:default}
+input[type=text],textarea{font:inherit;width:100%;padding:11px;border:1.5px solid var(--line);border-radius:10px;background:#fff}.row{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+#stage{min-height:360px;display:flex;flex-direction:column;justify-content:center;align-items:center;margin-top:12px}#stage ul{list-style:none;padding:0;margin:0;font-size:21px;line-height:2.05}svg{width:min(100%,400px);height:auto}
+.q{font-size:23px;font-weight:650;text-align:center;margin:12px 0}.ans{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ans button{min-height:60px;font-size:18px}kbd{font:13px system-ui;border:1px solid var(--line);border-radius:5px;padding:1px 6px;margin-left:6px}
+.scale{display:grid;grid-template-columns:repeat(9,1fr);gap:5px}.scale button{padding:0;min-width:0}.scale .on{background:var(--main);color:#fff}.fb{min-height:60px;text-align:center}.no{color:var(--bad)}
+.names{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.names button{min-width:52px}.names .on{background:var(--main);color:#fff}
+.ans{grid-template-columns:repeat(3,1fr)}@media(max-width:480px){.ans button{font-size:15px;padding:6px}kbd{display:none}#stage ul{font-size:18px}}#stage{min-height:300px}</style></head><body><main><header><span id="where">NOESIS-C · 구조 꺼내기</span><button id="stop" hidden>그만하기</button></header><div id="bar"><i></i></div><div id="app"></div></main>
+<script>
+// 구조 꺼내기 실험의 문항 생성. 전등 다섯 개, 관계 네 개. 관계 [a,b]는 "a가 켜지면 b도 켜진다".
+function rng(str){let h=1779033703^str.length;for(const c of str){h=Math.imul(h^c.codePointAt(0),3432918353);h=h<<13|h>>>19}
+ return ()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const shuffle=(r,a)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},pick=(r,a)=>a[Math.floor(r()*a.length)];
+const POOL=[...'가나다라마바사아자차카타파하'];
+// 네 문장은 논리적으로 같다. 직접형은 화살표와 말의 순서가 같고, 변환형은 부정이나 방향을 풀어야 한다.
+const SAY={직접:(a,b)=>`${a}가 켜지면 ${b}도 켜진다`,만:(a,b)=>`${b}가 켜져 있을 때만 ${a}가 켜진다`,부정:(a,b)=>`${b}가 꺼져 있으면 ${a}도 꺼져 있다`,없다:(a,b)=>`${a}는 켜졌는데 ${b}는 꺼진 경우는 없다`};
+const HARD=['만','부정','없다'];
+function reach(E,s){const R=new Set([s]);for(let k=1;k;){k=0;for(const [u,v] of E)if(R.has(u)&&!R.has(v)){R.add(v);k=1}}return R}
+// 아는 것: 전등 s의 상태(1 켜짐, 0 꺼짐). 묻는 것: 전등 g. 답: 1 켜짐, 0 꺼짐, 2 알 수 없음
+function solve(E,s,on,g){if(on)return reach(E,s).has(g)?1:2;return reach(E,g).has(s)?0:2}
+// 네 추론: 앞으로(켜짐), 거꾸로 부정(꺼짐), 결과만 앎(모름), 원인만 부정(모름). 길이 2 사슬이 늘 들어 있다.
+const KINDS={앞으로:[0,1,2],거꾸로:[2,0,0],결과만:[2,1,0],원인부정:[0,0,2]};
+function base(r,kind){for(;;){const E=[[0,1],[1,2]];while(E.length<4){const [u,v]=shuffle(r,[0,1,2,3,4]);if((u>2||v>2)&&!E.some(e=>e[0]===u&&e[1]===v||e[0]===v&&e[1]===u))E.push([u,v])}
+ const [s,on,g]=KINDS[kind];if(solve(E,0,1,2)!==1||reach(E,2).has(0))continue;return {E:shuffle(r,E),s,on,g,ans:solve(E,s,on,g),kind,names:shuffle(r,POOL).slice(0,5)}}}
+const layout=r=>{const o=shuffle(r,[0,1,2,3,4]),t=r()*6.283,P=[];o.forEach((n,k)=>P[n]=[Math.cos(t+k*1.2566),Math.sin(t+k*1.2566)]);return P};
+function plan(id){const r=rng('compile|'+id),K=Object.keys(KINDS);
+ const whole=[...K.flatMap(k=>['직접','변환'].map(f=>{const x=base(r,k),h=shuffle(r,[...HARD,pick(r,HARD)]);return {...x,task:'문장',form:f,say:x.E.map((_,i)=>f==='직접'?'직접':h[i])}})),...K.flatMap(k=>[0,1].map(()=>({...base(r,k),task:'그림',form:'그림',P:layout(r)})))];
+ const one=Object.keys(SAY).flatMap(f=>[0,1].map(i=>{const names=shuffle(r,POOL).slice(0,2);return {task:'번역',form:f==='직접'?'직접':'변환',say:[f],E:[[0,1]],names,flip:i,ans:1}}));
+ return [{id:'문장 하나',items:shuffle(r,one)},{id:'섞인 문제 1',items:shuffle(r,whole.filter((_,i)=>i%2===(i>>1)%2))},{id:'섞인 문제 2',items:shuffle(r,whole.filter((_,i)=>i%2!==(i>>1)%2))}]}
+if(typeof module!=='undefined')module.exports={plan,SAY,solve};
+
+{
+const $=s=>document.querySelector(s),app=$('#app'),KEY='noesis-compile:',wait=ms=>new Promise(r=>setTimeout(r,ms));let S,P,keys=null;
+const save=()=>{try{localStorage.setItem(KEY+S.id,JSON.stringify(S))}catch(e){}},load=id=>{try{return JSON.parse(localStorage.getItem(KEY+id))}catch(e){return null}};
+document.addEventListener('keydown',e=>{const k=e.code.replace('Numpad','Digit');if(keys&&!e.repeat&&keys[k]){e.preventDefault();keys[k]()}});
+const choose=(root,n)=>new Promise(r=>{const b=[...root.querySelectorAll('[data-v]')],f=v=>{keys=null;b.forEach(x=>x.disabled=true);r(v)};b.forEach(x=>{x.disabled=false;x.onclick=()=>f(+x.dataset.v)});keys=Object.fromEntries(b.slice(0,n).map((x,i)=>['Digit'+(i+1),()=>f(+x.dataset.v)]))});
+const btn=(a,dis)=>'<div class="ans">'+a.map(([t,v],i)=>`<button data-v="${v}" ${dis?'disabled':''}>${t}<kbd>${i+1}</kbd></button>`).join('')+'</div>';
+function draw(x){const R=x.P.map(([a,b])=>[180+120*a,165+120*b]);return '<svg viewBox="0 0 360 330" role="img" aria-label="화살표 그림"><defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#132a38"/></marker></defs>'+x.E.map(([u,v])=>{const [a,b]=R[u],[c,d]=R[v],k=25/Math.hypot(c-a,d-b);return `<line x1="${a+(c-a)*k}" y1="${b+(d-b)*k}" x2="${c-(c-a)*k}" y2="${d-(d-b)*k}" stroke="#132a38" stroke-width="2.5" marker-end="url(#m)"/>`}).join('')+R.map(([a,b],i)=>`<circle cx="${a}" cy="${b}" r="22" fill="#fff" stroke="#132a38" stroke-width="2"/><text x="${a}" y="${b+7}" text-anchor="middle" font-size="20" fill="#132a38">${x.names[i]}</text>`).join('')+'</svg>'}
+const list=x=>'<ul>'+x.E.map(([u,v],i)=>'<li>'+SAY[x.say[i]](x.names[u],x.names[v])+'</li>').join('')+'</ul>';
+async function trial(b,i,x){const n=x.names,one=x.task==='번역',o=one?(a=>x.flip?[a[1],a[0],a[2]]:a)([[`${n[0]} → ${n[1]}`,1],[`${n[1]} → ${n[0]}`,0],['둘 다 아니다',2]]):[['켜져 있다',1],['꺼져 있다',0],['알 수 없다',2]];
+ app.innerHTML=`<div id="stage"><span style="font-size:30px">+</span></div><div class="q">${one?'같은 뜻의 화살표는?':`${n[x.s]}가 ${x.on?'켜져':'꺼져'} 있다. ${n[x.g]}는?`}</div>${btn(o,1)}`;await wait(450);$('#stage').innerHTML=x.P?draw(x):list(x);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+ const t=performance.now(),a=await choose(app,3),rt=Math.round(performance.now()-t);app.innerHTML=`<div id="stage" style="min-height:120px"></div><div class="q">방금 답은 어떻게 나왔나?</div>${btn([['바로 보였다','0'],['하나씩 따졌다','1'],['찍었다','2']])}`;const feel=await choose(app,3);
+ S.data.push({block:b.id,trial:i,task:x.task,form:x.form,kind:x.kind||null,say:x.say||null,E:x.E,s:x.s??null,on:x.on??null,g:x.g??null,names:n.join(''),truth:x.ans,response:a,correct:+(a===x.ans),rt,feel:['바로','따짐','찍음'][feel],hidden:document.hidden});save()}
+const INTRO=['문장 하나를 보고 같은 뜻의 화살표를 고른다. <b>가 → 나</b>는 "가가 켜지면 나도 켜진다"는 뜻이다. 거꾸로 "나가 켜지면 가도 켜진다"는 뜻은 아니다.','이제 관계가 네 개다. 문장으로 나오기도 하고 화살표 그림으로 나오기도 한다. 적힌 관계만으로 확실한 답이 없으면 "알 수 없다"를 고른다.','같은 방식으로 한 번 더.'];
+async function run(){const l=S.data.at(-1);if(l&&P[S.block]&&l.block===P[S.block].id&&l.trial===S.trial)S.trial++;save();$('#stop').hidden=false;for(;S.block<P.length;S.block++,S.trial=0,save()){const b=P[S.block];$('#where').textContent=b.id;app.innerHTML=`<h1>${b.id}</h1><p>${INTRO[S.block]}</p><p><small>맞았는지는 알려주지 않는다. 답한 뒤 어떻게 나온 답인지 한 번 더 고른다.</small></p><div class="row"><button class="go" data-v="1">시작</button></div>`;await choose(app,1);
+  for(;S.trial<b.items.length;S.trial++,save()){$('#bar i').style.width=100*(S.block*8+S.trial)/24+'%';await trial(b,S.trial,b.items[S.trial])}}
+ if(S.note===undefined){app.innerHTML='<h1>어디서 힘이 들었나?</h1><p>문장을 이해하는 일과 관계를 따라가는 일 중 어느 쪽이었는지, 떠오르는 대로 적는다. 비워도 된다.</p><textarea id="how" rows="4"></textarea><div class="row"><button class="go" data-v="1">마치기</button></div>';await choose(app,0);S.note=$('#how').value;S.done=new Date().toISOString();save()}end()}
+const out=()=>JSON.stringify({version:'NOESIS-C compile 0.9.1-c3',...S},null,1);
+function end(){$('#stop').hidden=true;$('#bar i').style.width='100%';app.innerHTML='<h1>끝났다</h1><p>결과 파일을 저장한다.</p><div class="row"><button class="go" id="dl">결과 파일 저장</button><button id="cp">복사</button></div><small id="msg"></small>';$('#dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out()],{type:'application/json'}));a.download='NOESIS-C_compile_'+S.id+'.json';a.click();$('#msg').textContent='저장을 요청했다. 파일이 보이지 않으면 복사를 쓴다.'};$('#cp').onclick=()=>navigator.clipboard.writeText(out()).then(()=>$('#msg').textContent='복사했다.',()=>$('#msg').textContent='복사하지 못했다.')}
+$('#stop').onclick=()=>{save();location.reload()};
+app.innerHTML='<h1>구조 꺼내기</h1><p>24문항, 한 번으로 끝난다. 전등이 켜지고 꺼지는 관계를 보고 답한다. 응답과 시간은 이 브라우저에만 저장하며 언제든 그만둘 수 있다.</p><p><small>연구팀 내부 시범용이다. 다른 사람을 모집하기 전에는 연구윤리 심의 절차를 먼저 확인한다.</small></p><label>별칭 (실명 말고)<input type="text" id="id" maxlength="20" autocomplete="off"></label><div class="row"><button class="go" id="go">시작 또는 이어서 하기</button><button id="del">이 이름의 기록 지우기</button></div><small id="msg"></small>';
+let sure='';$('#del').onclick=()=>{const n=$('#id').value.trim();if(!n)return;if(sure!==n){sure=n;$('#msg').textContent='한 번 더 누르면 지운다. 되돌릴 수 없다.';return}try{localStorage.removeItem(KEY+n)}catch(e){}$('#msg').textContent='지웠다.'};
+$('#go').onclick=()=>{const n=$('#id').value.trim();if(!n){$('#msg').textContent='별칭을 적는다.';return}S=load(n)||{id:n,started:new Date().toISOString(),block:0,trial:0,data:[]};P=plan(n);run()};
+}
+</script></body></html>

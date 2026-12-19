@@ -20,4 +20,4 @@
 - [GENESIS](https://github.com/joon3203/genesis-lab) · 작은 규칙 탐색 문제에서 한 번 발견한 계산법을 다음 문제에 재사용하는 실험입니다.
 - [톱니 개척지](https://joon3203.github.io/web-playground/gear-frontier/) · 채굴부터 조립까지 생산 라인을 직접 설계하는 공장 자동화 게임입니다.
 
-[전체 데모](https://joon3203.github.io/web-playground/) · [소스 코드](https://github.com/joon3203/web-playground)
+[전체 데모](https://joon3203.github.io/web-playground/) · [소스 코드](https://github.com/joon3203/web-playground) · [전체 프로젝트 아카이브](https://github.com/joon3203/joon3203/tree/main/archive)

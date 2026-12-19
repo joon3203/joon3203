@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>빛결 강의</title>
+<meta name="claude:search" content="등과 줄기로 된 그림 기호 빛결을 배우는 아홉 강의 대화형 강의. 칠판에 그림이 한 단계씩 그려지고, 물음에 답하고, 등을 직접 켜고 끈다. 말과 논리식보다 어디서 더 정확하고 어디서 못한지 비교한 결과와, 직접 그려 보는 판이 있다. 보라색 바탕에 흰 칠판.">
+<meta property="og:title" content="빛결 강의"><meta property="og:description" content="길이 젖어 있다. 비가 왔을까? 복잡한 조건을 그림으로 읽는 아홉 강의."><meta property="og:type" content="website"><meta property="og:image" content="https://joon3203.github.io/bitgyeol/og.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--v:#5426d9;--v2:#3d16ab;--y:#ffd91f;--bg:light-dark(#fff,#150f2b);--ink:light-dark(#1b1233,#f1edff);--soft:light-dark(#efeaff,#251b47);--mut:light-dark(#5d5478,#b7add6);--line:light-dark(#cfc5ef,#43366f);--link:light-dark(#4a1fc7,#b9a3ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 'IBM Plex Sans KR','Apple SD Gothic Neo','Noto Sans KR',sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2{font-family:'Do Hyeon','IBM Plex Sans KR',sans-serif;font-weight:400;line-height:1.1;margin:0}h1{font-size:34px}h2{font-size:clamp(30px,5vw,44px)}h3{font-size:18px;margin:0}
+.w{max-width:1160px;margin:auto;padding-inline:max(16px,3vw)}p{max-width:42em}a{color:var(--link)}
+button{font-family:inherit;font-size:16px;font-weight:600;line-height:1.3;min-height:44px;padding:8px 16px;border:2px solid transparent;border-radius:10px;background:var(--soft);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,.lamp:focus-visible{outline:3px solid var(--y);outline-offset:2px}button:disabled{opacity:.4;cursor:default}
+.scroll{overflow-x:auto;scrollbar-width:thin}
+svg .st{fill:none;stroke:#1b1233;stroke-width:4;stroke-linecap:round;stroke-linejoin:miter}svg .gr{stroke:#0a8f5a;stroke-width:6}svg .bd{stroke:#d3192e;stroke-width:6}
+svg .cp{stroke-dasharray:none;stroke-width:3;opacity:.55}svg .lt{stroke:#f0a800;stroke-width:6}svg text{font:600 19px 'IBM Plex Sans KR',sans-serif;fill:#1b1233;paint-order:stroke;stroke:#fff;stroke-width:6px;stroke-linejoin:round}
+svg .nw{stroke-dasharray:1;animation:dr .7s ease-out}@keyframes dr{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.lamp{cursor:pointer}.lamp circle{transition:fill .35s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#top{background:var(--v);color:#fff;padding-block:18px 22px}#top header{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}#top header p{margin:0;color:#e4dbff;font-size:16px}
+#tabs{display:flex;gap:6px;margin:14px 0 12px;padding-bottom:4px}#tabs button{flex:none;background:var(--v2);color:#fff;font-size:15px;padding:8px 13px}#tabs [aria-current=true]{background:var(--y);color:#1b1233}
+#desk{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px}
+.board{background:#fff;border-radius:14px;overflow:hidden;position:relative}.board svg{display:block;width:100%;height:min(60vh,520px);touch-action:manipulation}
+#say{display:flex;flex-direction:column;gap:12px}#txt{background:#fff;color:#1b1233;border-radius:14px;padding:14px 18px}#txt span{border-radius:4px;transition:background .3s}#txt .on{background:var(--y);box-shadow:0 0 0 3px var(--y)}#txt small{display:block;margin-top:8px;font-size:14px;color:#5d5478}
+#cap{margin:0;font-size:19px;line-height:1.6;min-height:8em}#ask{display:flex;gap:8px;flex-wrap:wrap}#ask button{background:#fff;color:#1b1233}#ask .ok{background:var(--y)}#ask .no{background:var(--v2);color:#fff;text-decoration:line-through}#ask p{margin:4px 0 0;flex-basis:100%}
+#nav{display:flex;gap:8px;align-items:center;margin-top:auto}#nav button{background:var(--v2);color:#fff}#nav #nx{background:var(--y);color:#1b1233;flex:1}#nav span{font-variant-numeric:tabular-nums}
+@media(max-width:760px){#desk{grid-template-columns:minmax(0,1fr)}#cap{font-size:17px;min-height:0}.board svg{height:min(52vh,370px)}}
+</style>
+<main><section id="top"><div class="w"><header><h1>빛결 강의</h1><p>말 없이 뜻을 그리는 기호, 아홉 강의</p></header>
+<nav id="tabs" class="scroll" aria-label="강의 고르기"></nav>
+<div id="desk"><div class="board"><svg id="bd" viewBox="0 0 480 420" role="group" aria-label="칠판"></svg></div>
+<div id="say"><div id="txt" hidden></div><p id="cap" aria-live="polite"></p><div id="ask"></div><div id="nav"><button id="pv">이전</button><span id="ct"></span><button id="nx">다음</button></div></div></div></div></section>
+
+<style>
+#why{padding-block:clamp(36px,6vw,72px)}#why>div>p{margin:12px 0 22px}.bars{display:grid;gap:14px;margin:18px 0 12px}.bars div{display:grid;gap:4px}.bars b{font-size:17px}.bars i{display:flex;align-items:center;font-style:normal;height:46px;background:var(--soft);border-radius:8px;overflow:hidden}.bars u{display:flex;align-items:center;height:100%;padding-left:12px;background:var(--v);color:#fff;text-decoration:none;white-space:nowrap;font-weight:600}.bars .g u{background:var(--y);color:#1b1233}.bars i>span{padding:0 10px;font-size:15px;line-height:1.2}
+table{width:100%;border-collapse:collapse;margin:26px 0 14px}th,td{text-align:start;vertical-align:top;padding:12px 14px 12px 0;border-bottom:1px solid var(--line)}th{font-size:15px;color:var(--mut)}td:first-child{font-weight:600}td.win{background:var(--y);color:#1b1233;font-weight:600;padding-left:12px}td.lose{background:var(--soft);padding-left:12px}.fine{color:var(--mut);font-size:15px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:4px 0 4px 6em}.stack td::before{content:attr(data-l);float:left;width:5.2em;margin-left:-5.6em;color:var(--mut);font-weight:400;font-size:15px}.stack td:first-child{padding-left:0}.stack td:first-child::before{display:none}.stack td.win,.stack td.lose{padding-left:6em;border-radius:6px}.stack td.win::before{color:#1b1233}}
+</style>
+<section id="why"><div class="w"><h2>정말 더 정확한가</h2>
+<p>정확하게 전한다는 말을 셋으로 나눴습니다. 모양을 보면 뜻이 하나로 정해지는가, 뜻이 같으면 모양도 같은가, 옮기다 틀리면 들통나는가. 첫째에서는 논리식과 비기고, 둘째와 셋째에서 이깁니다.</p>
+<h3>한 획을 잘못 옮겼을 때 아무도 모르게 다른 뜻이 되는 비율</h3>
+<div class="bars"><div><b>논리식</b><i><u style="width:99.5%">99.5%</u></i></div><div><b>덜 자란 빛결</b><i><u style="width:99.5%">99.5%</u></i></div><div class="g"><b>다 자란 빛결</b><i><u style="width:30%">30%</u><span>나머지 70%는 덜 자란 그림이 되어 들통남</span></i></div></div>
+<p class="fine">등 세 개로 만들 수 있는 뜻 가운데 늘 참과 늘 거짓을 뺀 254가지를 모두 세었습니다. 논리식은 뜻마다 가장 짧은 식을 쓰고 실수 7,130가지를, 다 자란 그림은 4,370가지를 하나씩 넣었습니다. 들통난다는 것은 검사하면 걸린다는 뜻이고, 사람 눈에 바로 보인다는 뜻은 아닙니다.</p>
+<table class="stack"><thead><tr><th>견주는 것</th><th>말</th><th>논리식</th><th>다 자란 빛결</th></tr></thead><tbody id="tb"></tbody></table>
+<p><b>그림이라서 이긴 것은 아닙니다.</b> 이긴 까닭은 다 자란 것만 완성으로 치는 규칙에 있습니다. 논리식도 같은 규칙을 지켜 쓰면 같은 점수가 나오고, 그 표준형은 이미 알려져 있습니다. 빛결이 새로 하는 일은 그 규칙을 문법으로 삼고, 이름을 되풀이하지 않는 그림으로 옮긴 것입니다.</p>
+<p><b>사람이 덜 틀리는지는 아직 모릅니다.</b> 1993년의 한 실험에서는 ‘또는’의 종류를 아이콘으로 바꾸기만 한 그림은 효과가 없었고, 가능한 경우가 드러나게 그린 그림은 맞는 결론을 30% 가까이 늘렸습니다. 빛결의 각진 막대와 둥근 가지는 앞쪽과 닮았습니다. 그래서 직접 재 보기 전에는 장담할 수 없습니다.</p>
+<p><b>왜 한 번에 다 넣지 않나.</b> 표준 논리학 전체를 담으면서, 뜻이 같으면 늘 같은 모양이 되게 자동으로 만드는 기호는 있을 수 없습니다. 있다면 두 문장의 뜻이 같은지를 언제나 기계로 알아낼 수 있다는 말인데, 그것이 불가능하다는 것은 1936년에 증명됐습니다. 그래서 정확함이 보장되는 칸을 하나씩 넓힙니다. 9강의 ‘모든’과 ‘어떤’은 보장되는 칸이고, 삼단논법 256가지를 모두 맞게 가렸습니다.</p>
+<p class="fine">근거: <a href="https://doi.org/10.1111/j.1467-9280.1993.tb00584.x">How Diagrams Can Improve Reasoning (1993, 초록)</a>, <a href="https://arxiv.org/abs/2001.00819">Bounds on the size of PC and URC formulas (다 자란 꼴이 늘 규칙 하나로 읽힌다는 성질)</a></p></div></section>
+
+<style>
+#mine{background:var(--soft);padding-block:clamp(36px,6vw,64px)}#mine p{margin:10px 0 18px}#tool,#act{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}#mine button{background:var(--bg);border-color:var(--line)}#mine button[aria-pressed=true],#mine #join{background:var(--v);color:#fff;border-color:var(--v)}#mine .board svg{height:min(64vh,520px);touch-action:none}
+#ed{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px}#hint{font-weight:600;margin:0 0 10px;min-height:1.6em}#name{width:100%;min-height:44px;font-family:inherit;font-size:16px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}#read{margin:14px 0 0;padding-left:1.2em}#grown{margin:14px 0 0;font-weight:600}
+@media(max-width:760px){#ed{grid-template-columns:minmax(0,1fr)}#mine .board svg{height:min(56vh,380px)}}
+</style>
+<section id="mine"><div class="w"><h2>내 판</h2><p>오늘 읽은 글 하나를 골라 그려 보세요. 등을 놓고, 위와 아래를 골라 잇고, 켜 보면 됩니다. 그림은 이 브라우저에만 남습니다.</p>
+<p><a href="https://joon3203.github.io/bitgyeol/sky.html">과학, 법, 수학, 언어를 위한 다음 기호 구경하기</a></p>
+<div id="tool" role="group" aria-label="도구"></div><p id="hint" aria-live="polite"></p>
+<div id="ed"><div class="board"><svg id="my" viewBox="0 0 480 420" role="group" aria-label="내 판"></svg></div>
+<div><label for="name">고른 등의 이름</label><input id="name" maxlength="12" autocomplete="off" disabled><p id="grown"></p><div id="act"><button id="grow">자라게 하기</button><button id="undo">되돌리기</button><button id="ex">예시 불러오기</button><button id="clr">모두 지우기</button></div><ul id="read"></ul></div></div></div></section></main>
+<script>
+/*CORE*/
+{
+const $=q=>document.querySelector(q);
+const cyc=v=>v===undefined?1:v===1?0:undefined;
+
+/* 강의 */
+let li=0,si=0,mine={},ans=null,last='';const key=t=>t.u+'>'+t.d;
+try{const m=JSON.parse(localStorage.getItem('bitgyeol-at')||'[]');if(LESSONS[m[0]]){li=m[0];si=Math.min(m[1]|0,LESSONS[li].steps.length-1)}}catch{}
+$('#tabs').innerHTML=LESSONS.map((l,i)=>`<button data-i="${i}">${i+1}강 ${l.t}</button>`).join('');
+function show(){const l=LESSONS[li],t=l.steps[si],bd=$('#bd');
+ [...$('#tabs').children].forEach((b,i)=>b.setAttribute('aria-current',i===li));
+ $('#txt').hidden=!l.text;if(l.text)$('#txt').innerHTML=l.text.map((x,i)=>`<span class="${t.h===i?'on':''}">${x}</span>`).join(' ')+(l.note?`<small>${l.note}</small>`:'');
+ $('#cap').textContent=t.c;$('#ct').textContent=`${si+1} / ${l.steps.length}`;$('#pv').disabled=!li&&!si;const end=si===l.steps.length-1;$('#nx').textContent=end?(li<LESSONS.length-1?`${li+2}강으로`:'내 판에서 그려 보기'):'다음';
+ if(t.p){const p=P[t.p],g={...t.s,...mine},go=t.f||Object.keys(mine).length||ans!==null,r=go?Bit.flow(p.k,g):{s:g,clash:null},old=last.split('|');draw(bd,{...p,k:p.k.map((k,i)=>({...k,bad:k.bad||r.clash===i}))},r.s,{ask:t.q&&ans===null?t.q.x:null,fresh:k=>!old.includes(key(k))});last=p.k.map(key).join('|')}
+ else{bd.innerHTML='<text x="240" y="200" text-anchor="middle" style="font-size:26px">예약 안 한 회원은</text><text x="240" y="240" text-anchor="middle" style="font-size:26px">들어갈 수 있나?</text>';last=''}
+ $('#ask').innerHTML=t.q?['밝다','어둡다','모른다'].map((w,i)=>{const v=[1,0,2][i];return `<button data-v="${v}" class="${ans===null?'':v===t.q.a?'ok':v===ans?'no':''}">${w}</button>`}).join('')+(ans===null?'':`<p>${ans===t.q.a?'맞습니다. ':''}${t.q.y}</p>`):'';
+ try{localStorage.setItem('bitgyeol-at',JSON.stringify([li,si]))}catch{}}
+function go(a,b){li=a;si=b;mine={};ans=null;show();$('#tabs').children[li].scrollIntoView({block:'nearest',inline:'nearest'})}
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b){last='';go(+b.dataset.i,0)}};
+$('#nx').onclick=()=>{if(si<LESSONS[li].steps.length-1)go(li,si+1);else if(li<LESSONS.length-1)go(li+1,0);else $('#mine').scrollIntoView()};
+$('#pv').onclick=()=>si?go(li,si-1):li&&go(li-1,LESSONS[li-1].steps.length-1);
+$('#ask').onclick=e=>{const b=e.target.closest('button');if(b&&ans===null){ans=+b.dataset.v;show()}};
+function tap(svg,f){const g=e=>e.target.closest('.lamp')?.dataset.x;svg.addEventListener('click',e=>{const x=g(e);x&&f(x)});svg.addEventListener('keydown',e=>{const x=g(e);if(x&&(e.key==='Enter'||e.key===' ')){e.preventDefault();f(x);svg.querySelector(`[data-x="${x}"]`)?.focus()}})}
+tap($('#bd'),x=>{const t=LESSONS[li].steps[si];if(t.q&&ans===null)return;const r=Bit.flow(P[t.p].k,{...t.s,...mine}).s;mine={...mine,[x]:cyc(x in mine?mine[x]:r[x])};show()});
+document.addEventListener('keydown',e=>{if(e.target.closest('input,#mine'))return;if(e.key==='ArrowRight')$('#nx').click();if(e.key==='ArrowLeft')$('#pv').click()});
+
+/* 견주기 표 */
+$('#tb').innerHTML=[['모양 하나를 보면 뜻이 하나인가','여럿일 수 있다','하나','하나 (비김)',''],['뜻이 같으면 모양도 하나인가','아니다','아니다. “비가 오면 길이 젖는다”와 같은 식이 기호 8개 안에서만 1,734가지','하나. 등 네 개까지 65,536가지 뜻을 모두 확인','win'],['정해진 것을 규칙 하나로 다 읽나','아니다','식에 따라 다르다','그렇다. 확인한 290,937곳 모두','win'],['크기','짧다','짧다','커질 수 있다. 한 줄로 이은 등 8개면 줄기 7개가 28개로','lose'],['말할 수 있는 것','거의 모두','둘 이상의 관계까지 (“모두가 누군가를 좋아한다”)','9강의 ‘모든’과 ‘어떤’까지. 둘 이상의 관계, 확률, 원인, 이유는 못 그린다','lose']].map(r=>`<tr><td>${r[0]}</td><td data-l="말">${r[1]}</td><td data-l="논리식">${r[2]}</td><td data-l="빛결" class="${r[4]}">${r[3]}</td></tr>`).join('');
+
+/* 내 판 */
+const EX={at:{a:[110,90],b:[250,90],c:[180,300],d:[390,300]},n:{a:'공부',b:'잠',c:'집중',d:'실수'},k:[{u:['a','b'],d:['c']},{u:['c','d'],d:[]}],s:{}};
+let M=structuredClone(EX),mode='on',sel=null,U=[],D=[],hist=[],drag=null,moved=0;
+try{const m=JSON.parse(localStorage.getItem('bitgyeol-my'));if(m?.at&&m.k&&m.n)M={s:{},...m}}catch{}
+const MODES={on:'켜기',add:'등 놓기',up:'잇기',del:'지우기'},save=()=>{hist.push(JSON.stringify(M));if(hist.length>60)hist.shift()},ids=()=>Object.keys(M.at);
+const nm=x=>M.n[x]||'이름 없는 등',list=(a,j)=>a.map(nm).join(j);
+function say(t){return `${t.u.length?list(t.u,' + '):'늘'} → ${t.d.length?list(t.d,' 또는 '):'그럴 수 없음'}`}
+function mineShow(){const r=Bit.flow(M.k,M.s),c=r.clash;draw($('#my'),{...M,k:M.k.map((k,i)=>({...k,bad:c===i}))},r.s,{sel:[...U,...D,...(sel?[sel]:[])]});
+ $('#tool').innerHTML=Object.entries(MODES).map(([k,v])=>`<button data-m="${k}" aria-pressed="${mode===k||(k==='up'&&mode==='down')}">${v}</button>`).join('')+(mode==='up'?`<button id="join">위 ${U.length}개, 이제 아래 고르기</button>`:mode==='down'?`<button id="join" ${U.length+D.length?'':'disabled'}>아래 ${D.length}개로 잇기</button>`:'');
+ $('#hint').textContent=c!==null?'붉은 줄기에서 부딪혔습니다. 켜 둔 것 가운데 함께 있을 수 없는 것이 있습니다.':{on:'등을 누르면 밝음, 어둠, 모름으로 바뀝니다. 끌면 옮겨집니다.',add:'빈 곳을 누르면 등이 생깁니다.',up:'위에 올 등을 고르세요. 안 고르면 샘이 됩니다.',down:'아래에 올 등을 고르세요. 안 고르면 막힘이 됩니다.',del:'지울 등을 누르세요. 줄기는 아래 목록에서 지웁니다.'}[mode];
+ const i=$('#name');i.disabled=!sel;if(document.activeElement!==i)i.value=sel?M.n[sel]||'':'';
+ const n=ids().length;let g='';if(n&&M.k.length&&n<8){g=Grow.key(Grow.grow(M.k,ids()))===Grow.key(M.k)?'다 자란 그림입니다.':'아직 덜 자란 그림입니다.'}else if(n>7)g='등이 여덟 개부터는 다 자랐는지 따지지 않습니다.';$('#grown').textContent=g;$('#grow').disabled=!g.startsWith('아직');$('#undo').disabled=!hist.length;
+ $('#read').innerHTML=M.k.map((t,i)=>`<li>${esc(say(t))}${mode==='del'?` <button data-k="${i}">지우기</button>`:''}</li>`).join('');
+ try{localStorage.setItem('bitgyeol-my',JSON.stringify(M))}catch{}}
+$('#tool').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='join'){if(mode==='up')mode='down';else{const t={u:U,d:D};if(!M.k.some(k=>Grow.key([k])===Grow.key([t]))){save();M.k.push(t)}U=[];D=[];mode='up'}}else{mode=b.dataset.m;U=[];D=[];sel=null}mineShow()};
+function pick(x){if(mode==='on'){save();sel=x;const r=Bit.flow(M.k,M.s).s,v=cyc(x in M.s?M.s[x]:r[x]);if(v===undefined)delete M.s[x];else M.s[x]=v}else if(mode==='del'){save();delete M.at[x];delete M.n[x];delete M.s[x];M.k=M.k.filter(k=>![...k.u,...k.d].includes(x));sel=null}else if(mode==='add')sel=x;else{const A=mode==='up'?U:D,i=A.indexOf(x);if(i>=0)A.splice(i,1);else if(!U.includes(x))A.push(x)}mineShow()}
+const my=$('#my'),pt=e=>{const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(my.getScreenCTM().inverse());return[Math.max(30,Math.min(450,Math.round(q.x))),Math.max(30,Math.min(390,Math.round(q.y)))]};
+my.onpointerdown=e=>{const x=e.target.closest('.lamp')?.dataset.x;moved=0;drag=x?{x,a:pt(e),snap:JSON.stringify(M)}:null;if(x)my.setPointerCapture(e.pointerId)};
+my.onpointermove=e=>{if(!drag)return;const q=pt(e);if(!moved&&Math.hypot(q[0]-drag.a[0],q[1]-drag.a[1])<8)return;if(!moved)hist.push(drag.snap);moved=1;M.at[drag.x]=q;mineShow()};
+my.onpointerup=e=>{if(drag&&!moved)pick(drag.x);else if(!drag&&mode==='add'){if(ids().length>=14){$('#hint').textContent='한 판에 등은 열넷까지 놓을 수 있습니다.';return}save();let i=0;while(M.at['x'+i])i++;sel='x'+i;M.at[sel]=pt(e);M.n[sel]='';mineShow();$('#name').focus()}drag=null};my.onpointercancel=()=>drag=null;
+my.addEventListener('keydown',e=>{const x=e.target.closest('.lamp')?.dataset.x;if(x&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(x);my.querySelector(`[data-x="${x}"]`)?.focus()}});
+$('#name').oninput=e=>{if(sel){M.n[sel]=e.target.value;mineShow()}};
+$('#read').onclick=e=>{const b=e.target.closest('button');if(b){save();M.k.splice(+b.dataset.k,1);mineShow()}};
+$('#grow').onclick=()=>{save();const old=M.k.map(k=>Grow.key([k]));M.k=Grow.grow(M.k,ids()).map(k=>old.includes(Grow.key([k]))?k:{...k,g:1});mineShow()};
+$('#undo').onclick=()=>{M=JSON.parse(hist.pop());sel=null;U=[];D=[];mineShow()};
+$('#ex').onclick=()=>{save();M=structuredClone(EX);sel=null;mineShow()};$('#clr').onclick=()=>{save();M={at:{},n:{},k:[],s:{}};sel=null;mode='add';mineShow()};
+show();mineShow();
+}
+</script></body></html>

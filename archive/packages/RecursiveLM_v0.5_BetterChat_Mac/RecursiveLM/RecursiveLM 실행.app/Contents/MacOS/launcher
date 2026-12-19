@@ -1,0 +1,27 @@
+#!/bin/bash
+# Minimal macOS app: launches local Python server in Terminal, opens browser.
+# It does not request administrator privileges or access remote services.
+APP_BIN_DIR="$(cd "$(dirname "$0")" && pwd -P)"
+PROJECT_DIR="$(cd "$APP_BIN_DIR/../../.." && pwd -P)"
+START="$PROJECT_DIR/start.command"
+if [ ! -f "$START" ]; then
+  /usr/bin/osascript -e 'display dialog "start.command 파일을 찾지 못했습니다. 앱을 RecursiveLM 프로젝트 폴더 안에 두세요." buttons {"확인"} default button "확인" with icon stop'
+  exit 1
+fi
+
+if /usr/bin/curl --silent --fail --max-time 2 'http://127.0.0.1:8766/api/health' 2>/dev/null | /usr/bin/grep -q '"version": "0.5"'; then
+  /usr/bin/open 'http://127.0.0.1:8766/'
+  exit 0
+fi
+
+# Use Terminal's 'do script' with bash, rather than executing a downloaded
+# .command directly. No manual chmod or shell commands are required.
+/usr/bin/osascript - "$PROJECT_DIR" <<'APPLESCRIPT'
+on run argv
+    set projectFolder to item 1 of argv
+    tell application "Terminal"
+        activate
+        do script "cd " & quoted form of projectFolder & " && /bin/bash ./start.command"
+    end tell
+end run
+APPLESCRIPT

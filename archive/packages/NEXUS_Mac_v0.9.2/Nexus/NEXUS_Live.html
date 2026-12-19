@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob:; connect-src 'self'">
+<title>NEXUS · Window Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1017;color:#ecf3fa;font:15px/1.55 system-ui,sans-serif;word-break:keep-all}
+main{max-width:1260px;margin:0 auto;padding:26px 4%}header,nav,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,.row{justify-content:space-between}
+header{border-bottom:1px solid #2b3643;padding-bottom:18px}header b{letter-spacing:4px;font-size:19px}header b:before{content:"◈ ";color:#62e3bf}
+small,label,summary,footer,p{color:#a9b7c8}small{font:12px ui-monospace,monospace;letter-spacing:1px}h1{font-size:clamp(23px,3vw,33px);letter-spacing:-1px;margin:24px 0 4px}p{margin:0 0 20px}button,select,.file{cursor:pointer;border:1px solid #344150;background:#18222f;border-radius:9px;padding:10px 16px;color:#eef5ff;font:inherit;font-weight:600}button:disabled{opacity:.45;cursor:default}button:hover:not(:disabled),.file:hover{border-color:#86dfc8}#start{background:#70efcd;color:#08271e;border-color:transparent}#stop{color:#ffa4a1;margin-left:auto}
+section{display:grid;grid-template-columns:minmax(0,1fr) 255px;gap:16px;margin:18px 0}
+figure,aside{margin:0;background:#111a25;border:1px solid #293645;border-radius:14px;overflow:hidden}figure{display:flex;flex-direction:column;justify-content:space-between}canvas{width:100%;aspect-ratio:16/9;object-fit:contain;display:block;background:#070b11;flex:1;min-height:0}figcaption,aside{padding:15px 18px}figcaption{font-size:13px;color:#a9b7c8}aside .row{padding:10px 0;border-bottom:1px solid #253240}aside b{font-variant-numeric:tabular-nums}aside label{display:block;margin:14px 0}input{accent-color:#66dfbc}#status{color:#78e8c8}#note{min-height:24px;color:#e6c591}details{padding:12px 0}summary{cursor:pointer}footer{font-size:13px;margin-top:14px}video{position:fixed;left:-5px;width:1px;height:1px;opacity:0}#file{display:none}
+@media(max-width:840px){section{grid-template-columns:1fr}nav{gap:7px}button,.file{font-size:14px;padding:9px 11px}#stop{margin:0}aside{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}aside .row{font-size:13px}aside small{grid-column:1/-1}aside label{font-size:13px}}
+</style></head>
+<body><main><header><b>NEXUS</b><small id="engine">WINDOW LAB　/　LOCAL</small><span id="status" role="status">● 연결 대기</span></header>
+<h1>롤 화면 인식</h1><p>연습 모드나 리플레이를 연 뒤 게임 창을 선택하세요. 체력바로 보이는 색상 구간을 추적합니다.</p>
+<nav><button id="start">게임 창 선택</button><button id="demo">샘플 테스트</button><button id="choose">영상 열기</button><input type="file" id="file" accept="video/*"><button id="stop" disabled>연결 종료</button></nav>
+<section><figure><canvas width="960" height="540" aria-label="화면 분석 미리 보기"></canvas><figcaption class="row"><span id="source">입력 없음</span><span id="size">—</span></figcaption></figure>
+<aside><small>DETECTION　/　실시간</small>
+<div class="row">분석 속도 <b id="rate">—</b></div>
+<div class="row">처리 시간 <b id="cost">—</b></div>
+<div class="row"><span style="color:#ff8387">빨강 후보</span><b id="red">0</b></div>
+<div class="row"><span style="color:#74dfb4">초록 후보</span><b id="green">0</b></div>
+<div class="row"><span style="color:#70bdff">파랑 후보</span><b id="blue">0</b></div>
+<label><input id="boxes" type="checkbox" checked> 후보 ID 표시</label>
+<label><input id="dots" type="checkbox"> 3프레임 예상 위치</label>
+<label>분석 빈도 <select id="fps"><option>5</option><option selected>10</option><option>15</option><option>24</option></select> Hz</label></aside></section>
+<div id="note" role="alert">먼저 샘플 테스트로 표시와 추적을 확인할 수 있습니다.</div>
+<details><summary>창이 없거나 검은 화면일 때</summary>
+<ol><li>Mac의 Chrome에서 열고 시스템 설정 → 개인정보 보호 및 보안 → 화면 및 시스템 오디오 기록에서 Chrome을 허용하세요. 요청되면 브라우저를 다시 시작하세요.</li>
+<li>게임을 창 모드로 전환하고 최소화를 해제하세요. 로비, 클라이언트나 이 분석 창이 아닌 실제 경기 창을 선택하세요.</li>
+<li>계속 검게 나오면 ‘영상 열기’로 기존 녹화 파일을 사용하세요. 탭이 백그라운드에 있으면 분석이 느려질 수 있습니다.</li></ol></details>
+<footer>로컬 처리 · 소리 및 입력 제어 없음 · 녹화 저장 없음<br>색상은 진영이나 챔피언을 확정하지 않습니다. 예상 위치는 화면 좌표의 등속 추정입니다. 라이엇이 승인한 제품이 아닙니다.</footer>
+<video muted playsinline></video></main>
+<script>
+'use strict';
+const backend=null;
+const $=id=>document.getElementById(id), view=document.querySelector('canvas'),ctx=view.getContext('2d'),video=document.querySelector('video');
+const raw=document.createElement('canvas'),pen=raw.getContext('2d',{willReadFrequently:true});
+const colors={red:'#ff8387',blue:'#70bdff',green:'#74efb4'};
+const sessionBase=crypto.getRandomValues(new Uint32Array(1))[0]*1000;
+let stream,url,epoch=sessionBase,mode='',timer,history=[],uid=0,count=0,mark,black=0,frame=0,tracks=[],pending=null;
+if(backend)$('engine').textContent='PYTHON　/　OPENCV';
+function blank(){
+ view.width=960;view.height=540;
+ ctx.fillStyle='#0d1620';ctx.fillRect(0,0,960,540);
+ ctx.strokeStyle='#192938';for(let i=0;i<960;i+=40){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,540);ctx.moveTo(0,i);ctx.lineTo(960,i);ctx.stroke()}
+ ctx.textAlign='center';ctx.fillStyle='#75e2ca';ctx.font='52px system-ui';ctx.fillText('⌗',480,229);
+ ctx.fillStyle='#eff5ff';ctx.font='bold 28px system-ui';ctx.fillText('게임 창을 연결하세요',480,290);
+ ctx.fillStyle='#9daec0';ctx.font='19px system-ui';ctx.fillText('연결하면 여기에 분석 화면이 표시됩니다',480,334);
+}
+function stop(msg='연결을 종료했습니다.'){
+ ++epoch;clearTimeout(timer);pending?.abort();pending=null;
+ if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
+ video.onended=video.onerror=null;video.pause();video.srcObject=null;video.removeAttribute('src');video.load();
+ if(url)URL.revokeObjectURL(url);url=null;mode='';tracks=[];history=[];frame=count=uid=black=0;
+ raw.width=1;raw.height=1;blank();
+ $('stop').disabled=true;$('start').disabled=false;$('status').textContent='● 연결 대기';
+ $('source').textContent='입력 없음';$('note').textContent=msg;
+ for(const k of ['red','green','blue'])$(k).textContent='0';
+ for(const k of ['rate','cost','size'])$(k).textContent='—';
+}
+function failure(e){
+ const text={NotAllowedError:'공유가 취소됐거나 권한이 없습니다. Chrome 화면 기록 권한을 확인하세요.',NotReadableError:'창을 읽을 수 없습니다. 창 모드로 전환하고 다시 선택하세요.',NotSupportedError:mode==='window'?'이 환경에서 창 공유를 시작하지 못했습니다. Mac용 Chrome에서 직접 열고 권한을 확인하세요.':'지원하지 않는 영상 형식입니다. MP4 또는 WebM을 사용하세요.',AbortError:'연결이 취소됐습니다.'};
+ stop(text[e.name]||e.message||'연결에 실패했습니다.');
+}
+async function begin(kind,file){
+ stop('');const id=epoch;mode=kind;$('stop').disabled=false;$('status').textContent='● 연결 중';
+ try{
+  if(kind==='window'){
+   if(!navigator.mediaDevices?.getDisplayMedia)throw Error('이 브라우저에서는 화면 공유를 지원하지 않습니다. Mac용 Chrome에서 열거나 ZIP의 실행기를 사용하세요.');
+   $('start').disabled=true;
+   const s=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:24,max:30},displaySurface:'window'},audio:false,selfBrowserSurface:'exclude'});
+   if(epoch!==id){s.getTracks().forEach(t=>t.stop());return}
+   stream=s;const track=s.getVideoTracks()[0];
+   if(track.getSettings().displaySurface==='monitor'){stop('개인정보 보호를 위해 전체 화면 대신 게임 창 하나만 선택하세요.');return}
+   track.onended=()=>{if(id===epoch)stop('화면 공유가 끝났습니다.')};video.srcObject=s;
+  }else if(kind==='video'){
+   url=URL.createObjectURL(file);video.src=url;video.onended=()=>{if(epoch===id)stop('영상 분석이 끝났습니다.')};
+  }
+  if(kind!=='demo'){
+   video.onerror=()=>{if(id===epoch)stop('영상을 읽을 수 없습니다. 다른 창이나 녹화 파일로 다시 시도하세요.')};
+   await video.play()
+  }
+  if(epoch!==id)return;
+  $('start').disabled=false;$('status').textContent='● 분석 중';
+  $('source').textContent={window:'공유 중인 창',video:'로컬 녹화 영상',demo:'합성 테스트 · 실제 게임 화면 아님'}[kind];
+  mark=performance.now();tick(id)
+ }catch(e){if(id===epoch)failure(e)}
+}
+function sample(){
+ pen.fillStyle='#142432';pen.fillRect(0,0,960,540);
+ pen.fillStyle='#1b3543';for(let i=0;i<960;i+=42)for(let j=0;j<540;j+=42)pen.fillRect(i,j,2,2);
+ const a=frame*.045;
+ for(const [x,y,c] of [[420+Math.sin(a)*130,160,'#f5444e'],[285+Math.sin(a*.8)*130,305,'#36d384'],[635+Math.cos(a)*85,358,'#2e97ef']]){
+  pen.fillStyle='#263f50';pen.beginPath();pen.arc(x+30,y+44,24,0,Math.PI*2);pen.fill();
+  pen.fillStyle='#06101b';pen.fillRect(x-2,y-2,84,10);pen.fillStyle=c;pen.fillRect(Math.round(x),y,60,6);
+ }
+}
+function detect(data,w,h){
+ const results=[],scale=w/1920,minimum=Math.max(7,Math.round(18*scale)),limit=165*scale;
+ const bands=[];const gap=Math.max(1,Math.floor(4*scale));
+ for(let y=0;y<Math.floor(h*.85);y++){
+  let c=0,start=0,last=0;
+  for(let x=0;x<=w+gap;x++){
+   const i=(y*w+x)*4,r=data[i],g=data[i+1],b=data[i+2];
+   const k=x>=w?0:r>84&&r>1.42*g&&r>1.25*b?1:g>84&&g>1.23*r&&g>1.18*b?2:b>84&&b>1.36*r&&b>1.06*g?3:0;
+   if(c&&(k&&k!==c||x-last>gap+1)){
+    let width=last-start+1;
+    if(width>=minimum&&width<=limit){
+     let link=null;
+     for(let j=bands.length-1;j>=0;j--){
+      const t=bands[j];if(y-t.y>Math.max(6,16*scale))break;
+      if(t.k===c&&t.bottom===y-1&&Math.abs(start-t.x)<=4&&Math.abs(width-t.w)<=Math.max(4,width*.2)){link=t;break}
+     }
+     if(link)link.bottom=y;else bands.push({x:start,y,w:width,k:c,bottom:y});
+    } c=0;
+   }
+   if(k){if(!c){start=x;c=k}last=x}
+  }
+ }
+ for(const t of bands){const d=t.bottom-t.y+1;if(d>=2&&d<=Math.max(4,15*scale)&&t.w>=4*d)results.push({box:[t.x,t.y,t.w,d],color:['','red','green','blue'][t.k]})}
+ return results.slice(0,120)
+}
+function track(ds,w){
+ const pool=history.slice();
+ for(const d of ds){
+  let best=-1,err=Infinity;
+  const [x,y]=d.box;
+  pool.forEach((t,i)=>{
+   if(t.color!==d.color)return;
+   const dt=frame-t.frame,e=Math.hypot(x-t.box[0]-dt*t.vx,y-t.box[1]-dt*t.vy);
+   if(e<w*.052*Math.sqrt(dt)&&e<err){best=i;err=e}
+  });
+  const old=best<0?null:pool.splice(best,1)[0],dt=old?frame-old.frame:1;
+  d.id=old?old.id:++uid;d.frame=frame;d.age=old?old.age+1:1;
+  d.vx=old?.vx*.3+.7*(x-(old?.box[0]??x))/dt||0;
+  d.vy=old?.vy*.3+.7*(y-(old?.box[1]??y))/dt||0;
+  d.forecast=[1,2,3].map(k=>[x+k*d.vx,y+k*d.vy]);
+ }
+ history=ds.concat(pool.filter(t=>frame-t.frame<3));return ds
+}
+async function local(id){
+ const blob=await new Promise(resolve=>raw.toBlob(resolve,'image/jpeg',.93));
+ if(id!==epoch)return [];
+ pending=new AbortController();const signal=pending.signal;
+ const timeout=setTimeout(()=>{if(id===epoch)pending?.abort()},4000);
+ try{
+  const r=await fetch(backend,{method:'POST',body:blob,signal,headers:{'X-Nexus-Session':String(id)}});
+  if(!r.ok)throw Error('로컬 분석기 오류 '+r.status);
+  return await r.json()
+ }finally{clearTimeout(timeout)}
+}
+async function tick(id){
+ if(id!==epoch)return;
+ const begin=performance.now();
+ try{
+  let w=960,h=540;
+  if(mode!=='demo'){
+   if(!video.videoWidth||video.readyState<2){$('note').textContent='영상 프레임을 기다리는 중입니다. 게임 창이 최소화되어 있는지 확인하세요.';timer=setTimeout(()=>tick(id),150);return}
+   const ratio=Math.min(1,1280/video.videoWidth,900/video.videoHeight);
+   w=Math.round(video.videoWidth*ratio);h=Math.round(video.videoHeight*ratio)
+  }
+  if(raw.width!==w||raw.height!==h){
+   raw.width=view.width=w;raw.height=view.height=h;history=[];$('size').textContent=w+' × '+h;
+  }
+  if(mode==='demo')sample();else pen.drawImage(video,0,0,w,h);
+  const pixels=pen.getImageData(0,0,w,h).data;
+  let lit=0;for(let i=0;i<pixels.length;i+=508)if(pixels[i]+pixels[i+1]+pixels[i+2]>50)lit++;
+  black=lit?0:black+1;
+  const ds=backend?await local(id):track(detect(pixels,w,h),w);
+  if(id!==epoch)return;
+  tracks=ds;ctx.drawImage(raw,0,0);ctx.font='bold 14px monospace';ctx.textAlign='left';
+  const counts={red:0,green:0,blue:0};
+  for(const d of ds){
+   counts[d.color]++;const [x,y,b,z]=d.box;
+   ctx.strokeStyle=ctx.fillStyle=colors[d.color];ctx.lineWidth=1.5;
+   if($('boxes').checked){ctx.strokeRect(x-3,y-3,b+6,z+6);ctx.fillText('#'+d.id,x,Math.max(15,y-7))}
+   if($('dots').checked&&d.age>1)for(const [a,f] of d.forecast)ctx.fillRect(a-2,f-2,4,4);
+  }
+  for(const c in counts)$(c).textContent=counts[c];
+  $('note').textContent=black>=4?'검은 화면입니다. 게임 창의 최소화를 해제하고 창 모드로 다시 연결하세요.':ds.length?'색상 구간 '+ds.length+'개 감지 · 체력 비율이나 유닛 종류는 판단하지 않습니다.':'화면 연결됨 · 검출된 색상 구간이 없습니다.';
+  frame++;count++;const now=performance.now();$('cost').textContent=(now-begin).toFixed(1)+' ms';
+  if(now-mark>=1000){$('rate').textContent=(count*1000/(now-mark)).toFixed(1)+' fps';mark=now;count=0}
+  timer=setTimeout(()=>tick(id),Math.max(1,1000/Number($('fps').value)-(now-begin)))
+ }catch(e){if(id===epoch)failure(e)}
+}
+$('start').onclick=()=>begin('window');$('demo').onclick=()=>begin('demo');$('stop').onclick=()=>stop();
+$('choose').onclick=()=>$('file').click();$('file').onchange=e=>{const f=e.target.files[0];if(f)begin('video',f);e.target.value=''};
+window.addEventListener('pagehide',()=>stop());blank()
+</script></body></html>

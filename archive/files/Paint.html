@@ -1,0 +1,84 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>두 형제 · 그림판</title>
+<style>
+body{background:#ccd8e3;margin:0;font:15px system-ui;color:#213653}header,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#f8fbff;padding:13px 3%}button,select{background:white;border:1px solid #b5c6d8;border-radius:6px;padding:8px 13px;color:inherit;cursor:pointer}button:first-of-type{background:#1659b7;color:white}main{margin:2vh auto;width:min(94vw,125vh);position:relative;box-shadow:0 4px 18px #17304b22}canvas{width:100%;display:block;touch-action:none;cursor:crosshair}svg{position:absolute;pointer-events:none;width:3%;overflow:visible}input[type=range]{flex:1;accent-color:#1659b7}b{margin-right:auto}i{width:22px;height:22px;cursor:pointer;border:1px solid #bbcada;border-radius:50%}footer{font-size:13px}
+</style>
+<header><b>✎　그림판　 /　 두 형제</b><button id=play>일시 정지</button><button id=again>처음부터</button><select id=speed><option value=.5>0.5배</option><option value=1 selected>1배</option><option value=2>2배</option><option value=4>4배</option></select><button id=save>PNG 저장</button></header>
+<main><canvas id=c width=3344 height=1860></canvas><svg id=pen viewBox="0 0 40 40"><path d="M0 40L4 27 29 2Q32 -1 36 3L38 5Q41 8 38 11L13 36Z" fill="#ffbf47" stroke="#182138" stroke-width="2"/><path d="M0 40L4 27 13 36Z" fill="#ffe1bb"/><path d="M0 40L2 33 7 38Z" fill="#192438"/></svg></main>
+<footer><span id=label></span><input id=progress type=range min=0 max=1000 value=0><span id=pct></span></footer>
+<footer id=colors>덧그리기 <input type=color id=ink value="#292437"><button id=undo>한 획 취소</button></footer>
+<script>
+const [c,pen,play,again,save,progress,pct,label,speed,colors,ink,undo]="c pen play again save progress pct label speed colors ink undo".split(" ").map(id=>document.getElementById(id));
+const $=id=>document.getElementById(id),ctx=c.getContext('2d'),D='#302735',S='#ffdbb9',H='#edaa87',B='#202d4a',W='#fffefd',L='#dce5f0',K='#241e27',R='#ff9689',a=[];
+ctx.scale(2,2);ctx.lineJoin=ctx.lineCap='round';
+function path(d,f='',w=6,s=D){let p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',d);let n=p.getTotalLength();a.push({p,d:new Path2D(d),f,w,s,n,t:Math.max(75,Math.min(n,1500))})}
+function blob(d,f){path(d,f,0,f)}
+function oval(x,y,r,h,f,w=0){path('M'+(x-r)+' '+y+'a'+r+' '+h+' 0 1 0 '+2*r+' 0a'+r+' '+h+' 0 1 0 -'+2*r+' 0Z',f,w)}
+path('M663 949Q691 857 878 842Q887 771 1003 763L1345 757Q1391 763 1407 880Q1522 855 1535 950',B)
+path('M1412 884Q1458 789 1505 914L1452 930Z',S)
+path('M951 835Q990 869 994 948M1311 831Q1243 857 1212 936','',9,'#394869')
+path('M879 468Q862 622 901 706L1025 861L1119 775L986 593L1000 451Z',S)
+path('M1013 225Q878 273 861 492Q896 534 975 524L987 654L946 786Q1095 921 1369 822L1334 556Q1390 554 1424 514Q1380 316 1222 249L1198 199Z',W)
+blob('M973 459Q1005 539 1203 533Q1119 569 997 564L1012 663L975 775Q1117 851 1342 793L1332 824Q1107 882 953 783L990 655Z',L)
+path('M1294 397Q1287 503 1334 556M971 523L970 426M982 616Q1043 650 1138 641','',5,'#acb9ce')
+path('M885 393Q932 371 916 416L901 429Q937 443 887 465','',17,B)
+path('M1019 178L1030 298L1090 365L1205 273L1180 150Z',H)
+path('M1024 224L1089 349L1004 310L995 245ZM1090 349L1203 211L1248 258L1165 386Z',L)
+path('M1089 350L1076 479','',5,'#aabbd0')
+for(let y of [390,441])oval(1095,y,6,6,B)
+path('M1307 550Q1370 546 1406 518Q1462 645 1414 694Q1346 756 1151 814Q1128 885 1059 881Q1008 875 994 813Q991 789 1014 801Q1012 768 1041 781Q1062 704 1143 705Q1270 675 1318 630Z',S)
+blob('M1147 785Q1371 720 1417 642Q1431 718 1155 807Z',H)
+path('M1040 782Q1076 801 1089 832M1015 803Q1042 838 1068 843M1062 760Q1109 766 1128 804M1090 742Q1135 753 1147 780','',5,'#aa614f')
+path('M941 88Q905 122 956 181L989 188Q1032 283 1115 274Q1239 260 1222 75L1179 -26L964 -18Z',S)
+blob('M964 126Q1013 233 1102 256Q1159 263 1194 225Q1164 286 1082 265Q1013 250 987 182Z',H)
+path('M965 121Q890 99 922 8L950 -32H1203Q1241 13 1221 100L1195 32L1158 15L1174 42Q1100 16 1086 -6Q1073 23 1019 39L1032 16Q980 51 978 137Z',K)
+path('M937 65Q938 21 978 -2M956 67Q963 30 989 16','',8,'#51404a')
+path('M941 130Q952 120 963 151M1014 39Q1031 17 1063 27M1136 17Q1164 6 1180 25','',7)
+for(let [x,y] of [[1044,73],[1159,59]]){oval(x,y,23,20,W,4);oval(x+6,y-4,14,16,K);oval(x+10,y-10,5,5,W)}
+oval(1018,130,27,11,'#ffb39a');oval(1191,111,20,10,'#ffb39a')
+path('M1107 94Q1129 109 1108 113','',5,'#b96c57')
+path('M1081 170Q1119 128 1151 160Q1167 186 1120 185Q1075 192 1081 170Z','#632c36',5)
+blob('M1096 180Q1120 158 1145 178Z',R)
+path('M280 955Q241 816 354 783L651 768Q722 819 707 957',B)
+path('M359 892L462 845M537 870L553 948','',9,'#415170')
+path('M348 503Q245 497 154 453Q111 424 87 443Q56 460 86 482Q55 514 115 516Q147 524 171 513Q270 594 368 591Z',S)
+path('M86 482L116 474M99 509L122 494','',5,'#ae6551')
+path('M744 552L814 582Q868 578 920 533Q931 502 945 520L951 541Q1006 510 1005 541L987 554Q1029 565 993 588Q1001 609 954 611Q832 687 747 659Z',S)
+path('M987 554L965 565M993 588L972 588','',5,'#ae6551')
+path('M485 372Q379 399 294 476L340 603L402 586L360 780Q459 832 595 801L698 843L724 643L759 670L835 566Q790 448 646 393Z',W)
+blob('M403 521L421 622L387 761Q544 787 704 689L693 833L598 791Q453 824 367 778L408 583L344 597L331 571L394 557Z',L)
+path('M700 554L724 643M404 586L414 523M526 737Q648 760 692 737','',5,'#acb9ce')
+path('M480 342L489 434L551 499L651 399L628 324Z',H)
+path('M480 377L548 496L452 445L454 389ZM548 496L646 357L685 410L603 529Z',L)
+path('M548 496L521 631','',5,'#acb9ce')
+for(let y of [537,587])oval(555,y,6,6,B)
+path('M437 269C420 76 679 50 682 270C722 268 709 329 676 330C652 446 493 447 453 327C420 326 397 269 437 269Z',S)
+blob('M441 277Q486 413 621 398Q510 448 456 323Z',H)
+path('M441 252Q423 109 558 108Q629 109 662 170Q591 120 536 149L549 127Q468 147 441 252Z','#584644',4)
+path('M512 214Q531 201 549 209M619 205Q638 196 653 210','',6,'#75493c')
+path('M507 250Q533 223 557 246M609 243Q632 222 653 242','',10)
+oval(496,288,30,15,'#ffab90');oval(652,279,25,14,'#ffab90')
+path('M578 266Q594 278 578 281','',5,'#c87c63')
+path('M537 315Q579 304 632 309Q626 376 585 375Q546 371 537 315Z','#642638')
+blob('M553 349Q586 326 618 348Q585 395 553 349Z',R)
+path('M564 314L566 329L595 328L595 312',W,3)
+for(let [x,y] of [[632,556],[1214,456]]){
+path('M'+(x-32)+' '+(y-28)+'h64v34q0 22 -32 36q-32 -14 -32 -36Z',B,4)
+path('M'+(x-14)+' '+(y-34)+'l-6 -18 15 9 6 -13 8 13 14 -9 -5 18Z','#ecb761',3)
+path('M'+(x-43)+' '+(y-17)+'q-14 42 35 64M'+(x+43)+' '+(y-17)+'q14 42 -35 64','',5,B)
+path('M'+x+' '+(y-17)+'v39m-15 -26h30','',6,W)}
+let total=a.reduce((s,e)=>s+e.t,0),pos=0,run=true,last=0,extra=[],drawing=false;
+function toggle(r){run=r;play.textContent=r?'일시 정지':pos>=total?'다시 보기':'재생'}
+function render(){
+ctx.fillStyle='white';ctx.fillRect(0,0,1672,930);let k=pos;pen.style.display='none';
+for(let e of a){ctx.strokeStyle=e.s;ctx.lineWidth=e.w||3;
+if(k<e.t){let d=e.n*k/e.t,q=e.p.getPointAtLength(d);ctx.beginPath();for(let i=0;i<d;i+=2){let v=e.p.getPointAtLength(i);ctx.lineTo(v.x,v.y)}ctx.lineTo(q.x,q.y);ctx.stroke();pen.style.cssText='left:'+q.x/16.72+'%;top:'+q.y/9.3+'%;transform:translateY(-100%);display:'+(run?'block':'none');break}
+if(e.f){ctx.fillStyle=e.f;ctx.fill(e.d)}if(e.w)ctx.stroke(e.d);k-=e.t}
+for(let e of extra){ctx.strokeStyle=e.s;ctx.lineWidth=6;ctx.stroke(e.p)}
+progress.value=1000*pos/total;pct.textContent=Math.floor(100*pos/total)+'%';label.textContent=pos>=total?'완성':run?'그리는 중':'멈춤'}
+function loop(t){if(run){pos=Math.min(total,pos+Math.min(70,t-last)*total/35000*speed.value);if(pos>=total)toggle(false);render()}last=t;requestAnimationFrame(loop)}
+play.onclick=()=>{if(pos>=total)pos=0;toggle(!run);render()};again.onclick=()=>{pos=0;toggle(true)};progress.oninput=()=>{pos=total*(progress.value/1000);toggle(false);render()};
+save.onclick=()=>{toggle(false);render();let l=document.createElement('a');l.download='Brothers.png';l.href=c.toDataURL();l.click()};
+for(let s of [D,B,S,H,R,'#398a83','#f7c442','#ffffff']){let i=document.createElement('i');i.style.background=s;i.onclick=()=>ink.value=s;colors.append(i)}
+function xy(e){let r=c.getBoundingClientRect();return [(e.clientX-r.left)*1672/r.width,(e.clientY-r.top)*930/r.height]}
+c.onpointerdown=e=>{toggle(false);drawing=true;c.setPointerCapture(e.pointerId);let p=new Path2D();p.moveTo(...xy(e));extra.push({p,s:ink.value});render()};c.onpointermove=e=>{if(drawing){extra.at(-1).p.lineTo(...xy(e));render()}};c.onlostpointercapture=()=>drawing=false;undo.onclick=()=>{extra.pop();render()};requestAnimationFrame(loop)
+</script></html>

@@ -1,0 +1,41 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>EIDOS · 빛길</title>
+<style>
+*{box-sizing:border-box}body{background:#101924;color:#fef7df;font:16px/1.65 system-ui,sans-serif;word-break:keep-all;margin:0}main{max-width:670px;padding:24px;margin:auto}small{letter-spacing:.14em;color:#86dfcf}h1{font-size:30px;margin:16px 0 4px}p{color:#bac9d5;margin:8px 0 16px}button{border:1px solid #475764;background:#1b2938;color:inherit;padding:12px;border-radius:14px;cursor:pointer;font:inherit}nav{display:flex;gap:6px}nav button{flex:1;font-size:14px;padding:10px 3px}button[aria-pressed=true]{background:#a6ecda;color:#102031}svg{width:100%;display:block;margin:12px auto}g[role]{cursor:pointer}g:focus{outline:1px solid white}aside{border-top:1px solid #475764;padding-top:15px}#out{color:#a6ecda}footer{display:flex;gap:8px;margin:18px 0}summary{cursor:pointer}details{color:#a5baca}strong{display:block}
+</style>
+<main><small>NOESIS　/　EIDOS　·　PROBE 01</small><h1>빛이 끝까지 통할까?</h1>
+<p>한 층은 한 상황이고, 밝은 틈은 그때 통하는 방법이야. 한 덩어리 안에서는 곧게 내려와야 해. 덩어리 사이에서만 옆으로 옮겨도 돼.</p>
+<nav><button onclick="set(0)">각각 구별</button><button onclick="set(1)">두 쌍만 구별</button><button onclick="set(2)">구별 불가</button></nav>
+<div id="scene"></div>
+<aside><strong id="hint"></strong><footer><button onclick="reveal()">판정 확인</button><button onclick="reset()">다른 배치</button><button onclick="init()">처음으로</button></footer><p id="out" aria-live="polite"></p></aside>
+<details><summary>그림을 풀어 읽기</summary><p>상황 네 개와 방법 네 개가 있다. 같은 덩어리의 상황들은 관찰만으로 구분할 수 없다. 그래서 덩어리마다 모든 층에서 동시에 열린 자리가 하나 이상 필요하다. 틈을 누르면 열거나 닫을 수 있다. 밝기는 확률과 무관하다.</p><div id="read"></div></details></main>
+<script>
+const el=x=>document.getElementById(x),bits=x=>[0,1,2,3].filter(j=>x>>j&1).map(j=>'가나다라'[j]).join(' · ')||'없음'
+let rows,k,groups
+function init(){rows=[3,5,10,12];set(1)}
+function reset(){rows=rows.map(()=>[3,5,6,9,10,12][Math.floor(Math.random()*6)]);set(k)}
+function flip(i,j){rows[i]^=1<<j;set(k);el('cell'+i+j).focus({preventScroll:true})}
+function set(v){
+ k=v;groups=[[[0],[1],[2],[3]],[[0,1],[2,3]],[[0,1,2,3]]][k]
+ document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',i===k))
+ let s='<svg viewBox="0 0 480 304" aria-label="네 층의 빛길"><defs><filter id="glow"><feGaussianBlur stdDeviation="7"/></filter></defs>',y=(304-4*58-18*(groups.length-1))/2
+ for(let group of groups){
+ s+='<rect x="12" y="'+y+'" width="456" height="'+group.length*58+'" rx="14" fill="#2b4053"/>'
+ for(let i of group){
+ for(let j=0;j<4;j++){
+ let x=56+j*106,on=rows[i]>>j&1
+ s+='<g id="cell'+i+j+'" role="button" tabindex="0" aria-label="'+(i+1)+'층 방법 '+'가나다라'[j]+'" aria-pressed="'+!!on+'" onclick="flip('+i+','+j+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();this.dispatchEvent(new MouseEvent(\'click\'))}"><rect x="'+(x-16)+'" y="'+y+'" width="82" height="58" fill="transparent"/>'
+ if(on)s+='<rect x="'+x+'" y="'+y+'" width="50" height="58" fill="#ffc461" opacity=".55" filter="url(#glow)"/><rect x="'+(x+5)+'" y="'+y+'" width="40" height="58" fill="#ffe5a0"/>'
+ else s+='<rect x="'+x+'" y="'+(y+23)+'" width="50" height="12" rx="6" fill="#132536"/>'
+ s+='</g>'
+ }
+ y+=58
+ }
+ y+=18
+ }
+ el('scene').innerHTML=s+'</svg>';el('out').textContent=''
+ el('hint').textContent=['층마다 자리를 바꿔도 돼.','위 두 층과 아래 두 층 사이에서 한 번 바꿀 수 있어.','처음 고른 자리를 끝까지 지켜야 해.'][k]
+ el('read').innerHTML=rows.map((r,i)=>(i+1)+'층　'+bits(r)).join('<br>')
+}
+function reveal(){let r=groups.map(g=>g.reduce((v,i)=>v&rows[i],15));el('out').textContent=(r.every(Boolean)?'통한다. ':'막힌다. ')+r.map((x,i)=>(i+1)+'번째 덩어리에서 가능한 방법은 '+bits(x)).join(' / ')}
+init()
+</script></html>

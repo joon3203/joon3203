@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>잔향 / BD–01</title><style>
+*{box-sizing:border-box}body{margin:0;background:#0a1116;color:#eef7f7;font:16px system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:clamp(18px,4vw,48px)}header{display:flex;justify-content:space-between;border-bottom:1px solid #34525a;padding-bottom:14px;gap:16px}.mono,small{font:600 13px ui-monospace,monospace;letter-spacing:.12em;color:#9bcbc8}.intro{margin:28px 0 18px}h1{font-size:clamp(46px,9vw,104px);line-height:.95;margin:8px 0 16px;letter-spacing:-.08em}.intro p,p{color:#a9c4c9;line-height:1.6}.layout{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:16px}.frame,aside{background:#121f26;border:1px solid #34525a}aside{padding:17px}h2{font-size:17px;margin:0 0 12px}figure{margin:0;position:relative;background:#071015}svg{width:100%;display:block;aspect-ratio:760/420;overflow:hidden}#hud{position:absolute;left:12px;top:12px;background:#09151dee;color:#d2f5ef;padding:7px;font-size:13px}#cue{position:absolute;left:12px;right:12px;bottom:12px;background:#09151dee;padding:8px 10px;line-height:1.35}.controls{padding:12px;display:flex;flex-wrap:wrap;gap:7px;align-items:center}button{font:inherit;color:#ebffff;border:1px solid #55777f;background:#20353d;padding:9px 12px;cursor:pointer;min-height:42px}button:hover,button:focus-visible{outline:2px solid #a7f5d5;outline-offset:1px}button.primary,button[aria-pressed=true]{background:#acf4d9;color:#102621;border-color:#acf4d9}button:disabled{opacity:.5;cursor:default}label{display:flex;gap:8px;align-items:center;flex:1;min-width:156px}input{width:100%;accent-color:#a7f5d5}#log{padding-left:20px;color:#a9c4c9;font-size:14px;line-height:1.65;min-height:65px}#log li:last-child{color:#e2ffef}.quiz{border-top:1px solid #34525a;padding:12px}#question{margin:0 0 9px;color:#e8fdf6}footer{font-size:13px;color:#9bb7bf;margin-top:14px} @media(max-width:700px){.layout{grid-template-columns:1fr}#cue{font-size:13px}.mono{letter-spacing:.04em}}
+</style>
+<main><header><span class="mono">JUPITER / SYNTHETIC ARCHIVE</span><span class="mono">BD–01 · LOCAL</span></header>
+<section class="intro"><small>경험 기록기 / 첫 프로토타입</small><h1>잔향</h1><p>한 번 지나간 길을 다시 걸을 수 있을까? 24초의 합성 기록을 재생한 뒤, 두 갈림길을 기억으로 골라봐.</p></section>
+<div class="layout"><section class="frame"><figure><svg viewBox="0 0 760 420" role="img" aria-label="1인칭 합성 복도">
+<defs><linearGradient id="floor" x2="0" y2="1"><stop offset="0" stop-color="#183840"/><stop offset="1" stop-color="#0d1a22"/></linearGradient><radialGradient id="glow"><stop stop-color="#406b67"/><stop offset="1" stop-color="#071016"/></radialGradient><pattern id="scan" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 0H5" stroke="#000" opacity=".14"/></pattern></defs>
+<rect width="760" height="420" fill="url(#glow)"/><g id="world"></g><rect width="760" height="420" fill="url(#scan)" pointer-events="none"/></svg><div id="hud">REC / TRACE 01</div><div id="cue">재생을 눌러 기록 열기</div></figure>
+<div class="controls"><button id="play" class="primary">재생</button><button id="audio" aria-pressed="false">소리 꺼짐</button><button id="trace" aria-pressed="true">기록 켜짐</button><label>위치 <input id="seek" type="range" min="0" max="24" step=".1" value="0"></label><span id="clock" class="mono">00 / 24</span><button id="quizStart" disabled>경로 확인</button></div>
+<section id="quiz" class="quiz" hidden><p id="question" aria-live="polite"></p><button id="left">왼쪽</button> <button id="right">오른쪽</button> <button id="again" hidden>다시 열기</button></section></section>
+<aside><h2>기록 채널</h2><p id="summary">장면 · 소리 · 방향 이벤트<br>모두 합성 기록</p><ol id="log"></ol><h2>기록 밖의 정보</h2><p>인물의 감정, 주의, 실제 체험은 <strong>모름</strong>. 화면에 없는 내용을 AI가 채워 넣지 않아.</p></aside></div>
+<footer>실제 뇌·생체 신호 없음 · 저장 및 외부 전송 없음 · 경로 확인은 체험 기능이며, 학습 효과의 검증 결과가 아님</footer></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), D=24;
+const shots=[
+{t:0,label:'진입',sign:'A / 입구',dir:0,c:'#8de9dc',cue:'입구 A. 복도 끝의 표지를 따라간다.'},
+{t:5,label:'온실 갈림길',sign:'온실',dir:-1,c:'#9cf2ae',cue:'녹색 온실 표지에서 왼쪽으로 돌아간다.'},
+{t:11,label:'정비 통로',sign:'정비 통로',dir:0,c:'#92d9fa',cue:'정비 통로를 직진한다.'},
+{t:16,label:'전력실 갈림길',sign:'전력실',dir:1,c:'#ffbd86',cue:'주황색 전력실 표지에서 오른쪽으로 돌아간다.'},
+{t:21,label:'도착',sign:'기록 종료',dir:0,c:'#b4f3dd',cue:'아카이브 도착. 경로를 기억해둬.'}];
+const events=shots.filter(s=>s.dir);
+let t=0,playing=false,frame=0,last=null,show=true,sound=false,ctx=null,nextStep=0,qi=0,score=0,testing=false,completed=false;
+function sceneAt(seconds){return shots.reduce((a,b)=>b.t<=seconds?b:a,shots[0]);}
+function render(){
+ const s=sceneAt(t), phase=t-s.t, shift=s.dir*68*Math.min(1,phase/2), vx=380+shift, vy=195, m=phase%2/2;
+ const wall=(p,q)=>'<polygon points="'+p+'" fill="'+q+'" stroke="#48717a" stroke-width="1.2"/>';
+ let h=wall('0,420 '+vx+','+vy+' 760,420','url(#floor)')+wall('0,0 '+vx+','+vy+' 0,420','#182f37')+wall('760,0 '+vx+','+vy+' 760,420','#1c303d')+wall('0,0 760,0 '+vx+','+vy,'#162329');
+ for(let i=1;i<=9;i++){let u=Math.min(1,(i+m)/10), x=vx*(1-u), r=vx+(760-vx)*u,y=vy+(420-vy)*u,z=vy*(1-u);
+ h+='<path d="M'+x+','+z+' V'+y+' H'+r+' V'+z+' Z" fill="none" opacity="'+(.18+u*.48)+'" stroke="#63949b" stroke-width="1"/><path d="M'+(vx-100*u)+','+y+' H'+(vx+100*u)+'" stroke="'+s.c+'" opacity=".35" />';}
+ h+='<path d="M'+vx+','+vy+' L208,420 M'+vx+','+vy+' L552,420" stroke="'+s.c+'" stroke-width="2" opacity=".55"/>';
+ const side=s.dir===0?vx:s.dir<0?200:560, arrow=s.dir<0?'←':s.dir>0?'→':'·';
+ h+='<g transform="translate('+side+' 116)"><rect x="-87" y="-22" width="174" height="48" fill="#0c1b23" stroke="'+s.c+'"/><text y="8" text-anchor="middle" font-size="21" font-family="system-ui" fill="'+s.c+'">'+arrow+' '+s.sign+'</text></g>';
+ $('world').innerHTML=testing?'<text x="380" y="210" text-anchor="middle" fill="#bcecdf" font-size="24">기록 닫힘 / 기억 확인</text>':h;
+ $('cue').hidden=testing||!show;$('cue').textContent=s.cue;$('hud').hidden=testing||!show;
+ $('seek').value=t;$('clock').textContent=String(Math.floor(t)).padStart(2,'0')+' / 24';
+ $('log').hidden=testing||!show;
+ const log=shots.filter(x=>x.t<=t).map(x=>'<li>'+String(x.t).padStart(2,'0')+'s · '+x.label+(x.dir<0?' · 좌':x.dir>0?' · 우':'')+'</li>').join('');
+ if($('log').dataset.key!==log){$('log').innerHTML=log;$('log').dataset.key=log;}
+}
+function tone(f,d=.08){if(!sound||!ctx||ctx.state!=='running')return;const o=ctx.createOscillator(),g=ctx.createGain(),n=ctx.currentTime;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.05,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(ctx.destination);o.start(n);o.stop(n+d);}
+function pause(){playing=false;cancelAnimationFrame(frame);last=null;$('play').textContent=t===D?'다시 재생':'재생';}
+function loop(ms){if(!playing)return;if(last!==null)t=Math.min(D,t+Math.min(.15,(ms-last)/1000));last=ms;
+ if(t>=nextStep){tone(sceneAt(t).dir===0?126:178);nextStep=t+.6;}render();
+ if(t>=D){completed=true;$('quizStart').disabled=false;pause();}else frame=requestAnimationFrame(loop);}
+$('play').onclick=()=>{if(playing){pause();return;}if(t>=D){t=0;nextStep=0;}playing=true;last=null;$('play').textContent='일시정지';frame=requestAnimationFrame(loop);};
+$('seek').oninput=e=>{t=Number(e.target.value);nextStep=t;if(t===D)pause();render();};
+$('audio').onclick=async()=>{try{if(!sound){const A=window.AudioContext||window.webkitAudioContext;if(!A)throw Error();ctx??=new A();await ctx.resume();}sound=!sound;$('audio').textContent=sound?'소리 켜짐':'소리 꺼짐';$('audio').setAttribute('aria-pressed',String(sound));if(sound)tone(220);}catch{$('audio').textContent='소리 지원 안 됨';}};
+$('trace').onclick=()=>{show=!show;$('trace').textContent=show?'기록 켜짐':'기록 꺼짐';$('trace').setAttribute('aria-pressed',String(show));render();};
+function quizView(){let done=qi===events.length;$('question').textContent=done?'경로 확인: '+score+' / '+events.length+' 정답. 이 점수는 경험의 동일성을 뜻하지 않아.':events[qi].label+'에서 어느 쪽으로 돌았어?';$('left').hidden=done;$('right').hidden=done;$('again').hidden=!done;}
+function answer(dir){if(!testing||qi>=events.length)return;if(dir===events[qi].dir)score++;qi++;quizView();}
+$('quizStart').onclick=()=>{if(!completed||testing)return;pause();testing=true;qi=score=0;for(const k of ['play','seek','trace','quizStart'])$(k).disabled=true;$('quiz').hidden=false;render();quizView();$('left').focus();};
+$('left').onclick=()=>answer(-1);$('right').onclick=()=>answer(1);$('again').onclick=()=>{testing=false;t=0;nextStep=0;$('quiz').hidden=true;for(const k of ['play','seek','trace','quizStart'])$(k).disabled=false;render();$('play').focus();};render();
+</script></html>

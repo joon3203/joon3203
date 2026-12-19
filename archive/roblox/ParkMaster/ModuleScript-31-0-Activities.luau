@@ -1,0 +1,320 @@
+--!strict
+--[[
+	Activities — 직접 몸으로 하는 놀거리 (클라이언트에서 처리, 캐릭터 물리는 클라이언트 소유).
+
+	  스케이트 : 1F 아이스링크 위에서는 관성이 생겨 미끄러진다 (LinearVelocity로 속도를 천천히 따라감)
+	  범퍼카   : 내가 범퍼카(Park_Bumper)일 때 다른 범퍼카·벽에 부딪히면 튕겨 나감 + 화면 흔들림
+	  귀신의 집: "ScareZone"에 들어가면 미라가 튀어나옴 (내 화면에서만) + 붉은 번쩍임 + 흔들림
+	  횃불     : Park_Flicker 빛 깜빡임
+]]
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+
+local Text = require(ReplicatedStorage.Core.Shared.Text)
+local Config = require(ReplicatedStorage.Game.Config)
+local Ui = require(script.Parent.Ui)
+
+local Activities = {}
+
+local me = Players.LocalPlayer
+local MAP = Config.Game.Map
+
+local shakeUntil = 0
+local shakePower = 0
+
+local function shake(power: number, seconds: number)
+	shakePower = math.max(shakePower, power)
+	shakeUntil = math.max(shakeUntil, os.clock() + seconds)
+end
+
+local function rootAndHumanoid(): (BasePart?, Humanoid?)
+	local character = me.Character
+	if not character then
+		return nil, nil
+	end
+	local root = character:FindFirstChild("HumanoidRootPart")
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if root and root:IsA("BasePart") and humanoid then
+		return root, humanoid
+	end
+	return nil, nil
+end
+
+------------------------------------------------------------------------
+-- 스케이트
+------------------------------------------------------------------------
+
+local skate: LinearVelocity? = nil
+local skateVel = Vector3.zero
+local skating = false
+
+local function onRink(root: BasePart): boolean
+	local p = root.Position
+	return math.abs(p.X) < MAP.Rink.HalfX - 1 and math.abs(p.Z) < MAP.Rink.HalfZ - 1 and p.Y < MAP.Dome.B1Y + 6
+end
+
+local function updateSkate(dt: number, root: BasePart, humanoid: Humanoid)
+	local want = onRink(root) and not root.Anchored and humanoid.FloorMaterial == Enum.Material.Ice
+	if want and not skating then
+		skating = true
+		skateVel = Vector3.new(root.AssemblyLinearVelocity.X, 0, root.AssemblyLinearVelocity.Z)
+		local att = root:FindFirstChild("SkateAttachment") :: Attachment?
+		if not att then
+			local a = Instance.new("Attachment")
+			a.Name = "SkateAttachment"
+			a.Parent = root
+			att = a
+		end
+		local lv = Instance.new("LinearVelocity")
+		lv.Attachment0 = att
+		lv.ForceLimitMode = Enum.ForceLimitMode.PerAxis
+		lv.MaxAxesForce = Vector3.new(40000, 0, 40000)
+		lv.VelocityConstraintMode = Enum.VelocityConstraintMode.Vector
+		lv.RelativeTo = Enum.ActuatorRelativeTo.World
+		lv.Parent = root
+		skate = lv
+		Ui.Toast(Text.Format("Skate_On"), Ui.Colors.Sky)
+	elseif not want and skating then
+		skating = false
+		if skate then
+			skate:Destroy()
+			skate = nil
+		end
+	end
+	if skating and skate then
+		local target = humanoid.MoveDirection * 30
+		-- 밀 때는 천천히 빨라지고, 손을 떼면 아주 천천히 멈춤 (얼음 느낌)
+		local rate = if target.Magnitude > 0.1 then 1.6 else 0.35
+		skateVel = skateVel:Lerp(target, 1 - math.exp(-rate * dt))
+		skate.VectorVelocity = skateVel
+	end
+end
+
+------------------------------------------------------------------------
+-- 범퍼카
+------------------------------------------------------------------------
+
+local lastBump = 0
+
+local function updateBumper(root: BasePart, humanoid: Humanoid)
+	if not me:GetAttribute("Park_Bumper") then
+		return
+	end
+	humanoid.JumpHeight = 0
+	local now = os.clock()
+	if now - lastBump < 0.45 then
+		return
+	end
+	local pos = root.Position
+	local push: Vector3? = nil
+	for _, other in Players:GetPlayers() do
+		if other ~= me and other:GetAttribute("Park_Bumper") then
+			local oc = other.Character
+			local oroot = oc and oc:FindFirstChild("HumanoidRootPart")
+			if oroot and oroot:IsA("BasePart") then
+				local d = Vector3.new(pos.X - oroot.Position.X, 0, pos.Z - oroot.Position.Z)
+				if d.Magnitude < 6.2 and d.Magnitude > 0.01 then
+					push = d.Unit * 55
+				end
+			end
+		end
+	end
+	local b = MAP.Bumper
+	if pos.X < b.X1 + 4 then
+		push = Vector3.new(40, 0, 0)
+	elseif pos.X > b.X2 - 4 then
+		push = Vector3.new(-40, 0, 0)
+	elseif pos.Z < b.Z1 + 4 then
+		push = Vector3.new(0, 0, 40)
+	elseif pos.Z > b.Z2 - 4 and math.abs(pos.X - (b.X1 + b.X2) / 2) > 5 then
+		push = Vector3.new(0, 0, -40)
+	end
+	if push then
+		lastBump = now
+		root.AssemblyLinearVelocity = push + Vector3.new(0, 6, 0)
+		shake(0.35, 0.25)
+	end
+end
+
+local wasBumper = false
+local function bumperToast()
+	local on = me:GetAttribute("Park_Bumper") ~= nil
+	if on and not wasBumper then
+		Ui.Toast(Text.Format("Bumper_On"), Color3.fromRGB(255, 200, 40))
+	elseif not on and wasBumper then
+		local _, humanoid = rootAndHumanoid()
+		if humanoid then
+			humanoid.JumpHeight = 7.2
+		end
+	end
+	wasBumper = on
+end
+
+------------------------------------------------------------------------
+-- 귀신의 집
+------------------------------------------------------------------------
+
+local zones: { BasePart } = {}
+local zoneCooldown: { [BasePart]: number } = {}
+local flickers: { PointLight } = {}
+local scareGui: ScreenGui = nil :: any
+local scareFlash: Frame = nil :: any
+
+local function makeMummy(at: CFrame): Model
+	local m = Instance.new("Model")
+	m.Name = "Mummy"
+	local wrap = Color3.fromRGB(226, 216, 186)
+	local function piece(
+		name: string,
+		size: Vector3,
+		offset: CFrame,
+		color: Color3,
+		material: Enum.Material?,
+		shape: Enum.PartType?
+	)
+		local p = Instance.new("Part")
+		p.Name = name
+		p.Size = size
+		p.Color = color
+		p.Material = material or Enum.Material.Fabric
+		p.Anchored = true
+		p.CanCollide = false
+		p.CanQuery = false
+		p.CastShadow = false
+		if shape then
+			p.Shape = shape
+		end
+		p.CFrame = at * offset
+		p.Parent = m
+	end
+	piece("Torso", Vector3.new(2.4, 3, 1.4), CFrame.new(0, 3.6, 0), wrap)
+	piece("Head", Vector3.new(1.7, 1.8, 1.6), CFrame.new(0, 5.9, 0), wrap)
+	piece("LegL", Vector3.new(1, 2.4, 1), CFrame.new(-0.6, 1.2, 0), wrap)
+	piece("LegR", Vector3.new(1, 2.4, 1), CFrame.new(0.6, 1.2, 0), wrap)
+	-- 팔을 앞으로 뻗음
+	piece("ArmL", Vector3.new(0.9, 0.9, 3), CFrame.new(-1.6, 4.6, -1.4), wrap)
+	piece("ArmR", Vector3.new(0.9, 0.9, 3), CFrame.new(1.6, 4.6, -1.4), wrap)
+	for i = 0, 4 do
+		piece(
+			"Bandage",
+			Vector3.new(2.5, 0.2, 1.5),
+			CFrame.new(0, 2.4 + i * 0.6, 0) * CFrame.Angles(0, 0, math.rad(if i % 2 == 0 then 8 else -8)),
+			Color3.fromRGB(180, 168, 136)
+		)
+	end
+	for _, x in { -0.4, 0.4 } do
+		piece(
+			"Eye",
+			Vector3.new(0.35, 0.35, 0.2),
+			CFrame.new(x, 6.1, -0.82),
+			Color3.fromRGB(255, 40, 40),
+			Enum.Material.Neon,
+			Enum.PartType.Ball
+		)
+	end
+	m.WorldPivot = at
+	m.Parent = workspace
+	return m
+end
+
+local function scare(zone: BasePart, root: BasePart)
+	-- 미라: 구역 너머 벽 쪽에서 플레이어를 향해 덮침
+	local toPlayer = Vector3.new(root.Position.X - zone.Position.X, 0, root.Position.Z - zone.Position.Z)
+	local dir = if toPlayer.Magnitude > 0.1 then toPlayer.Unit else Vector3.new(0, 0, 1)
+	local floorY = zone.Position.Y - 3
+	local startPos = Vector3.new(zone.Position.X, floorY - 7, zone.Position.Z) - dir * 2.5
+	local endPos = Vector3.new(root.Position.X, floorY, root.Position.Z) - dir * 3
+	local mummy = makeMummy(CFrame.lookAt(startPos, startPos + dir))
+	local holder = Instance.new("CFrameValue")
+	holder.Value = CFrame.lookAt(startPos, startPos + dir)
+	holder.Changed:Connect(function(v: CFrame)
+		mummy:PivotTo(v)
+	end)
+	local up = TweenService:Create(
+		holder,
+		TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+		{ Value = CFrame.lookAt(endPos, endPos + dir) }
+	)
+	up:Play()
+	shake(0.9, 0.6)
+	scareFlash.BackgroundTransparency = 0.35
+	TweenService:Create(scareFlash, TweenInfo.new(0.8), { BackgroundTransparency = 1 }):Play()
+	local sound = Instance.new("Sound")
+	sound.SoundId = "rbxasset://sounds/swoosh.wav"
+	sound.Volume = 1
+	sound.PlaybackSpeed = 0.6
+	sound.Parent = root
+	sound:Play()
+	task.delay(1.6, function()
+		mummy:Destroy()
+		holder:Destroy()
+		sound:Destroy()
+	end)
+end
+
+local function updateHaunted(root: BasePart)
+	local now = os.clock()
+	for _, zone in zones do
+		if zone.Parent then
+			local rel = zone.CFrame:PointToObjectSpace(root.Position)
+			local half = zone.Size / 2
+			if math.abs(rel.X) < half.X and math.abs(rel.Y) < half.Y + 2 and math.abs(rel.Z) < half.Z then
+				if now >= (zoneCooldown[zone] or 0) then
+					zoneCooldown[zone] = now + 8
+					scare(zone, root)
+				end
+			end
+		end
+	end
+end
+
+local function watch(d: Instance)
+	if d:IsA("BasePart") and d.Name == "ScareZone" then
+		table.insert(zones, d)
+	elseif d:IsA("PointLight") and d.Parent and d.Parent:GetAttribute("Park_Flicker") then
+		table.insert(flickers, d)
+	end
+end
+
+function Activities.Start()
+	scareGui = Ui.ScreenGui("ParkScare", 40)
+	scareGui.IgnoreGuiInset = true
+	scareFlash = Ui.Frame(scareGui, UDim2.fromScale(1, 1), UDim2.fromScale(0, 0), Color3.fromRGB(120, 0, 0), 1)
+	for _, d in workspace:GetDescendants() do
+		watch(d)
+	end
+	workspace.DescendantAdded:Connect(watch)
+	me:GetAttributeChangedSignal("Park_Bumper"):Connect(bumperToast)
+
+	local camera = workspace.CurrentCamera
+	local flickerT = 0
+	RunService.RenderStepped:Connect(function(dt: number)
+		local root, humanoid = rootAndHumanoid()
+		if root and humanoid then
+			updateSkate(dt, root, humanoid)
+			updateBumper(root, humanoid)
+			updateHaunted(root)
+		end
+		flickerT += dt
+		if flickerT > 0.08 then
+			flickerT = 0
+			for _, l in flickers do
+				l.Brightness = 0.8 + math.random() * 0.8
+			end
+		end
+		-- 화면 흔들림
+		local now = os.clock()
+		if now < shakeUntil then
+			local p = shakePower * (shakeUntil - now)
+			camera.CFrame = camera.CFrame
+				* CFrame.Angles(math.rad((math.random() - 0.5) * 4 * p), math.rad((math.random() - 0.5) * 4 * p), 0)
+		else
+			shakePower = 0
+		end
+	end)
+end
+
+return Activities

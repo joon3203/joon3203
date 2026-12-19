@@ -1,0 +1,100 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JUPITER · 작업실</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101318;color:#eff1f4;font:15px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header,main{width:min(1160px,93%);margin:auto}header,.row,nav{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header{height:88px;border-bottom:1px solid #2b3037}b{letter-spacing:3px;font-size:19px}small,.muted{color:#a2adb9;font-size:13px}header small{margin-left:auto}main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:36px;padding:34px 0}section,aside{min-width:0}
+.hero{position:relative;overflow:hidden;padding:26px 0 35px}svg{position:absolute;right:0;top:0;width:230px;z-index:-1}h1{font-size:clamp(25px,3vw,36px);letter-spacing:-1.5px;margin:7px 0 0}h2{font-size:16px;margin:0 0 14px}em{font:600 11px monospace;letter-spacing:1.8px;color:#ffba80}
+article,.box{border:1px solid #303641;border-radius:17px;padding:20px;background:#191e25;margin-bottom:16px}article{white-space:pre-wrap}article.user{background:transparent;border:none;padding:5px 0;text-align:right;color:#ffc591}
+button,textarea{font:inherit;color:inherit;border:none}button{background:#262d36;padding:8px 14px;border-radius:10px;cursor:pointer;font-size:14px}button:hover{background:#353e49}button:disabled{opacity:.45;cursor:wait}button.active,.go{background:#ffb77b;color:#23190e;font-weight:650}.go:hover,button.active:hover{background:#ffce9e}
+nav{gap:4px}nav button{background:none;color:#adb7c3}textarea{display:block;background:transparent;resize:vertical;width:100%;padding:18px 4px;outline:none;min-height:120px}textarea::placeholder{color:#8893a1}.box:focus-within{border-color:#aa8061}.right{margin-left:auto}.line{border-top:1px solid #303641;padding-top:15px}.chip{background:transparent;border:1px solid #343a45;color:#bdc7d1;font-size:13px}.task{display:flex;align-items:baseline;gap:10px;margin:10px 0}.task button{padding:2px 8px}.due{color:#ffae87}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#10151b;border-radius:10px;padding:12px;font:14px/1.6 monospace;unicode-bidi:plaintext}details{margin:12px 0}summary{cursor:pointer}#log:empty{display:none}#hint{flex:1;min-width:140px}#status{color:#98d6b5}.box p{margin:6px 0 12px}#log article:last-child{border-color:#836348}
+@media(max-width:850px){main{grid-template-columns:1fr;gap:20px;padding-top:12px}header{height:70px}svg{width:158px;opacity:.65}.box{padding:14px}nav button{padding:7px 9px}header small{font-size:11px}.hero{padding:20px 0}h1{max-width:73%}}
+body{background:radial-gradient(ellipse at top left,#282131 0,transparent 52%),#101019;min-height:100vh;color:#f3eedf}header b{font:600 23px Georgia,serif;letter-spacing:4px;color:#edcf91}.hero{isolation:isolate}article,.box{background:#1d1c27;border-color:#373442}button{background:#302d3c}button.active,.go{background:#e7c789}em,article.user{color:#e8c887}
+#speech{background:linear-gradient(110deg,#392434,#242031);border:1px solid #67444c;border-radius:14px;padding:14px;margin:16px 0 0}
+#mic{background:#f0d59f;color:#281d15;font-weight:bold}#mic.live{background:#bb495b;color:white}#voiceMsg{display:block;margin-top:8px;color:#e2d7ca}
+meter{width:70px;max-width:100%;accent-color:#e7c789}#speech small{font-size:12px}#mic:disabled,#wake:disabled{cursor:default}#speech button{padding:7px 12px}
+@media(max-width:550px){.hero svg{width:105px;top:10px}h1{font-size:21px}#speech .right{display:none}header b{font-size:17px}#speech{padding:9px}#speech button{font-size:13px}}
+</style>
+<header><b>ϟ JUPITER</b><em>1.1.1</em><small id="status">연결 중</small></header>
+<main><section>
+<div class="hero"><em id="date">WORKSPACE</em><h1>명령을 기다리고 있어.</h1>
+<svg viewBox="0 0 240 152" aria-hidden="true">
+<defs>
+<linearGradient id="gold" x2=".3" y2="1"><stop stop-color="#fff1b7"/><stop offset="1" stop-color="#ae8039"/></linearGradient>
+<g id="leaf"><path d="M0 0Q-15 -3 -16 -21Q-2 -15 0 0M1 0Q-3 -12 11 -21Q12 -8 1 0"/></g>
+<g id="laurel" fill="url(#gold)"><path d="M130 146 Q39 117 69 39" stroke="#cfaa64" stroke-width="2" fill="none"/>
+<use href="#leaf" transform="translate(103 134) rotate(-58)"/><use href="#leaf" transform="translate(85 121) rotate(-45)"/><use href="#leaf" transform="translate(70 102) rotate(-26)"/><use href="#leaf" transform="translate(63 81) rotate(-7)"/><use href="#leaf" transform="translate(64 59) rotate(15)"/><path d="M69 42Q67 24 88 15Q85 31 69 42"/></g>
+</defs>
+<use href="#laurel"/><use href="#laurel" transform="translate(240 0) scale(-1 1)"/>
+<path fill="url(#gold)" d="M141 12L94 80H119L104 124L151 61H126Z"/>
+<path stroke="#bea066" fill="none" d="M87 48L105 59M153 87L165 95M103 91L87 103M146 47L158 36M28 78H5M212 78H235"/>
+</svg></div>
+<div id="log" aria-live="polite"></div>
+<div class="box" id="composer"><nav></nav><div id="speech"><div class="row"><button id="mic" disabled>말하기</button><button id="wake" disabled>호출어 대기</button><button id="cancelVoice" hidden>취소</button><meter id="meter" min="0" max="1" value="0" aria-label="마이크 입력"></meter><small class="right">⌃ ⇧ Space</small></div><small id="voiceMsg" role="status">음성 연결 확인 중</small><div id="diag" style="white-space:pre-wrap;font-size:13px;overflow-wrap:anywhere;color:#fbdca2"></div><button id="retry" hidden>음성 재시도</button></div><textarea id="q" maxlength="20000" aria-label="작업 입력"></textarea><div class="row line"><small id="hint"></small><button class="go" id="submit">실행 ↵</button></div></div>
+<div class="row" id="chips"></div>
+</section><aside>
+<div class="box"><h2>할 일 <small id="count"></small></h2><div id="tasks"></div><button class="chip" id="add">＋ 할 일 추가</button></div>
+<div class="box"><h2>내 루틴</h2><div id="routines"></div><button class="chip" id="save">＋ 루틴 만들기</button></div>
+<div class="box"><h2>작업 폴더</h2><p class="muted">~/JUPITER-Work<br>TXT · MD · JSON · CSV</p><div class="row"><button id="folder">Finder 열기</button><button id="files">파일 목록</button></div></div>
+<details><summary>명령어와 사용법</summary><pre id="help"></pre><small>⌘ + Enter로 실행해. 알림은 서버 실행 중에만 동작해. 화면을 새로고침하면 대화와 승인 버튼이 사라져.</small></details>
+<button class="chip" id="clear">화면 비우기</button>
+</aside></main>
+<script>
+const $=s=>document.querySelector(s), key=location.hash.slice(1)||sessionStorage.key;
+sessionStorage.key=key;history.replaceState(null,'','/');
+const modes={
+local:['로컬','할일 기말고사 복습','한 줄은 즉시 실행 · 여러 줄은 승인 후 실행','실행',['시간','계산 525000 - 60000','기억 목록','알림 25분 스트레칭','작성 실험.md :: 오늘의 관찰']],
+agent:['에이전트','지출.csv 통계를 보고 절약 계획을 계획.md로 작성해줘.','목표를 AI에 전송 · 단계별 승인','계획 요청',['오늘 할 일을 읽고 우선순위를 정해줘','파일 목록에서 CSV를 찾아 분석해줘']],
+chat:['AI 질문','이진 탐색의 불변식을 설명해줘.','입력한 질문만 AI에 전송 · 단발성','질문 전송',[]],
+screen:['화면 분석','선택한 영역의 오류와 해결 방법을 설명해줘.','승인 후 선택 영역과 질문을 AI에 전송','선택 준비',[]],
+routine:['루틴 저장','공부 시작\n계산기 열어\n알림 25분 휴식','첫 줄은 이름 · 이후 한 줄에 한 명령씩 최대 5개','저장',[]]};
+let mode='local',busy=false,version='';
+function el(parent,tag,t,c=''){let x=document.createElement(tag);x.textContent=t;x.className=c;parent.append(x);return x}
+function btn(parent,t,fn,c){let b=el(parent,'button',t,c);b.onclick=fn;return b}
+function select(m,v=''){
+ voiceUI.stop();mode=m;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.textContent===modes[m][0]));
+ let [,p,h,t,examples]=modes[m];$('#q').placeholder=p;$('#q').value=v;$('#hint').textContent=h;$('#submit').textContent=t;$('#chips').textContent='';
+ examples.forEach(x=>btn($('#chips'),x,()=>select(m,x),'chip'));$('#q').focus({preventScroll:true})
+}
+for(let m in modes)btn($('nav'),modes[m][0],()=>select(m));
+async function api(op,s=''){
+ let r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json','X-Jupiter':key},body:JSON.stringify({op,s})});
+ if(!r.ok)throw Error('접속 주소를 다시 확인해줘.');let data=await r.json();if(data.error)throw Error(data.error);return data
+}
+async function refresh(){
+ try{
+ let d=await api('state');voiceUI.sync(d.voice,d.detail,d.backend);$('#status').textContent='● 서버 연결  ·  '+d.model;
+ let v=JSON.stringify(d)+d.tasks.filter(t=>t[2]&&t[2]*1000<Date.now()).length;if(version===v)return;version=v;
+ let t=$('#tasks'),r=$('#routines');t.textContent='';r.textContent='';$('#count').textContent=d.tasks.length;
+ if(!d.tasks.length)el(t,'p','남은 할 일이 없어.','muted');
+ for(let [i,title,due] of d.tasks){let a=el(t,'div','','task');let b=btn(a,'✓',()=>send('local','완료 '+i));b.title='완료 처리';let x=el(a,'span',title);if(due)el(x,'small',' · '+new Date(due*1000).toLocaleString('ko-KR'),due*1000<Date.now()?'due':'')}
+ for(let [name,body] of Object.entries(d.routines)){let a=el(r,'div','','task');btn(a,name,()=>select('local',body));btn(a,'×',()=>{if(confirm(name+' 삭제할까?'))send('remove',name)},'right')}
+ if(!r.children.length)el(r,'p','자주 쓰는 명령을 묶어봐.','muted')
+ }catch{ $('#status').textContent='연결 끊김 · Start.command 확인'}
+}
+async function send(op,s,group){
+ if(busy||!s.trim())return;voiceUI.stop();busy=true;$('#submit').disabled=true;
+ if(group)group.remove();else el($('#log'),'article',s,'user');
+ let a=el($('#log'),'article','처리 중…');a.scrollIntoView({block:'nearest'});
+ try{
+ let d=await api(op,s);a.textContent=d.message;
+ if(!d.token&&'speechSynthesis' in window&&d.message){
+ let x=el(a,'div','','row');btn(x,'읽어주기',()=>{
+ const voice=speechSynthesis.getVoices().find(v=>v.localService&&v.lang.startsWith('ko'));
+ if(!voice){alert('브라우저에서 로컬 한국어 음성을 찾지 못했어.');return}
+ speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(d.message.slice(0,2000));u.voice=voice;u.lang='ko-KR';speechSynthesis.speak(u)
+ },'chip');btn(x,'정지',()=>speechSynthesis.cancel(),'chip')
+ }
+ if(d.steps)d.steps.forEach((x,i)=>el(a,'pre',(i+1)+'. '+x));
+ if(d.feedback){let det=el(a,'details','');el(det,'summary','AI에 보낼 결과 확인 · 각 3,000자 이내');d.feedback.forEach(x=>el(det,'pre',x))}
+ if(d.token){let g=el(a,'div','','row');btn(g,({send:'결과 전송 후 계속',run:'위 명령 실행',screen:'영역 선택 및 전송'})[d.kind],()=>send('approve',d.token,g),'go');btn(g,'취소',()=>send('cancel',d.token,g))}
+ }catch(err){a.textContent=err.message}
+ finally{busy=false;$('#submit').disabled=false;refresh();a.scrollIntoView({block:'nearest'})}
+}
+$('#submit').onclick=()=>{let s=$('#q').value;if(!busy&&!voiceUI.active()&&s.trim()){$('#q').value='';send(mode,s)}};
+$('#q').onkeydown=e=>{if(!e.isComposing&&e.key==='Enter'&&(e.metaKey||e.ctrlKey))$('#submit').click()};
+$('#date').textContent=new Date().toLocaleDateString('ko-KR',{dateStyle:'full'});
+$('#add').onclick=()=>select('local','할일 ');$('#save').onclick=()=>select('routine',modes.routine[1]);
+$('#folder').onclick=()=>send('local','작업 폴더');$('#files').onclick=()=>send('local','파일 목록');
+$('#clear').onclick=()=>{if(!busy)$('#log').textContent=''};
+</script><script src='/voice.js'></script><script>select('local');refresh();setInterval(refresh,5000);api('local','도움말').then(d=>$('#help').textContent=d.message).catch(()=>{});
+</script></html>

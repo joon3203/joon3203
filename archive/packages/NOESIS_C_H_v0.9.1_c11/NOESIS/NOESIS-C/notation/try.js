@@ -1,0 +1,2 @@
+const G=require('./gyeol.js');const t=process.argv[2]?require('fs').readFileSync(process.argv[2],'utf8'):'';const {L,G:g}=G.run(t);console.log('이름',g.N.join(' '),'남은 경우',g.left.length+'/'+g.all);
+for(const d of L)console.log(d.n,d.kind,d.src,d.sign?`⟨${d.sign}⟩ ⟨${d.say}⟩ 지움 ${d.cut}`:'',d.msg||'',d.out?JSON.stringify({v:d.out.verdict,b:d.out.because,next:d.out.next,first:d.out.first,c:d.out.count,pair:d.out.pair&&d.out.pair.map(w=>g.show(w).map(x=>x.join('')).join(' '))}):'');

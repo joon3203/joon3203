@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>결, 지우고 가르고 묻는 기호</title>
+<meta name="claude:search" content="생각을 적는 작은 기호체계 '결'의 작업대. 문장이나 기호를 적으면 맞지 않는 경우가 지워지고, 물음을 적으면 남은 경우가 답에 따라 색으로 갈린다. 같은 뜻을 말, 기호, 그림으로 함께 보여준다. 논리 놀이터, 사고 도구.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17130d);--ink:light-dark(#1a1611,#f6efe2);--soft:light-dark(#655d50,#b8ad99);--line:light-dark(#d9d2c5,#453d30);--pad:light-dark(#ffd23f,#e0b020);--padink:#1a1611;--a:light-dark(#1f4fd8,#7fa2ff);--b:light-dark(#d93a1e,#ff8a6b);--c:light-dark(#00796b,#4fc9b6);--d:light-dark(#8a3ab9,#cf95f0);--on:light-dark(#fff,#17130d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0}h2{font-size:24px;line-height:1.25;font-weight:700}.w{max-width:1200px;margin:auto;padding:0 20px}button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:8px}:focus-visible{outline:3px solid var(--a);outline-offset:2px}small{font-size:14px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>.top{background:var(--pad);color:var(--padink)}.top .w{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px;padding-block:26px 30px}.top h1{font-size:44px;line-height:1.05;font-weight:700}.top p{margin-top:6px}textarea{width:100%;margin-top:16px;min-height:216px;border:0;border-radius:10px;padding:16px;background:#fffdf6;color:#1a1611;font:500 18px/1.75 "IBM Plex Sans KR",sans-serif;resize:vertical}.ex{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ex button,.keys button{background:transparent;border:1.5px solid #1a1611;padding:6px 12px}.ex button[aria-pressed=true]{background:#1a1611;color:var(--pad)}.keys{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.keys button{min-width:44px;padding:4px 8px;font-weight:700;font-size:18px}
+.lines{list-style:none;margin:0;padding:0;align-self:start}.lines li{padding:11px 0;border-bottom:1.5px solid #1a161133;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px}.lines .s{font-size:21px;font-weight:700;line-height:1.35}.lines .t{font-size:15px;grid-column:1}.lines .n{grid-column:2;grid-row:1/3;text-align:right;font-size:14px;align-self:center}.lines button{text-align:left;background:none;border:0;padding:0;min-height:0;width:100%;display:contents}.lines .q .s{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}.lines .bad .s{font-weight:500}@media(max-width:820px){.top .w{grid-template-columns:minmax(0,1fr);gap:18px}.top h1{font-size:36px}}</style>
+<section class="top"><div class="w"><div><h1>결</h1><p>말은 경우를 지우고, 물음은 남은 경우를 가른다.</p>
+<textarea id="src" spellcheck="false" aria-label="적는 곳"></textarea><div class="keys" id="keys" aria-label="기호 넣기"></div><div class="ex" id="ex" aria-label="예시"></div></div><ol class="lines" id="lines" aria-live="polite"></ol></div></section>
+<style>.field{padding-block:30px 36px}.ans{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px;align-items:end}.ans h2{font-size:30px}.more{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.more button{background:none;border:1.5px solid var(--line);padding:6px 14px}.more button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.grp{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 16px;padding:14px 0;border-top:1.5px solid var(--line);align-items:start}.grp>b{padding-top:8px;font-weight:500}.tiles{display:flex;flex-wrap:wrap;gap:8px}.tile{border-radius:8px;padding:8px 11px;min-width:54px;background:var(--k,var(--soft));color:var(--on);display:flex;gap:8px;align-items:center;font-size:15px;line-height:1.35}.tile i{font-style:normal;font-weight:700;font-size:13px;border:1.5px solid currentColor;border-radius:50%;min-width:22px;height:22px;display:grid;place-items:center;padding:0 3px}.tile s{text-decoration:none;opacity:.78}.gone{background:none;color:var(--soft);border:1.5px dashed var(--line);text-decoration:line-through}.dots{display:inline-grid;grid-template-columns:repeat(4,8px);gap:3px}.dots u{width:8px;height:8px;border-radius:50%;border:1.5px solid currentColor}.dots u.on{background:currentColor}details{margin-top:8px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--soft)}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}.pair div{border:2px solid var(--k);border-radius:10px;padding:12px 14px}@media(max-width:600px){.grp{grid-template-columns:minmax(0,1fr)}.ans{grid-template-columns:minmax(0,1fr)}.pair{grid-template-columns:minmax(0,1fr)}}</style>
+<section class="field"><div class="w" id="field" aria-live="polite"></div></section>
+<style>.ref{background:var(--ink);color:var(--bg);padding-block:34px 40px}.ref h2{margin-bottom:14px}.ref dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 28px;margin:0}.ref dt{font-size:24px;font-weight:700;line-height:1.3}.ref dd{margin:2px 0 0}.ref p{margin-top:26px;max-width:68ch}@media(max-width:820px){.ref dl{grid-template-columns:minmax(0,1fr)}}</style>
+<section class="ref"><div class="w"><h2>기호는 일상에서 이미 쓰는 것만</h2><dl>
+<div><dt>비 → 우산</dt><dd>비면 우산. "비인데 우산이 아닌 경우"를 지운다.</dd></div><div><dt>!비</dt><dd>비가 아님.</dd></div><div><dt>비 = 장마</dt><dd>둘은 늘 같다.</dd></div>
+<div><dt>비 | 눈, 비 & 바람</dt><dd>또는, 그리고.</dd></div><div><dt>의도 × 우연</dt><dd>함께 안 됨.</dd></div><div><dt>2+(국어, 수학, 영어)</dt><dd>셋 중 둘 이상. <b>2(…)</b>는 딱 둘.</dd></div>
+<div><dt>비 ? 우산</dt><dd>비를 알면 우산이 정해지나. 왼쪽을 비우면 적힌 말만으로 묻는다.</dd></div><div><dt>불' = !불</dt><dd>한 걸음 뒤. 불''는 두 걸음, 물음의 불*는 끝까지.</dd></div><div><dt>외출 : 우산 | !비</dt><dd>식에 이름을 붙여 하나로 쓴다.</dd></div>
+<div><dt>(a → b) ≈ (비 → 우산)</dt><dd>이름만 바꾸면 같은 모양인가.</dd></div><div><dt>우산 없이는 외출 안 됨</dt><dd>말로 적어도 된다. 어떤 기호로 들었는지 옆에 보인다.</dd></div><div><dt># 설명</dt><dd># 뒤는 읽지 않는다.</dd></div></dl>
+<p>예와 아니오로 나뉘는 것만 다룬다. 확률, 크기 비교, 최선의 선택은 적을 수 없고, 원인은 움직임(')으로 적은 만큼만 다룬다. 이름은 한 번에 8개까지. 경우가 지워졌다는 것은 적은 말이 맞을 때의 이야기이지, 세상이 그렇다는 뜻은 아니다.</p></div></section>
+<script>
+/* 결 0.9.1-g1 — 지우고, 가르고, 묻는다.
+ * 뜻의 바탕은 '경우'의 모음 하나뿐이다.
+ *   말      : 맞지 않는 경우를 지운다          비 → 우산
+ *   움직임  : 경우를 다음 경우로 보낸다        불' = !불
+ *   물음    : 왼쪽을 알면 오른쪽이 정해지나    비 ? 우산
+ *   묶음    : 식에 이름을 붙인다               외출 : !비 | 우산
+ *   닮음    : 이름만 바꿔 같은 모양인가        (a → b) ≈ (비 → 우산)            */
+'use strict';
+const Gyeol=(()=>{
+const ID='[A-Za-z가-힣_][A-Za-z가-힣_0-9]*',isName=s=>new RegExp('^'+ID+'$').test(s);
+const bat=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c<11172&&c%28>0};
+const err=(m)=>{throw Error(m)};
+/* ---------- 말 → 식. 조사는 받침 규칙으로만 뗀다 ---------- */
+function strip(w,withB,without){ // 받침이 있으면 withB, 없으면 without 조사
+ if(w.endsWith(withB)){const s=w.slice(0,-withB.length);if(s&&bat(s))return s}
+ if(w.endsWith(without)){const s=w.slice(0,-without.length);if(s&&!bat(s))return s}return null}
+function lit(s){s=s.trim().replace(/[.。]$/,'');let m;
+ if(m=s.match(/^(\S+) (?:아님|아니다|아닌|없음|없다|안 됨|안 된다)$/)){const n=strip(m[1],'이','가')||m[1];return isName(n)?'!'+n:null}
+ if(m=s.match(/^(\S+?)(?:이다|임)$/)){if(isName(m[1])&&bat(m[1]))return m[1]}
+ return isName(s)?s:null}
+function speak(line){const s=line.trim().replace(/\s+/g,' ').replace(/[.。]$/,'');let m,a,b;const ok=(x,y,f)=>x&&y?f(x,y):null;
+ if(/ /.test(s)&&(a=lit(s)))return a;
+ if(m=s.match(/^(\S+) 때만 (.+)$/)){a=m[1].endsWith('일')?(w=>isName(w)?w:null)(m[1].slice(0,-1)):null;return ok(a,lit(m[2]),(x,y)=>`${y} → ${x}`)}
+ if(m=s.match(/^(\S+) 아닐 때만 (.+)$/))return ok(strip(m[1],'이','가')||m[1],lit(m[2]),(x,y)=>`${y} → !${x}`);
+ if(m=s.match(/^(\S+) 없이는? (.+)$/))return ok(isName(m[1])&&m[1],lit(m[2]),(x,y)=>y[0]==='!'?`${y.slice(1)} → ${x}`:`!${x} → ${y}`);
+ if(m=s.match(/^(\S+)인데 (.+) 경우는 없(?:다|음)$/)){b=lit(m[2].replace(/인$/,''));return ok(isName(m[1])&&m[1],b,(x,y)=>`${x} → ${y[0]==='!'?y.slice(1):'!'+y}`)}
+ if(m=s.match(/^(\S+) 아니면 (.+)$/))return ok(strip(m[1],'이','가')||m[1],lit(m[2]),(x,y)=>`!${x} → ${y}`);
+ if(m=s.match(/^(\S+) (\S+) (?:함께|같이) (?:안 됨|안 된다|못 함|못 한다)$/))return ok(strip(m[1],'과','와'),strip(m[2],'은','는')||strip(m[2],'이','가')||m[2],(x,y)=>`${x} × ${y}`);
+ if(m=s.match(/^(\S+) (\S+) 늘 같(?:음|다)$/))return ok(strip(m[1],'과','와'),strip(m[2],'은','는')||m[2],(x,y)=>`${x} = ${y}`);
+ if(m=s.match(/^(.+) 또는 (.+)$/))return ok(lit(m[1]),lit(m[2]),(x,y)=>`${x} | ${y}`);
+ if(m=s.match(/^(.+) 그리고 (.+)$/))return ok(lit(m[1]),lit(m[2]),(x,y)=>`${x} & ${y}`);
+ if(m=s.match(/^(\S+) (.+)$/)){a=strip(m[1],'이면','면');return ok(a,lit(m[2]),(x,y)=>`${x} → ${y}`)}
+ return null}
+/* ---------- 식 읽기. 묶는 힘: ' ! & | × → = (뒤로 갈수록 느슨) ---------- */
+const RANK={'=':1,'→':2,'×':3,'|':4,'&':5};
+const norm=s=>s.replace(/<->|↔|≡/g,'=').replace(/->|⇒/g,'→').replace(/¬|~/g,'!').replace(/∧/g,'&').replace(/∨/g,'|').replace(/[’′]/g,"'");
+function parse(src){const s=norm(src),re=new RegExp(`\\s+|\\d+\\+?(?=\\()|[01](?![0-9(])|[=→×|&!()',*]|${ID}`,'y');const T=[];let p=0;
+ while(p<s.length){re.lastIndex=p;const m=re.exec(s);if(!m)err(`'${s[p]}'에서 읽기를 멈췄다`);p=re.lastIndex;if(m[0].trim())T.push(m[0])}
+ let i=0;const need=x=>{if(T[i++]!==x)err(`${x} 가 있어야 한다`)};
+ function atom(){const t=T[i++];let a;if(t===undefined)err('식이 중간에 끝났다');
+  if(t==='!')return ['!',atom()];
+  if(t==='('){a=expr(1);need(')')}
+  else if(/^\d+\+?$/.test(t)&&T[i]==='('){i++;const L=[expr(1)];while(T[i]===','){i++;L.push(expr(1))}need(')');a=['#',t,...L]}
+  else if(t==='0'||t==='1')a=['c',+t];
+  else if(isName(t))a=['v',t];else err(`'${t}' 앞에 이름이 있어야 한다`);
+  while(T[i]==="'"){i++;a=["'",a]}
+  if(T[i]==='*'){i++;a=['*',a]}return a}
+ function expr(min){let l=atom();while(RANK[T[i]]>=min){const o=T[i++];l=[o,l,expr(RANK[o]+(o==='→'?0:1))]}return l}
+ const a=expr(1);if(i<T.length)err(`'${T[i]}' 앞에서 식이 끝났다`);return a}
+const kids=a=>a.slice(1).filter(Array.isArray);
+const names=(a,S=new Set())=>{if(a[0]==='v')S.add(a[1]);else kids(a).forEach(k=>names(k,S));return S};
+const has=(a,o)=>a[0]===o||kids(a).some(k=>has(k,o));
+function show(a,min=0){const o=a[0];if(o==='c'||o==='v')return String(a[1]);if(o==='!'){const s=show(a[1],9);return '!'+s}
+ if(o==="'"||o==='*'){const k=a[1],s=show(k,9);return (k[0]==='!'?`(${s})`:s)+o}if(o==='#')return a[1]+'('+a.slice(2).map(x=>show(x)).join(', ')+')';
+ const r=RANK[o],s=show(a[1],o==='→'?r+1:r)+` ${o} `+show(a[2],o==='→'?r:r+1);return r<min?`(${s})`:s}
+/* ---------- 식 → 말 ---------- */
+const litSay=a=>a[0]==='v'?a[1]:a[0]==='!'&&a[1][0]==='v'?a[1][1]+' 아님':null;
+function say(a){const [o,l,r]=a,x=l&&Array.isArray(l)&&litSay(l),y=r&&litSay(r);const one=litSay(a);if(one)return one;if(!x||!y)return null;const X=l[0]==='v'?l[1]:null,Y=r[0]==='v'?r[1]:null;
+ if(o==='→')return X?`${X}${bat(X)?'이면':'면'} ${y}`:`${l[1][1]} 아니면 ${y}`;
+ if(o==='|')return `${x} 또는 ${y}`;if(o==='&')return `${x} 그리고 ${y}`;
+ if(X&&Y&&o==='×')return `${X}${bat(X)?'과':'와'} ${Y}${bat(Y)?'은':'는'} 함께 안 됨`;
+ if(X&&Y&&o==='=')return `${X}${bat(X)?'과':'와'} ${Y}${bat(Y)?'은':'는'} 늘 같음`;return null}
+/* ---------- 글 전체 읽기 ---------- */
+function read(text){const L=[],defs=new Map(),steps=new Map();
+ text.split(/\r?\n/).forEach((raw,k)=>{const s=norm(raw.split('#')[0]).trim();if(!s)return;const d={n:k+1,src:raw.split('#')[0].trim()};let m;try{
+  if(m=s.match(new RegExp(`^(${ID})\\s*:\\s*(.+)$`))){d.kind='묶음';d.name=m[1];d.a=parse(m[2]);if(defs.has(m[1]))err('이미 묶은 이름이다');defs.set(m[1],d)}
+  else if(s.includes('≈')){d.kind='닮음';const p=s.split('≈');if(p.length!==2)err('≈ 는 한 번만 쓴다');d.ab=p.map(parse)}
+  else if(s.includes('?')){d.kind='물음';const p=s.split('?');if(p.length!==2||!p[1].trim())err('물음은 아는 것 ? 묻는 것');const cut=t=>{const o=[];let z=0,b='';for(const c of t){if(c==='(')z++;if(c===')')z--;if(c===','&&!z){o.push(b);b=''}else b+=c}if(b.trim())o.push(b);return o.map(parse)};d.know=cut(p[0]);d.ask=cut(p[1])}
+  else if((m=s.match(new RegExp(`^(${ID})'\\s*=\\s*(.+)$`)))&&!/^.*'/.test(m[2])){d.kind='움직임';d.name=m[1];d.a=parse(m[2]);if(steps.has(m[1]))err('움직임은 이름마다 하나다');steps.set(m[1],d)}
+  else{d.kind='말';const t=speak(s);d.heard=t;d.a=parse(t||s)}
+ }catch(e){d.kind='오류';d.msg=e.message}L.push(d)});
+ const open=(a,trail)=>{if(a[0]==='v'&&defs.has(a[1])){if(trail.includes(a[1]))err(`${a[1]}의 묶음이 자기를 품는다`);return open(defs.get(a[1]).a,[...trail,a[1]])}return a.map(x=>Array.isArray(x)?open(x,trail):x)};
+ for(const d of L)if(d.kind!=='오류')try{if(d.kind==='움직임'&&defs.has(d.name))err('묶은 이름은 스스로 움직이지 않는다');if(d.a)d.x=open(d.a,d.kind==='묶음'?[d.name]:[]);if(d.ab)d.xy=d.ab.map(a=>open(a,[]));if(d.know){d.xk=d.know.map(a=>open(a,[]));d.xa=d.ask.map(a=>open(a,[]))}
+   if((d.kind==='말'&&has(d.x,'*'))||(d.xk&&d.xk.some(a=>has(a,'*')))||(d.xa&&d.xa.some(a=>a[0]!=='*'&&has(a,'*'))))err('* 는 물음의 오른쪽 끝에만 쓴다')}catch(e){d.kind='오류';d.msg=e.message}
+ return L}
+/* ---------- 경우 ---------- */
+const pop=w=>{let k=0;for(;w;w&=w-1)k++;return k};
+function world(L){const S=new Set();for(const d of L){if(d.kind==='오류'||d.kind==='닮음')continue;if(d.kind==='움직임')S.add(d.name);[d.x,...(d.xk||[]),...(d.xa||[])].filter(Boolean).forEach(a=>names(a,S))}
+ const N=[...S].sort((a,b)=>a<b?-1:1);if(N.length>8)err('이름은 한 번에 8개까지 다룬다');const all=1<<N.length,ix=Object.fromEntries(N.map((n,i)=>[n,i])),st=L.filter(d=>d.kind==='움직임');const nx=new Array(all);
+ const val=(a,w)=>{const [o,p,q]=a;switch(o){case 'c':return p;case 'v':return w>>ix[p]&1;case '!':return 1-val(p,w);case '&':return val(p,w)&val(q,w);case '|':return val(p,w)|val(q,w);case '×':return 1-(val(p,w)&val(q,w));case '→':return val(p,w)<=val(q,w)?1:0;case '=':return val(p,w)===val(q,w)?1:0;case "'":return val(p,nx[w]);
+   case '#':{const k=a.slice(2).reduce((s,x)=>s+val(x,w),0);return +(p.endsWith('+')?k>=parseInt(p):k===+p)}}err('모르는 식')};
+ for(let w=0;w<all;w++){let v=w;for(const d of st){const i=ix[d.name];v=v&~(1<<i)|val(d.x,w)<<i}nx[w]=v}
+ const cuts=L.filter(d=>d.kind==='말'),truth=cuts.map(d=>Array.from({length:all},(_,w)=>val(d.x,w)));const W=[...Array(all).keys()];
+ return {N,all,nx,val,cuts,truth,left:W.filter(w=>truth.every(t=>t[w])),show:w=>N.map((n,i)=>[n,w>>i&1])}}
+function subset(n,ok){for(let k=0;k<=n;k++)for(let m=0;m<1<<n;m++)if(pop(m)===k&&ok(m))return m;return null}
+/* 물음에 답하기: 왼쪽이 같은 경우끼리 오른쪽도 같은가 */
+function ask(G,d){const {N,left,val,nx,truth,cuts,all}=G;if(!left.length){const m=subset(cuts.length,q=>![...Array(all).keys()].some(w=>truth.every((t,i)=>!(q>>i&1)||t[w])));return {verdict:'부딪힘',because:cuts.filter((_,i)=>m>>i&1).map(c=>c.n)}}
+ const memo=new Map(),star=(a,w)=>{let s='',x=w;for(let i=0;i<=all;i++){s+=val(a,x);x=nx[x]}return s};
+ const sig=w=>{if(!memo.has(w))memo.set(w,d.xa.map(a=>a[0]==='*'?star(a[1],w):String(val(a,w))).join('/'));return memo.get(w)},kn=w=>d.xk.map(a=>val(a,w)).join('');
+ const settled=(C,extra=0)=>{const M=new Map();for(const w of C){const k=kn(w)+','+(w&extra),s=sig(w);if(!M.has(k))M.set(k,s);else if(M.get(k)!==s)return false}return true};
+ const out={groups:[...new Set(left.map(sig))],sig,kn};
+ if(settled(left)){const one=out.groups.length===1&&!/[/]/.test(out.groups[0])&&out.groups[0].length===1;out.verdict=one?(out.groups[0]==='1'?'늘 그렇다':'늘 아니다'):'정해진다';
+  if(cuts.length<=10){const m=subset(cuts.length,q=>{const C=[...Array(all).keys()].filter(w=>truth.every((t,i)=>!(q>>i&1)||t[w]));return one?C.every(w=>sig(w)===out.groups[0]):settled(C)});out.because=cuts.filter((_,i)=>m>>i&1).map(c=>c.n)}return out}
+ let best=null;for(const a of left)for(const b of left)if(a<b&&kn(a)===kn(b)&&sig(a)!==sig(b)&&(!best||pop(a^b)<best[2]))best=[a,b,pop(a^b)];
+ out.verdict='갈린다';out.pair=best.slice(0,2);const s=best.slice(0,2).map(sig);
+ if(d.xa.length===1&&d.xa[0][0]==='*'){let i=0;while(s[0][i]===s[1][i])i++;out.first=i;out.pairSig=s.map(x=>x.slice(0,i+1))}else out.pairSig=s;
+ out.next=[];for(let m=1;m<1<<N.length;m++)if(settled(left,m))out.next.push(m);const k=Math.min(...out.next.map(pop));out.next=out.next.filter(m=>pop(m)===k).map(m=>N.filter((_,i)=>m>>i&1));out.settles=E=>settled(left,N.reduce((m,n,i)=>m|(E.includes(n)?1<<i:0),0));return out}
+/* 이름만 바꿔 같은 모양인가 */
+function alike([a,b]){const A=[...names(a)].sort(),B=[...names(b)].sort();if(A.length!==B.length)return {verdict:'수가 다르다',count:0};if(A.length>7)err('닮음은 이름 7개까지');if(has(a,"'")||has(b,"'"))err('닮음에는 움직임을 쓰지 않는다');
+ const ev=(x,e)=>{const [o,p,q]=x;return o==='c'?p:o==='v'?e[p]:o==='!'?1-ev(p,e):o==='&'?ev(p,e)&ev(q,e):o==='|'?ev(p,e)|ev(q,e):o==='×'?1-(ev(p,e)&ev(q,e)):o==='→'?+(ev(p,e)<=ev(q,e)):o==='='?+(ev(p,e)===ev(q,e)):(k=>+(p.endsWith('+')?k>=parseInt(p):k===+p))(x.slice(2).reduce((s,y)=>s+ev(y,e),0))};
+ let count=0,best=1e9,map=null,bad=null,total=0;const go=(p,r)=>{if(r.length){r.forEach((x,i)=>go([...p,x],r.filter((_,j)=>j!==i)));return}total++;let d=0,f=null;for(let w=0;w<1<<A.length;w++){const e={},g={};A.forEach((n,i)=>{e[n]=w>>i&1;g[p[i]]=w>>i&1});if(ev(a,e)!==ev(b,g)){d++;f=f||[e,g]}}if(!d)count++;if(d<best){best=d;map=A.map((n,i)=>[n,p[i]]);bad=f}};go([],B);
+ return {verdict:count?'닮았다':'다르다',count,total,map,off:best,bad}}
+function run(text){const L=read(text),G=world(L);for(const d of L)try{if(d.kind==='물음')d.out=ask(G,d);if(d.kind==='닮음')d.out=alike(d.xy);if(d.kind==='말'){d.sign=show(d.a);d.say=say(d.a);const i=G.cuts.indexOf(d);d.cut=G.truth[i].filter(x=>!x).length}}catch(e){d.kind='오류';d.msg=e.message}return {L,G}}
+return {run,parse,show,say,speak,read,world,norm}})();
+if(typeof module!=='undefined')module.exports=Gyeol;
+
+{
+const $=s=>document.querySelector(s),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),K=['--a','--b','--c','--d'];
+const EX=[['우산',"우산 없이는 외출 안 됨\n비인데 우산 아닌 경우는 없다\n외출\n? 우산\n비 ? 우산\n우산 ? 비"],['두 번째 변화',"# 꺼진 불. 고정이면 켜진 채, 아니면 깜빡인다\n불 아님\n불' = !불 | 고정\n불 ? 불'\n불 ? 불''\n불, 고정 ? 불*"],['같은 결과, 다른 의도',"도움 : 의도 | 우연\n도움\n의도와 우연은 함께 안 됨\n도움 ? 의도\n우연 ? 의도"],['학교와 센서',"통과 : 2+(수학, 물리, 전산)\n통과 ≈ (열 & 연기) | (열 & 진동) | (연기 & 진동)\n통과 ≈ 2(열, 연기, 진동)\n수학, 물리 ? 통과"],['부딪히는 말',"합격이면 축하\n합격\n축하 아님\n장마면 우산\n? 우산"]];
+let pick=null,extra=[],told=false,res;
+const load=()=>{try{return localStorage.getItem('gyeol')}catch(e){return null}},keep=t=>{try{localStorage.setItem('gyeol',t)}catch(e){}};
+$('#src').value=load()||EX[0][1];
+$('#keys').innerHTML=['→','!','&','|','×','=',"'",'?','≈'].map(k=>`<button data-k="${E(k)}" aria-label="${E(k)} 넣기">${E(k)}</button>`).join('');
+$('#ex').innerHTML=EX.map((x,i)=>`<button data-i="${i}" aria-pressed="false">${x[0]}</button>`).join('');
+$('#keys').onclick=e=>{const k=e.target.dataset.k,t=$('#src');if(!k)return;t.setRangeText(k==="'"||k==='!'?k:` ${k} `,t.selectionStart,t.selectionEnd,'end');t.focus();draw()};
+$('#ex').onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;$('#src').value=EX[i][1];pick=null;draw()};
+$('#src').oninput=()=>{pick=null;draw()};
+const WORD={'늘 그렇다':'늘 그렇다','늘 아니다':'늘 아니다','정해진다':'정해진다','갈린다':'아직 갈린다','부딪힘':'남은 경우가 없다'};
+const cs=(w,G)=>{const v=G.show(w);return v.length<=4?'<span>'+v.map(([n,b])=>b?`<b>${E(n)}</b>`:`<s>${E(n)} 아님</s>`).join('<br>')+'</span>':'<span class="dots">'+v.map(([n,b])=>`<u class="${b?'on':''}"></u>`).join('')+'</span>'};
+const full=(w,G)=>G.show(w).map(([n,b])=>n+(b?'':' 아님')).join(', ');
+function lines(){const qs=res.L.filter(d=>d.out);if(pick===null||!qs.some(d=>d.n===pick))pick=qs.length?qs.find(d=>d.kind==='물음'&&d.out.verdict==='갈린다')?.n??qs[0].n:null;
+ $('#lines').innerHTML=res.L.map(d=>{const cut=d.kind==='말'?(d.cut?`${d.cut}가지<br>지움`:'지운 것 없음'):'';if(d.kind==='오류')return `<li class="bad"><span class="s">${E(d.src)}</span><span class="t">읽지 못했다. ${E(d.msg)}</span></li>`;
+  if(d.out)return `<li class="q"><button data-q="${d.n}" aria-pressed="${d.n===pick}"><span class="s">${E(d.src)}</span><span class="t">${d.kind==='물음'?(d.know.length?`${E(d.know.map(a=>Gyeol.show(a)).join(', '))}${d.know.length>1?', 이것들을':/[가-힣]$/.test(Gyeol.show(d.know[0]))?(((Gyeol.show(d.know[0]).slice(-1).charCodeAt(0)-0xAC00)%28)?'을':'를'):' 이것을'} 알면 정해지나`:'적힌 말만으로 정해지나'):'이름만 바꾸면 같은 모양인가'}</span><span class="n"><b>${WORD[d.out.verdict]||d.out.verdict}</b></span></button></li>`;
+  if(d.kind==='말')return `<li><span class="s">${E(d.sign)}</span><span class="t">${E(d.say||'말로는 길어서 기호로만')}</span><span class="n">${cut}</span></li>`;
+  return `<li><span class="s">${E(d.kind==='묶음'?d.name+' : ':d.name+"' = ")}${E(Gyeol.show(d.a))}</span><span class="t">${d.kind==='묶음'?'이름을 붙인 묶음':`다음 순간의 ${E(d.name)}`}</span></li>`}).join('');
+ document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{pick=+b.dataset.q;extra=[];told=false;lines();field()});
+ document.querySelectorAll('#ex button').forEach((b,i)=>b.setAttribute('aria-pressed',EX[i][1]===$('#src').value))}
+const tile=(w,G,k,m)=>`<span class="tile" style="--k:var(${k})" title="${E(full(w,G))}">${m?`<i>${m}</i>`:''}${cs(w,G)}</span>`;
+function field(){const G=res.G,d=res.L.find(x=>x.n===pick),F=$('#field');const gone=[...Array(G.all).keys()].filter(w=>!G.left.includes(w)),tail=gone.length?`<details><summary>지운 경우 ${gone.length}가지 보기</summary><div class="tiles">${gone.map(w=>`<span class="tile gone" title="${E(full(w,G))}">${cs(w,G)}</span>`).join('')}</div></details>`:'',key=G.N.length>4?`<small>점의 순서: ${E(G.N.join(', '))}. 찬 점이 그렇다.</small>`:'';
+ if(!d){F.innerHTML=`<h2>남은 경우 ${G.left.length}가지</h2><div class="tiles" style="margin-top:14px">${G.left.map(w=>tile(w,G,'--soft')).join('')}</div>${key}${tail}<p style="margin-top:14px"><small>? 를 넣어 물으면 남은 경우가 답에 따라 갈린다.</small></p>`;return}
+ const o=d.out;
+ if(d.kind==='닮음'){F.innerHTML=`<h2>${o.count?`닮았다. 맞는 짝짓기가 ${o.count}가지`:o.map?`다르다. 가장 가까운 짝짓기도 ${o.off}곳이 어긋난다`:'이름의 수가 달라 짝지을 수 없다'}</h2>${o.map?`<p style="margin-top:10px">${o.map.map(([a,b])=>E(a)+' ↔ '+E(b)).join(', ')}</p>`:''}${o.bad?`<div class="pair">${o.bad.map((e,i)=>`<div style="--k:var(${K[i]})">${Object.entries(e).map(([n,b])=>E(n)+(b?'':' 아님')).join(', ')}</div>`).join('')}</div><p>이 짝에서 한쪽은 그렇고 다른 쪽은 아니다.</p>`:''}${o.count>1?`<p style="margin-top:10px"><small>짝이 여러 가지라면 모양만으로는 누가 누구인지 정할 수 없다.</small></p>`:''}`;return}
+ if(o.verdict==='부딪힘'){F.innerHTML=`<h2>남은 경우가 없다</h2><p style="margin-top:8px">적은 말이 서로 부딪힌다. ${o.because.map(n=>E(res.L.find(x=>x.n===n).src)).join(' / ')} 만으로 이미 모순이다.</p>${tail}`;return}
+ const raw=d.xa.length===1&&d.xa[0][0]!=='*',col=new Map(o.groups.map((g,i)=>[g,raw?(g==='1'?0:1):i])),mark=g=>raw?(g==='1'?'○':'×'):String.fromCharCode(65+col.get(g)),M=new Map();
+ for(const w of G.left){const k=o.kn(w)+','+G.show(w).filter(([n])=>extra.includes(n)).map(x=>x[1]).join('');M.has(k)||M.set(k,[]);M.get(k).push(w)}
+ const heads=w=>[...d.know.map((a,i)=>{const v=G.val(d.xk[i],w),s=Gyeol.show(a);return v?s:a[0]==='v'?s+' 아님':`(${s}) 아님`}),...G.show(w).filter(([n])=>extra.includes(n)).map(([n,b])=>n+(b?'':' 아님'))].join(', ')||'적힌 말만';
+ const mixed=[...M.values()].filter(v=>new Set(v.map(o.sig)).size>1).length,ok=!mixed;
+ const why=o.because&&o.because.length?` 필요한 말은 ${o.because.map(n=>E(res.L.find(x=>x.n===n).src)).join(' / ')}`:'';
+ F.innerHTML=`<div class="ans"><div><small>${E(d.src)}</small><h2>${o.verdict==='갈린다'?(extra.length?(ok?`정해졌다. ${E(extra.join(', '))} 덕분이다`:'아직 갈린다'):(o.first?`${o.first}걸음 뒤에 갈린다`:'아직 갈린다')):WORD[o.verdict]}</h2></div><small>남은 경우 ${G.left.length}가지</small></div>${o.verdict!=='갈린다'?`<p style="margin-top:6px">${o.because&&!o.because.length?'적은 말이 없어도 성립한다.':why+'.'}</p>`:''}
+ ${o.verdict==='갈린다'&&!extra.length?`<div class="pair">${o.pair.map((w,i)=>`<div style="--k:var(${K[raw?(o.sig(w)==='1'?0:1):i]})">${E(full(w,G))}<br><b>${o.first!==undefined?'기록 '+[...o.pairSig[i]].map(x=>x==='1'?'●':'○').join(' '):raw?(o.sig(w)==='1'?'예':'아니오'):d.ask.map((a,j)=>E(Gyeol.show(a))+(o.pairSig[i].split('/')[j]==='1'?' 예':' 아니오')).join(', ')}</b></div>`).join('')}</div>`:''}
+ ${o.verdict==='갈린다'?`<div class="more"><span>무엇을 더 알면 정해질까?</span>${G.N.map(n=>`<button data-x="${E(n)}" aria-pressed="${extra.includes(n)}">${E(n)}</button>`).join('')}${told?`<small>${(z=>z.length?'가장 적게 묻는 길: '+z.map(x=>E(x.join(' + '))).join(', '):'물은 것 자체를 아는 수밖에 없다')(o.next.filter(x=>!(d.ask.length===1&&d.ask[0][0]==='v'&&x.length===1&&x[0]===d.ask[0][1])))}</small>`:'<button id="tell">찾은 뒤 확인하기</button>'}</div>`:''}
+ <div style="margin-top:16px">${[...M.values()].map(v=>`<div class="grp"><b>${E(heads(v[0]))}${new Set(v.map(o.sig)).size>1?'<br><small>색이 섞였다</small>':''}</b><div class="tiles">${v.sort((a,b)=>col.get(o.sig(a))-col.get(o.sig(b))).map(w=>tile(w,G,K[col.get(o.sig(w))%4],mark(o.sig(w)))).join('')}</div></div>`).join('')}</div>${key}${tail}`;
+ document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const n=b.dataset.x;extra=extra.includes(n)?extra.filter(x=>x!==n):[...extra,n];field()});if($('#tell'))$('#tell').onclick=()=>{told=true;field()}}
+function draw(){extra=[];told=false;keep($('#src').value);try{res=Gyeol.run($('#src').value);lines();field()}catch(e){$('#lines').innerHTML='';$('#field').innerHTML=`<h2>읽지 못했다</h2><p>${E(e.message)}</p>`}}
+draw();
+}
+</script></body></html>

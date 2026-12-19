@@ -1,0 +1,22 @@
+config_version=5
+
+[application]
+config/name="망국의 장부 | CINEMATIC 2D"
+run/main_scene="res://scenes/main.tscn"
+config/description="고려 말, 두 권의 장부. 손그림풍 픽셀 횡스크롤 시네마틱 서사 게임."
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/canvas_textures/default_texture_filter=1
+
+[physics]
+2d/default_gravity=880.0

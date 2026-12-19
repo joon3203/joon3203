@@ -1,0 +1,106 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ICARUS / Paper</title>
+<style>
+*{box-sizing:border-box}body{background:#09151d;color:#edf6fc;font:15px/1.6 system-ui;font-variant-numeric:tabular-nums;max-width:1120px;margin:4vh auto;padding:0 16px}header,.line{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center}header,b,a{color:#6ce6c6}header{letter-spacing:2px}h1{font-size:32px;margin:18px 0 0}h2{font-size:17px}section{background:#102431;padding:18px;border:1px solid #233d49;border-radius:16px;margin:14px 0;overflow:auto}p,small,th{color:#a8c2d0}strong{font-size:24px;display:block}#health,#mode{color:#ffd18b}table{width:100%;white-space:nowrap;text-align:right;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #294250}td:first-child,th:first-child{text-align:left}.grid{display:grid;grid-template-columns:3fr 2fr;gap:14px}article{padding:12px 0;border-bottom:1px solid #315263;overflow-wrap:anywhere}a{margin-right:10px}@media(max-width:800px){.grid{display:block}}
+button,input{font:inherit;padding:8px 14px;color:white;background:#214058;border:1px solid #467089;border-radius:9px}button,canvas{cursor:pointer}canvas{max-width:100%;touch-action:none}#zone{cursor:crosshair}#risk{color:#ffc785}</style>
+<header>PROMETHEUS　/　ICARUS 2.1 <b id="mode">모의 전용</b></header>
+<section style="border-color:#54bba7"><div class="line"><strong id="decision">시세 대기</strong><b>가상 1주 · 주문 전송 없음</b></div><p id="detail"></p><small id="learn"></small></section><p id="health">연결 대기</p>
+<section><div class="line" id="stats"></div><hr style="border:1px solid #294250"><b id="pos"></b><br><small>1주 · 추가 왕복 비용 0.20% 가정 · 60초 이내 · 중단 건은 승률과 손익에서 제외</small></section>
+<section><b id="gate"></b><br><small>이번 세션 · 목표 1,000건 이상, 비용 후 승률 90% 이상, 평균 수익률과 달러 손익 모두 양수. 누적 기록은 summary.py에서 확인.</small></section>
+<section><div class="line"><h2>미국 보유 종목</h2><button id="hide">잔고 가리기</button></div><div id="private"><p id="port"></p><table id="positions"></table><p id="risk"></p><small>USD 추정 손익 · 환율과 수수료 제외 · 최근 체결이 없으면 잔고 조회값 사용</small></div></section>
+<section><div class="line"><h2>토스 화면 대조</h2><button id="share">창 선택</button><button id="stop">공유 중지</button></div>
+<small>미국 달러 현재가 숫자 하나만 드래그해. 선택 영역만 이 맥의 인식기로 전달해. 창을 옮기거나 종목이 바뀌면 다시 선택해.</small>
+<p><input id="sym" maxlength="15" placeholder="대조할 미국 티커"> <span id="status">공유 꺼짐</span></p>
+<video id="src" muted playsinline hidden></video><canvas hidden id="zone"></canvas><canvas hidden id="crop"></canvas>
+<p id="readout"></p></section>
+<p id="control"></p><div class="grid"><section><h2>최근 호가 · USD</h2><small id="count"></small><table id="quotes"></table><p id="waiting"></p></section>
+<section><h2>Astra / 공개자료 검토</h2><p id="ai"></p><div id="notes"></div></section></div>
+<section><h2>모의 기록 · 최근 100건</h2><table id="rows"></table></section>
+<small>체결을 보장하지 않는 호가 기반 시뮬레이션. 순위는 약 60초마다 갱신하며 호가 갱신이 3초 이상 없으면 제외합니다. 연결 중단과 거래 부진은 구분할 수 없습니다. 종료는 터미널에서 Ctrl+C.</small>
+<script>
+const el=id=>document.getElementById(id),put=(id,v)=>el(id).textContent=v,fmt=(v,d=2)=>v==null?'—':v.toFixed(d),pct=v=>v==null?'—':fmt(v)+'%',clock=t=>new Date(t*1000).toLocaleTimeString('ko-KR');
+function node(tag,s){const e=document.createElement(tag);e.textContent=s;return e}
+function table(id,head,rows){let tab=el(id);tab.replaceChildren();[head,...rows].forEach((r,i)=>{let tr=document.createElement('tr');r.forEach(v=>tr.append(node(i?'td':'th',v)));tab.append(tr)})}
+el('hide').onclick=()=>{let p=el('private');p.hidden=!p.hidden;put('hide',p.hidden?'잔고 표시':'잔고 가리기')};
+let previous='';
+function render(d){
+ if(!d.at||Math.abs(Date.now()/1000-d.at)>3)throw Error();
+ put('mode',d.demo?'DEMO · 합성 시세':'TOSS · 모의 전용');
+ put('health',d.scan+'  /  '+d.ws+'  /  '+clock(d.at));
+ latest=d;
+ const a=d.signal;
+ put('decision',a.kind+'　'+a.symbol+(a.price?'　$'+fmt(a.price,4):''));
+ put('detail',clock(a.at)+' · '+a.note);
+ put('learn','10초 후 중간값 방향 예측 · 갱신 '+d.learning.updates+'회 · Brier '+fmt(d.learning.brier,4)+' (낮을수록 좋음)');
+ put('gate',d.gate);
+ put('port',d.port.status+(d.port.at?' · '+clock(d.port.at):''));
+ table('positions',['티커','수량','평균가','현재가','손익','가격 기준'],d.port.items.map(h=>[h.symbol,h.qty,fmt(h.avg,4),fmt(h.price,4),fmt(h.pnl),h.live?'최근 체결':'잔고 조회']));
+ put('risk',d.alerts.join(' / '));
+ const s=d.stats;
+ put('control','같은 시세 · 규칙 대조군　'+d.control.n+'건　승률 '+pct(d.control.pct)+'　평균 '+pct(d.control.mean)+'　중단 '+d.control.missing+'건');
+ el('stats').replaceChildren();
+ for(let [name,v] of [['종료',s.n],['중단',s.missing],['순이익 승률',pct(s.pct)],['평균 순수익률',pct(s.mean)],['누적 손익 USD',fmt(s.usd,3)]]){
+ let a=node('div',name);a.append(node('strong',v));el('stats').append(a)}
+ put('pos',d.pos?d.pos.symbol+' · 모의 진입 $'+fmt(d.pos.entry,4)+' · '+Math.floor(d.at-d.pos.start)+'초 경과':'보유 없음 · 조건 관찰 중');
+ put('count','활성 '+d.quotes.length+' / 목록 '+d.watch.length+' · 약 10초 변화율순');
+ table('quotes',['티커','모델 점수','학습 수','매수','매도','차이','변화','잔량 불균형'],d.quotes.sort((a,b)=>(b.move??-999)-(a.move??-999)).map(q=>[q.symbol,fmt(q.score,3),q.samples,fmt(q.bid,4),fmt(q.ask,4),pct(q.spread),pct(q.move),fmt(q.imb)]));
+ put('waiting','갱신 대기  '+d.watch.filter(s=>!d.quotes.some(q=>q.symbol===s)).join(' '));
+ put('ai',d.limit?d.news+' · 요청 '+d.used+'/'+d.limit+' · SEC 인용 CLEAR만 모의 허용':'웹 검토 꺼짐 · 로컬 신경망 사용');
+ let sig=JSON.stringify(d.ai);
+ if(sig!==previous){previous=sig;el('notes').replaceChildren();for(let a of d.ai.slice().reverse()){
+ let e=node('article',a.symbol+' · '+a.verdict+' · '+clock(a.at));e.append(node('p',a.summary));
+ a.links.forEach((u,i)=>{if(!u.startsWith('https://'))return;let link=node('a','출처 '+(i+1));link.href=u;link.target='_blank';link.rel='noopener noreferrer';e.append(link)});el('notes').append(e)}}
+ table('rows',['종목','시작','진입','종료','순수익률','검토','사유'],d.rows.map(p=>[p.symbol,clock(p.start),fmt(p.entry,4),fmt(p.exit,4),pct(p.net),p.ai?'Astra':'규칙',p.reason]))
+}
+const zone=el('zone'),src=el('src'),crop=el('crop');
+let stream=null,box=null,drag=null,busy=false,latest=null,prev=null,gen=0;
+function stopShare(){
+ ++gen;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;src.srcObject=null;drag=prev=box=null;
+ zone.hidden=crop.hidden=true;zone.width=crop.width=1;put('status','공유 꺼짐');put('readout','')
+}
+el('stop').onclick=stopShare;window.addEventListener('pagehide',stopShare);
+el('share').onclick=async()=>{
+ stopShare();let current=gen;
+ try{
+ let s=await navigator.mediaDevices.getDisplayMedia({video:true,audio:false});
+ if(gen!==current){s.getTracks().forEach(t=>t.stop());return}
+ stream=s;let track=s.getVideoTracks()[0];track.onended=()=>{if(stream===s)stopShare()};
+ src.srcObject=s;await src.play();if(gen!==current)return;
+ zone.width=src.videoWidth;zone.height=src.videoHeight;zone.hidden=false;put('status','가격 숫자 영역을 드래그해')
+ }catch{if(gen===current){stopShare();put('status','공유 취소 또는 브라우저 권한 확인')}}
+}
+function point(e){let r=zone.getBoundingClientRect();return [Math.max(0,Math.min(zone.width,(e.clientX-r.left)*zone.width/r.width)),Math.max(0,Math.min(zone.height,(e.clientY-r.top)*zone.height/r.height))]}
+zone.onpointerdown=e=>{zone.setPointerCapture(e.pointerId);drag=point(e);box=null;prev=null;put('readout','')};
+zone.onpointermove=e=>{if(!drag)return;let [x,y]=point(e);box=[Math.min(x,drag[0]),Math.min(y,drag[1]),Math.abs(x-drag[0]),Math.abs(y-drag[1])]};
+zone.onpointerup=e=>{zone.onpointermove(e);drag=null;if(!box||box[2]<12||box[3]<8){box=null;return}
+ zone.hidden=true;crop.hidden=false;put('status','선택 영역만 분석 중 · 다시 선택하려면 미리보기 클릭')};
+crop.onclick=()=>{box=prev=null;crop.hidden=true;zone.hidden=false;put('status','다시 드래그해');put('readout','')};
+setInterval(()=>{
+ if(!stream||src.readyState<2)return;
+ if(src.videoWidth!==zone.width||src.videoHeight!==zone.height){stopShare();put('status','창 크기가 바뀌어 공유 중지');return}
+ if(!zone.hidden){let c=zone.getContext('2d');c.drawImage(src,0,0);if(box){c.strokeStyle='#56ffc6';c.lineWidth=3;c.strokeRect(...box)}}
+},100);
+setInterval(async()=>{
+ if(!stream||!box||drag||busy||src.readyState<2)return;
+ const selected=box;busy=true;
+ try{
+ const scale=Math.min(3,1400/box[2],450/box[3]);
+ crop.width=Math.floor(box[2]*scale);crop.height=Math.floor(box[3]*scale);
+ let c=crop.getContext('2d',{willReadFrequently:true});c.drawImage(src,...box,0,0,crop.width,crop.height);
+ let pixels=c.getImageData(0,0,crop.width,crop.height).data,n=0,changed=0;
+ for(let i=0;i<pixels.length;i+=32){n++;if(prev&&Math.abs(pixels[i+1]-prev[i+1])>24)changed++}
+ let delta=prev?' · 픽셀 변화 '+pct(100*changed/n):'';prev=pixels;
+ if(!latest?.ocr){put('readout','가격 인식기 미연결'+delta);return}
+ let blob=await new Promise(resolve=>crop.toBlob(resolve,'image/png'));
+ let res=await fetch('ocr',{method:'POST',body:blob,signal:AbortSignal.timeout(3000)});
+ let value=(await res.json()).price;if(selected!==box)return;
+ let sym=el('sym').value.trim().toUpperCase(),q=latest?.quotes.find(a=>a.symbol===sym),h=latest?.port.items.find(a=>a.symbol===sym);
+ let ref=latest&&Math.abs(Date.now()/1000-latest.at)<2?(q?.price??(h?.live?h.price:null)):null;
+ let text=value?'화면 $'+value:'숫자 인식 보류';
+ if(value&&ref)text+=' · 최근 체결 $'+ref+' · 차이 '+pct((value/ref-1)*100);
+ else if(value)text+=' · 대조할 최근 체결 없음';
+ put('readout',text+delta+' · '+clock(Date.now()/1000))
+ }catch{if(selected===box)put('readout','영역 또는 인식기 확인')}finally{busy=false}
+},1200)
+
+async function poll(){try{render(await(await fetch('state',{signal:AbortSignal.timeout(1600)})).json())}catch{latest=null;put('decision','중단 · 연결 확인');put('detail','');put('learn','');put('positions','');put('risk','');put('port','연결 끊김');put('health','로컬 연결 끊김 · 이전 기록 표시');put('quotes','');put('pos','상태 미확인');put('count','')}setTimeout(poll,500)}poll()
+</script></html>

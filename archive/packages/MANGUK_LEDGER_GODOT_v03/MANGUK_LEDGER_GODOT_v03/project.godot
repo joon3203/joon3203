@@ -1,0 +1,22 @@
+; 《망국의 장부》 Godot 4.x project
+config_version=5
+
+[application]
+config/name="망국의 장부 : 비 내리는 위화도 (제1~3장 v0.3)"
+run/main_scene="res://scenes/main.tscn"
+config/description="1388년 위화도 회군부터 덕암리 비극까지. 소설 제1부 1~3장 플레이 가능한 스토리 RPG"
+
+[display]
+window/size/viewport_width=640
+window/size/viewport_height=360
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/default_filters/use_nearest_mipmap_filter=true
+
+[physics]
+common/physics_ticks_per_second=60

@@ -1,0 +1,62 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NOESIS · 관계 실험실</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#f6f5ef;color:#172e40;font:16px/1.65 system-ui,sans-serif;max-width:1190px;padding:30px 4%;word-break:keep-all;overflow-wrap:anywhere}header,nav,footer,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer{justify-content:space-between;border-bottom:1px solid #ccd5d2;padding-bottom:13px}header strong{letter-spacing:.18em}small,footer{font-size:13px;color:#526875}h1{font-size:clamp(23px,3vw,33px);letter-spacing:-.05em;margin:24px 0 15px}button,summary,label{cursor:pointer;font:inherit}button,label{font-size:14px;background:white;color:#173246;border:1px solid #d5dcda;border-radius:8px;padding:7px 12px}button:hover,label:hover{border-color:#008878}button.active,#go{color:white;background:#006f61;border-color:#006f61}main{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:20px 0}section{min-width:0}article,details{background:white;border:1px solid #dbe1de;padding:17px;border-radius:13px;margin-bottom:11px}article.loss{border-left:4px solid #cd703c}article.loss strong{color:#994821}article strong{color:#006f61;font-size:21px;display:block}article p{margin:6px 0;font-size:15px}.panel{background:#172e40;border-radius:14px;padding:18px;color:#a7d9cc;margin-bottom:12px}textarea{display:block;width:100%;padding:14px 0;font:15px/1.9 monospace;background:transparent;color:#fff;border:0;resize:vertical;min-height:270px;tab-size:2}#go{margin-left:auto;background:#8ae6c9;color:#103137;font-weight:700}summary{font-weight:bold}code{color:#02665b}svg{display:block;max-width:340px;margin:auto}footer{margin-top:22px;border:0}nav{gap:6px}nav button{padding:5px 10px}.case{background:#f0f5f5;padding:6px 9px;border-radius:5px;font:14px/1.6 monospace}.row{margin:10px 0}details{font-size:14px}article details{padding:8px;margin:8px 0 0}pre{white-space:pre-wrap;word-break:break-all} @media(max-width:790px){main{grid-template-columns:1fr}textarea{min-height:190px}body{padding:16px}}
+</style>
+<header><strong>NOESIS <small>0.9.1</small></strong><small>PROJECT PROMETHEUS　/　오프라인 실험실</small></header>
+<h1 id="title"></h1><nav id="nav"></nav>
+<main><section><div class="panel">01　규칙과 질문<textarea spellcheck="false" id="src" aria-label="NOESIS 문서"></textarea>
+<div class="row"><button id="reset">예시 복원</button><button id="go">실행　⌘ / Ctrl ↵</button></div></div>
+<div class="row"><label>열기<input type="file" id="file" hidden accept=".noe,.txt"></label><button id="save">원문 저장</button><button id="json">결과 저장</button></div>
+<small>예시를 바꾸면 편집 내용이 교체돼. 필요한 원문은 먼저 저장해 줘.</small>
+<details><summary>처음 쓰는 법 · 문법 보기</summary>
+<p>한 줄에 한 문장. # 뒤는 설명이야. 선언은 문서 전체에 적용돼. 따로 정의하지 않은 이름은 0 또는 1인 입력으로 봐.</p>
+<p><code>정의 합격 = 최소2[A B C]</code> 셋 중 둘 이상. 정확2는 딱 둘. 홀수·짝수도 가능해.</p>
+<p><code>줄[A B C]</code> 이웃 둘이 함께 참이면 참. 고리는 끝과 처음도 이웃이야. <code>망[A B, A C]</code>로 연결을 직접 써도 돼.</p>
+<p>우선순위는 ! 부정, &amp; 그리고, ^ 둘 중 하나, | 또는, → 이면 순서야. 괄호로 묶을 수 있어.</p>
+<p><code>가정 A</code>가 참일 때 <code>판정 B</code>로 B가 반드시 참인지 확인해. <code>비교 A ≡ B</code>는 답이 늘 같은지 확인해.</p>
+<p><code>압축 식</code>과 <code>대응 식 ≡ 식</code>은 가정을 무시해. 대응은 변수 이름만 일대일로 바꿔 봐.</p>
+<p><code>다음 A = !A</code> 모든 변화는 동시에 일어나. 지정하지 않은 값은 유지돼. 가정은 처음에만 적용돼.</p>
+<p><code>미래 2 A</code>는 현재부터 두 단계 뒤까지 A의 기록이 같은 출발점을 묶어. <code>보존 2 A;B / C</code>는 처음 A와 B만 남겨도 C의 전체 기록을 알 수 있는지 검사해. 끝은 아무리 오래 지나도 구분되는지 검사해.</p></details></section>
+<section><div class="row"><b>02　검사 결과</b> <small id="status"></small></div><div id="out" aria-live="polite"></div></section></main>
+<footer>0 거짓　1 참　·　한 계산에 원래 변수 최대 8개<small>입력한 규칙 안에서만 성립해. 현실의 원인이나 학습 효과는 별도 검증이 필요해.</small></footer>
+<script>
+/*ENGINE*/
+const el=id=>document.getElementById(id),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+function picture(r){
+ if(!['줄','고리','망'].includes(r.kind))return ''
+ const n=r.q.length,P=[],ord=r.layout?.order||ids(n)
+ ord.forEach((j,i)=>{let a=2*Math.PI*i/n-Math.PI/2;P[j]=[180+128*Math.cos(a),150+120*Math.sin(a)]})
+ const E=r.kind==='망'?r.edges:ids(n-(r.kind==='줄'?1:0)).map(i=>[i,(i+1)%n])
+ return '<svg viewBox="0 0 360 300" role="img" aria-label="연결 구조">'+E.map(([i,j])=>'<line stroke="#238b78" stroke-width="3" x1="'+P[i][0]+'" y1="'+P[i][1]+'" x2="'+P[j][0]+'" y2="'+P[j][1]+'"/>').join('')+P.map(([x,y],i)=>'<circle fill="#14384a" cx="'+x+'" cy="'+y+'" r="19"/><text fill="white" text-anchor="middle" x="'+x+'" y="'+(y+5)+'">'+esc(r.q[i].length>3?i+1:r.q[i])+'</text>').join('')+'</svg>'+r.q.map((x,i)=>x.length>3?(i+1)+' = '+esc(x):'').filter(Boolean).join(' · ')
+}
+function card(r){
+ let lines=[],say=x=>lines.push('<p>'+esc(x)+'</p>'),fmt=x=>Object.entries(x).map(([k,v])=>k+' '+v).join(' · ')||'상수'
+ if(r.op==='보존'&&r.add){
+ say(r.add.length?'같은 요약 '+r.summary+'에서 아래 두 경우의 답이 '+(r.first?r.first+'단계 뒤에':'지금')+' 처음 갈려.':'처음에 남긴 정보가 같으면 관찰 기록도 같아.')
+ if(r.add.length)say('더 남길 원래 변수의 최소 조합 중 하나　'+r.add.join(', '))
+ }
+ if(r.match)say(r.count+' / '+r.visited+'개 대응이 일치해. '+(r.count?'예시':'가장 가까운 대응')+'　'+r.match.map(p=>p.join(' ↔ ')).join(' · ')+'　('+r.differences+'/'+r.total+'개 입력에서 차이)')
+ if(r.reason)say(r.reason.length?'최소 근거　'+r.reason.join(' , '):'가정 없이 성립하는 판정이야.')
+ if(r.yes!==undefined&&r.possible)say((r.op==='판정'?'참 / 거짓　':'일치 / 차이　')+r.yes+' / '+r.no+'건')
+ if(r.groups){say('변수 순서　'+r.names.join(' · ')+'　|　출발점 → 관찰 기록');r.groups.slice(0,4).forEach(x=>say(x.states.slice(0,6).join(', ')+(x.states.length>6?' …':'')+' → '+x.history));if(r.groups.length>4)say('전체 묶음은 상세 결과에서 확인해.')}
+ for(const w of r.witnesses||[])lines.push('<p class="case">'+esc(fmt(w.input)+(w.other?' ↔ '+fmt(w.other):'')+(w.history?'　기록 '+[...w.history].join(' → '):' → '+w.output.join(' / ')))+'</p>')
+ if(r.kind)say(r.total+'개 입력에서 원식과 같은 답을 확인했어.')
+ return '<article class="'+(['정보 손실','다름','다른 구조','전제 모순'].includes(r.verdict)?'loss':'')+'"><small>'+esc(r.line+'행　'+r.op+' '+(r.h!==undefined?(r.h??'끝')+' ':'')+r.query)+'</small><strong>'+esc(r.verdict)+'</strong>'+picture(r)+lines.join('')+'<small>'+esc(r.scope)+'</small><details><summary>상세 결과</summary><pre>'+esc(JSON.stringify(r,null,2))+'</pre></details></article>'
+}
+let index=0,result
+function execute(){
+ try{result=runScript(el('src').value);el('out').innerHTML=result.map(card).join('');el('status').textContent=result.length+'건 확인';el('json').disabled=false}
+ catch(e){el('status').textContent='입력 확인';el('out').textContent=e.message;el('json').disabled=true;result=null}
+}
+function choose(i){
+ index=i;el('title').textContent=demos[i][1];el('src').value=demos[i][2];buttons.forEach((b,k)=>b.className=k===i?'active':'');execute()
+}
+const buttons=demos.map(([name],i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>choose(i);el('nav').appendChild(b);return b})
+function saveFile(name,s){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/plain;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+el('save').onclick=()=>saveFile('NOESIS.noe',el('src').value)
+el('json').onclick=()=>{execute();if(result)saveFile('NOESIS.json',JSON.stringify({source:el('src').value,result},null,2))}
+el('file').onchange=async e=>{const f=e.target.files[0];if(f){el('src').value=await f.text();el('title').textContent=f.name;execute();e.target.value=''}}
+el('src').oninput=()=>{el('status').textContent='수정됨 · 다시 실행해 줘';el('out').textContent='';el('json').disabled=true}
+el('src').onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();execute()}}
+el('go').onclick=execute;el('reset').onclick=()=>choose(index);choose(0)
+</script></html>

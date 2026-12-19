@@ -1,0 +1,121 @@
+<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LOGOS · 학문의 지도</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ee;color:#202f3b;font:15px/1.62 system-ui,sans-serif;word-break:keep-all}main,header{max-width:1520px;margin:auto;padding:0 4vw}header,.row,nav,.tools,.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{height:70px;border-bottom:1px solid #d5d8d2}header b{letter-spacing:3px;font: bold 23px Georgia,serif}header i{background:#1f4944;color:white;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;font:italic 23px Georgia}header span{margin-left:auto}small,.mono,header span{font:600 11px/1.55 ui-monospace,monospace;letter-spacing:1.1px;color:#607672}h1{font:700 clamp(31px,3vw,46px)/1.2 serif;letter-spacing:-2px;margin:0}h2,h3,p{margin:0}p{color:#52616b}h2{font-size:23px;line-height:1.36;letter-spacing:-.7px}button,select,input{font:inherit;color:inherit;border-radius:8px;border:1px solid #d4d9d6;background:#fffef9;padding:8px 13px}button,select,summary{cursor:pointer}button:hover,select:hover{border-color:#187562}button.active,.solid{background:#1e3e3b;color:white;border-color:#1e3e3b}button:focus-visible,g:focus-visible{outline:3px solid #f0aa51}nav{gap:4px;border:1px solid #d4d9d6;padding:4px;border-radius:12px;background:#e9ebe5}nav button{font-size:14px;border-color:transparent;background:none;padding:8px 16px}.row{justify-content:space-between;margin:31px 0 22px}.row p{margin-top:9px;font-size:14px}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,29%);gap:18px}.panel,aside,details{border:1px solid #d6dbd6;border-radius:17px;background:#fffef9;overflow:hidden}.panel{align-self:start}.tools{padding:14px 18px;justify-content:space-between;border-bottom:1px solid #e4e6df;font-size:13px}.tools input{width:162px}.tools button{font-size:13px}.board{background:radial-gradient(#d4dcd798 .85px,transparent .9px) 0 0/17px 17px;overflow-x:auto}svg{display:block;width:100%;min-width:725px}g[role]{cursor:pointer}g[role]:hover .disc{stroke-width:4}g[role]:hover .tag{stroke:#1c4840}.bar{border-top:1px solid #e1e5df;padding:14px 18px;font-size:13px;color:#576768}.bar button{padding:4px 9px;font-size:13px}.bar span{margin-right:auto}aside{padding:21px;align-self:start}aside h2{margin:10px 0}aside p{font-size:14px}aside small{display:block;margin-bottom:6px}.formula{font:italic 21px/1.5 Georgia,serif;color:#16534a;background:#edf3ec;padding:12px;border-radius:9px;margin:14px 0;text-align:center}hr{border:none;border-top:1px solid #dce2dc;margin:18px 0}a{color:#206960;text-underline-offset:3px}aside button{margin:5px 0;width:100%;text-align:left;font-size:14px}aside .solid{text-align:center}#reply{margin:7px 0;font-size:14px;color:#934319}button.good{background:#e4f4ec;border-color:#157458}button.bad{background:#fff1e7;border-color:#ba643a}.source{display:block;font-size:13px;margin:6px 0}details{margin:14px 0;padding:16px 21px;font-size:14px}summary{font-weight:650}details p{margin:12px 0}footer{padding:8px 0 32px;color:#607672;font-size:12px}.shelf{display:grid;grid-template-columns:1fr 1fr;gap:12px}.shelf a{padding:10px;border-top:1px solid #ddd;text-decoration:none}.shelf span{display:block;color:#586469}.ghost{opacity:.19}#tally{letter-spacing:0}.mob{display:none}#back{display:none}
+@media(max-width:1150px){.layout{grid-template-columns:1fr}svg{min-width:710px}aside{padding:20px}#back{display:block;text-align:center}.mob{display:inline}.row{margin:22px 0 16px}}
+@media(max-width:650px){main,header{padding:0 13px}header{height:54px}header span{font-size:10px}header b{font-size:18px}.tools{padding:10px;gap:6px}.tools input{width:130px}nav{width:100%}nav button{flex:1;padding:7px 0}.shelf{grid-template-columns:1fr}.bar{gap:6px;padding:10px}.bar span{width:100%}.row p{font-size:13px}}
+</style>
+<header><i>λ</i><b>LOGOS</b><span>TYRVEL LAB　/　ATLAS 01</span></header>
+<main><div class="row"><div><h1>학문의 지도</h1><p>뉴턴의 중력에서 언어 모델까지, 두 개념 사이에 놓인 질문을 따라가 보자.</p></div><nav><button onclick="mode(0)">개념 지도</button><button onclick="mode(1)">논문 인용</button><button onclick="mode(2)">학습 경로</button></nav></div>
+<div class="layout"><div class="panel" id="top"><div class="tools"><div><input id="find" placeholder="기호·개념 검색" aria-label="검색"><button onclick="compact=!compact;draw()" id="compact"></button></div><small id="tally"></small></div><div class="board" id="board"></div><div class="bar" id="bar"></div></div><aside id="side"></aside></div>
+<details open><summary>LOGOS에서 화살표 읽기</summary>
+<p><b>개념 지도</b>에서는 선 위의 동사가 관계를 결정한다. ‘확장’은 역사적·개념적 발전 방향이고 ‘포함’은 집합의 포함이다. 방향이 같아 보여도 적용할 수 있는 추론 규칙이 다르다.</p>
+<p><b>논문 인용</b>에서는 A → B가 “A가 B를 참고문헌에 실었다”를 뜻한다. 지도에는 확인한 인용 일부만 실었다. A가 B를, B가 C를 인용해도 A가 C를 직접 인용했다는 결론은 따라오지 않는다.</p>
+<p><b>학습 경로</b>는 권장 순서다. 문항의 첫 응답만 이 브라우저에 기록한다. 다시 맞히는 것과 처음 보는 문제에 적용하는 능력은 별개다. <button onclick="clearScore()">기록 초기화</button></p></details>
+<details><summary>문헌과 강의 자료　·　16개 항목</summary><p>연도는 표시한 저작 또는 프리프린트의 기준 연도다. 일부 원문은 기관 접근이 필요하다. 같은 문헌이 둘 이상의 개념을 뒷받침할 수 있다.</p><div class="shelf" id="refs"></div></details>
+<footer>PROJECT LOGOS　 /　유한 모형 검사기 v0.1과 별도로 만든 학습용 지도　·　선별한 문헌과 직접 작성한 해설</footer></main>
+<script>
+const $=id=>document.getElementById(id),ar=id=>'https://arxiv.org/abs/'+id
+const D={
+N:['뉴턴 중력','1687','Newton · Principia, Book III','https://www.loc.gov/item/28020872','질량을 가진 두 물체 사이의 인력은 거리의 제곱에 반비례한다. 구대칭 천체 바깥에서 시험 입자의 운동을 먼저 생각하자.','|a| = GM / r²'],
+G:['일반상대론','1916','Einstein · The Foundation of the General Theory of Relativity, §21','https://pages.jh.edu/rrynasi1/PhysicalPrinciples/literature/Einstein1916%281923%29TheFoundationOfTheGeneralTheoryOfRelativity.pdf','1915년 장방정식을 발표하고 이듬해 이론을 체계화했다. 자유 낙하 물체는 휘어진 시공간에서 측지선을 따른다. 여기서 G는 이론의 약칭이다.','Gμν = (8πGₙ / c⁴) Tμν　(Λ = 0)'],
+GW:['중력파 관측','2016','Abbott 외 · Observation of Gravitational Waves from a Binary Black Hole Merger',ar('1602.03837'),'2015년 두 검출기에 기록된 GW150914 신호를 분석했다. 주파수와 진폭이 커지는 파형이 두 블랙홀의 병합 모형과 맞았다.','h ≈ ΔL / L'],
+Test:['상대론 검정','2016','Abbott 외 · Tests of general relativity with GW150914',ar('1602.03841'),'병합 전후의 신호에서 최종 블랙홀의 질량과 회전을 따로 추정해 일관성을 검사했다. 관측 정밀도 안에서 유의한 위반을 찾지 못했다.','Mᶠ₍초기 추정₎ ≈ Mᶠ₍후기 추정₎'],
+SR:['특수상대론','해설','Einstein Online · Equivalence principle','https://www.einstein-online.info/en/explandict/equivalence-principle/','로런츠 변환에서 두 사건의 시공간 간격이 유지된다. 일반상대론에서는 자유 낙하하는 작은 실험실에서 이 구조를 국소적으로 만난다.','Δs² = c²Δt² − Δx²　(1+1)'],
+LA:['선형대수','강의','Strang · Vectors and Matrices, MIT','https://ocw.mit.edu/ans7870/textbooks/Strang/Edited/Calculus_Study_Guide/11.pdf','두 벡터의 성분별 곱을 더하면 내적이다. 내적은 방향의 일치뿐 아니라 벡터의 크기에도 영향을 받는다.','q · k = Σᵢ qᵢkᵢ'],
+QK:['내적 점수','2017','Vaswani 외 · §3.2.1 Scaled Dot-Product Attention','https://arxiv.org/pdf/1706.03762#page=4','질의 하나와 각 키의 내적을 계산한 뒤 차원의 제곱근으로 나눈다. 마스크를 적용할 수 있고, softmax를 거쳐 가중치를 얻는다.','sᵢⱼ = qᵢ · kⱼ / √dₖ'],
+GPT:['GPT-3','2020','Brown 외 · Language Models are Few-Shot Learners',ar('2005.14165'),'이전 토큰을 조건으로 다음 토큰을 예측한다. 문맥 안에 예시를 제시하고 모델 가중치 갱신 없이 새 과제를 수행하는 능력을 평가했다.','P(x) = ∏ᵢ P(xᵢ | x₍<ᵢ₎)'],
+S:['Seq2Seq','2014','Sutskever 외 · Sequence to Sequence Learning with Neural Networks',ar('1409.3215'),'LSTM으로 입력 문장을 고정 길이 벡터에 담고 다른 LSTM으로 출력을 생성한다. 긴 입력에서도 마지막 벡터 하나로 충분할까?','x₁…xₙ → v → y₁…yₘ'],
+A:['번역 어텐션','2014','Bahdanau 외 · Neural Machine Translation by Jointly Learning to Align and Translate',ar('1409.0473'),'출력 단어를 생성할 때마다 원문의 위치별 표현에 서로 다른 가중치를 준다. 출력 시점마다 원문에서 다시 읽을 곳을 바꿀 수 있다.','cᵢ = Σⱼ αᵢⱼ hⱼ'],
+T:['Transformer','2017','Vaswani 외 · Attention Is All You Need',ar('1706.03762'),'원 논문의 인코더와 디코더는 자기어텐션과 위치별 신경망을 사용한다. 디코더에는 앞부분만 보게 하는 마스크와 인코더를 읽는 어텐션이 있다.','Attention = softmax(QKᵀ/√dₖ)V'],
+B:['BERT','2018','Devlin 외 · BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding',ar('1810.04805'),'Transformer 인코더를 활용한다. 가린 토큰을 예측할 때 좌우 양쪽의 정보를 함께 이용할 수 있다.','P(xᵢ | 가려진 입력)'],
+R:['정규 언어','교재','Rich · Automata, Computability and Complexity, Part III','https://www.rose-hulman.edu/class/csse/csse474/textbook/Part3-%28Chapters_11-16%29.pdf','유한한 수의 상태로 소속 여부를 결정할 수 있는 문자열 집합이다. a의 개수가 짝수인지 알아내려면 짝·홀 두 상태면 된다.','L = { a²ⁿ | n ≥ 0 }'],
+CF:['문맥 자유 언어','1959','Chomsky · On Certain Formal Properties of Grammars','https://www.sciencedirect.com/science/article/pii/S0019995859903626','생성 규칙의 왼쪽에 비단말 하나가 온다. a와 b를 한 쌍씩 바깥에 더하면 개수가 정확히 같은 순차 문자열을 만든다. ε는 빈 문자열이다.','S → aSb | ε'],
+X:['길이 일반화','2022','Delétang 외 · Neural Networks and the Chomsky Hierarchy',ar('2207.02098'),'여러 신경망을 형식언어 과제로 훈련한 뒤 훈련보다 긴 입력에서 시험했다. 유한한 실험 결과만으로 모든 길이의 정답을 보장할 수 없다.','nₜₑₛₜ > nₜᵣₐᵢₙ,ₘₐₓ'],
+CH:['언어 모형 분류','1956','Chomsky · Three Models for the Description of Language','https://doi.org/10.1109/TIT.1956.1056813','어떤 생성 장치가 어떤 문장 집합을 표현할 수 있는지 묻는다. 1956년의 세 모형 비교는 이후 형식언어 분류로 이어졌다.','정규 ⊊ 문맥 자유']
+}
+const E=[
+['N','G','확장','뉴턴의 중력은 어디에 남을까?','G에서 중력장이 약하고 거의 정적이며 입자 속도가 빛에 비해 작을 때, 측지선 방정식의 첫 근사에서 뉴턴의 운동식이 나온다. §21 식 (67)과 (68)을 함께 보자.','G → N  ·  |Φ|/c² ≪ 1, v/c ≪ 1','중력장이 약한 곳에서 빛의 휘어짐을 구한다. 방금 쓴 저속 근사를 그대로 적용할 수 있을까?','빛은 저속 조건을 충족하지 않는다.','장이 약하므로 항상 가능하다.','근사에 필요한 조건은 여러 개다. 빛에는 빛꼴 측지선을 써야 한다.'],
+['SR','G','국소화','자유 낙하하는 실험실','한 점에서 자유 낙하 좌표를 잡으면 중력에 의한 좌표 가속도를 지울 수 있다. 두 지점의 상대 가속도까지 지워지지는 않는다.','gμν(p) = ημν','크기가 큰 낙하 실험실 양끝에서 물체 두 개를 놓으면?','조석 효과가 남을 수 있다.','거리는 언제나 일정하다.','한 점에서의 좌표 선택으로 곡률까지 없앨 수는 없다.'],
+['G','GW','관측','방정식에서 파형으로','일반상대론은 중력파를 허용한다. 두 블랙홀이 병합할 때의 예측 파형을 실제 검출 신호와 비교했다. 1916년 개론과 중력파 예측 논문은 별개 저작이다.','이론 → 예측 파형 ↔ 신호','검출 파형 하나가 잘 맞았다. 이로부터 무엇이 따라올까?','해당 관측이 예측을 지지한다.','다른 중력 이론을 모두 배제한다.','같은 관측을 설명하는 다른 이론이 있는지 따로 확인해야 한다.'],
+['GW','Test','검정','하나의 신호를 둘로 나눈다','같은 신호의 낮은 주파수 구간과 높은 주파수 구간에서 최종 질량과 스핀을 따로 추론한다. 두 추정이 오차 안에서 양립하는지 본다.','ΔMᶠ ≈ 0, Δχᶠ ≈ 0','두 추정치가 조금 다르면 곧바로 반례일까?','측정 불확실성을 먼저 비교한다.','차이가 0이 아니면 반례다.','실측 추정량에는 오차가 있다. 논리식의 정확한 등호와 구별하자.'],
+['LA','QK','적용','벡터 한 쌍에서 점수 하나로','질의를 행벡터로 놓으면 QKᵀ의 한 칸은 두 행의 내적이다. 한 줄을 보면 한 질의가 각 키와 얼마나 강하게 연결되는지 보인다.','(2,1) · (1,3) = 5','키를 두 배로 늘리면 정규화 전 내적은?','두 배가 된다.','방향이 같아 그대로다.','내적은 각 인자에 선형이다. 코사인 유사도와 구별하자.'],
+['QK','T','계산','점수를 어떻게 읽을까?','Q가 n×d, K가 m×d이면 점수표는 n×m이다. 각 행에서 softmax로 합을 1로 만든 뒤 V의 행을 가중합한다.','(n×m)(m×p) = n×p','질의 3개, 키 5개, 값 한 개당 8차원이다. 한 헤드의 출력은?','3 × 8','5 × 8','질의마다 값 하나를 합성한다. 키 개수는 합을 내는 과정에서 사라진다.'],
+['S','A','개선','문장 전체를 어디에 담을까?','하나의 고정 벡터에 원문을 압축하던 방식에서 출력 단계별로 입력 위치의 표현을 다시 조합하는 방식으로 옮겨 간다.','v → c₁, c₂, …','번역 중 대명사의 원문 위치를 다시 읽을 수 있는 쪽은?','입력 위치별 표현을 남긴 A','마지막 벡터만 넘기는 S','A는 출력 시점마다 입력의 서로 다른 위치에 가중치를 줄 수 있다.'],
+['A','T','재구성','어텐션과 순환은 분리될까?','Bahdanau 등의 모델은 순환 신경망에 어텐션을 더했다. Transformer는 순환 없이 어텐션으로 위치 사이의 정보를 전달한다. 점수 계산법도 다르다.','αᵢⱼ → softmax(QKᵀ/√dₖ)ᵢⱼ','위치 정보와 마스크를 빼고 인코더 입력 순서를 바꾸면?','출력 위치도 같은 순서로 바뀐다.','원래 순서를 스스로 복원한다.','결정적인 연산만 놓고 보면 행 순열이 출력에 그대로 전달된다. 순서 단서가 따로 필요하다.'],
+['T','B','인코더','빈칸의 오른쪽을 봐도 될까?','BERT의 가려진 단어 예측에서는 왼쪽과 오른쪽 문맥을 모두 사용할 수 있다. 다음 단어를 순서대로 생성할 때와 정보 조건이 다르다.','왼쪽 → [MASK] ← 오른쪽','가려진 단어 뒤에 있는 단어가 힌트가 될 수 있나?','BERT에서는 가능하다.','모든 Transformer에서 금지된다.','미래 정보의 허용 여부는 마스크와 학습 목적에 달려 있다.'],
+['T','GPT','디코더','아직 쓰지 않은 단어','GPT-3는 자기회귀 생성에 맞춘 Transformer 계열 모델이다. 각 위치의 토큰을 예측할 때 정답 이후의 단어를 읽지 못하도록 제한한다.','P(xᵢ | x₁…xᵢ₋₁)','문맥에 예시를 넣어 정답이 바뀌면 모델의 가중치도 반드시 바뀌었을까?','입력만 바뀌어도 가능하다.','반드시 재학습한 것이다.','같은 함수라도 입력 문맥이 달라지면 출력이 달라진다.'],
+['R','CF','진부분집합','짝수 판별과 개수 맞추기','유한 상태 기계의 상태를 비단말로 바꾸면 정규 언어를 문맥 자유 문법으로 표현할 수 있다. 역방향에서는 aⁿbⁿ이 반례다.','REG ⊊ CFL','aⁿbⁿ에서 n을 0부터 20까지만 허용한다면?','유한하므로 정규 언어다.','두 개수를 맞춰야 해서 비정규다.','유한 목록은 접두사별 상태로 구분할 수 있다. 상한이 없으면 서로 다른 a 접두사마다 구별해 줄 b의 길이가 있어 무한히 많은 상태가 필요하다.'],
+['CF','X','과제화','규칙을 배운 걸까?','문맥 자유 문법의 중첩은 훈련보다 긴 입력에서 기억을 어떻게 사용하는지 시험할 소재가 된다. 여기의 aⁿbⁿ 예시는 직접 구성한 연습이다.','S ⇒ aSb ⇒ aaSbb ⇒ aabb','길이 20까지 전부 맞힌 모델을 같은 범위에서 또 평가하면 무슨 한계가 남을까?','더 긴 입력에서의 성공은 미정이다.','모든 길이에 대한 증명이 끝난다.','길이 20까지만 정답을 저장한 표와 실제 규칙은 이 범위에서 같은 출력을 낼 수 있다.'],
+['CH','X','응용','언어의 분류에서 실험으로','표현에 필요한 기억의 종류에 따라 과제를 구성하고 구조가 다른 모델들의 길이 일반화를 비교한다. 논문의 결론은 실험한 설정에 한정된다.','이론적 능력 ≠ 훈련 결과','어떤 모델을 훈련했는데 실패했다. 그 구조로는 원리상 불가능할까?','다른 매개변수로 가능할 수 있다.','실패 자체가 불가능성 증명이다.','표현할 수 있다는 명제는 성공하는 설정이 하나라도 있다는 뜻이다. 한 번의 실패로는 부정할 수 없다.'],
+['T','X','평가','유한한 실험과 전칭명제','Transformer를 포함한 여러 모델을 형식언어 과제로 비교했다. 짧은 입력에서의 정확도와 길이 외삽을 따로 보자.','∀n ≤ k  ⇏  ∀n','모든 길이에서 정답이라는 주장을 깨는 데 필요한 것은?','허용된 입력 중 오답 하나','모든 길이에서 오답','전칭명제의 부정은 반례가 하나 이상 존재한다는 뜻이다.']
+,['LA','SR','구조 비교','거리의 제곱에서 부호 하나를 바꾸면?','유클리드 공간에서는 회전이 길이의 제곱을 보존한다. 시공간에서는 로런츠 변환이 시간항과 공간항의 부호가 다른 이차형식을 보존한다. 이 연결은 수학적 비교다.','x² + y²　↔　(cΔt)² − Δx²','시공간 간격의 제곱이 0이면 두 사건은 반드시 동일할까?','빛으로 이어진 서로 다른 사건도 가능하다.','유클리드 거리처럼 반드시 같다.','Δx = cΔt ≠ 0이면 두 제곱이 상쇄된다. 양의 정부호라는 성질까지 옮기면 틀린다.']
+]
+const P=[['A','S','참고문헌 Sutskever, Vinyals & Le (2014)'],['T','A','참고문헌 [2] Bahdanau 외'],['B','T','§3.1 및 참고문헌 Vaswani 외'],['GPT','T','참고문헌 [VSP+17]'],['X','CH','참고문헌 Noam Chomsky (1956)'],['X','T','Transformer 실험 설정 및 참고문헌 Vaswani 외'],['Test','GW','참고문헌 Phys. Rev. Lett. 116, 061102']]
+const C=['#2163a0','#a36b1c','#157967','#89538a'],keys=Object.keys(D),colors=k=>C[keys.indexOf(k)>>2],routes=[[0,14,1,2,3],[4,5,6,7,8,9],[10,11,12,13]],titles=['중력과 시공간','벡터에서 GPT까지','문법과 일반화']
+let m=0,idx=0,n='',compact=false,route=0,score={}
+try{score=JSON.parse(localStorage.atlas01||'{}')}catch{}
+function clearScore(){score={};try{localStorage.removeItem('atlas01')}catch{}draw()}
+function mode(x){m=x;idx=m===2?routes[route][0]:0;n='';$('find').value='';draw();$('board').scrollLeft=0}
+function go(i,k='',jump=true){idx=i;n=k;draw();if(jump&&innerWidth<=1150)$('side').scrollIntoView({block:'start'})}
+function draw(){
+ document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('active',i===m))
+ $('compact').textContent=compact?'이름 표시':'기호만 보기'
+ $('tally').textContent=m===1?'직접 인용  7건':'첫 응답  '+Object.keys(score).length+' / 15　정답 '+Object.values(score).filter(Boolean).length
+ let list=m===1?P:E,focus=list[idx],loc={},graph='',defs='',term=$('find').value.toLowerCase().trim()
+ const rows=m===1?[['B','T','A','S'],['GPT','X','CH'],['Test','GW']]:[keys.slice(0,4),keys.slice(4,8),keys.slice(8,12),keys.slice(12)]
+ rows.forEach((r,j)=>r.forEach((k,i)=>loc[k]=[100+i*212,94+j*142]))
+ let chosen=m===2?routes[route]:list.map((_,i)=>i)
+ const has=k=>!term||[k,...D[k].slice(0,3)].join(' ').toLowerCase().includes(term)
+ for(let i of chosen.slice().sort((a,b)=>(a===idx)-(b===idx))){
+ let [a,b,t]=list[i], [x,y]=loc[a],[u,v]=loc[b],on=n?a===n||b===n:i===idx,c=on?'#123932':m===1?'#768796':colors(b)
+ let rad=Math.atan2(v-y,u-x),dx=Math.cos(rad),dy=Math.sin(rad),xx=x+dx*32,yy=y+dy*32,ux=u-dx*35,uy=v-dy*35
+ let cx=(x+u)/2,cy=(y+v)/2,verb=m===1?'인용':t
+ if(x===u)cy+=9
+ if(x!==u&&y!==v){cy+=3}
+ let path='M'+xx+' '+yy+' L'+ux+' '+uy
+ if(x===u){let dir=m===1?1:-1;cx+=dir*63;cy-=9;path='M'+(x+dir*23)+' '+(y+Math.sign(v-y)*23)+' Q'+(x+dir*94)+' '+cy+' '+(x+dir*25)+' '+(v-Math.sign(v-y)*25)}
+ if(y!==v&&x!==u){let high=Math.min(y,v),hx=y<v?x:u,lo=y<v?u:x,sg=Math.sign(lo-hx)
+ let ends=[[hx+sg*31,high+8],[lo-sg*31,high+134]]
+ if(y>v)ends.reverse()
+ path='M'+ends[0].join(' ')+' Q'+cx+' '+(high+43)+' '+ends[1].join(' ');cy=high+57}
+
+ defs+='<marker id="a'+i+'" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="'+c+'"/></marker>'
+ graph+=`<g role="button" aria-label="${a} ${verb} ${b}" tabindex="0" onclick="go(${i})" class="${has(a)||has(b)?'':'ghost'}"><path fill="none" d="${path}" stroke="transparent" stroke-width="29"/><path fill="none" d="${path}" stroke="${c}" stroke-width="${on?4:2}" marker-end="url(#a${i})"/><rect class="tag" x="${cx-35}" y="${cy-13}" rx="12" width="70" height="26" fill="${on?c:'#fffef9'}" stroke="${on?c:'#d6dedb'}"/><text x="${cx}" y="${cy+5}" fill="${on?'white':c}" font-size="13" font-weight="600">${verb}</text></g>`
+ }
+ for(let [k,[x,y]] of Object.entries(loc)){
+ let on=n?k===n:focus.slice(0,2).includes(k),c=colors(k)
+ if(m===2&&!chosen.some(i=>E[i].slice(0,2).includes(k)))continue
+ graph+=`<g transform="translate(${x},${y})" role="button" aria-label="${D[k][0]}" tabindex="0" onclick="go(${idx},'${k}')" class="${has(k)?'':'ghost'}"><title>${D[k][0]}</title><circle class="disc" r="29" fill="${on?c:'#fffef9'}" stroke="${c}" stroke-width="2"/><text y="7" font-size="${k.length>3?17:21}" font-family="Georgia" font-weight="bold" fill="${on?'white':c}">${k}</text>${compact?'':'<text y="51" font-size="15" font-weight="600" fill="#233742">'+D[k][0]+'</text>'}</g>`
+ }
+ $('board').innerHTML=`<svg viewBox="0 0 836 ${m===1?450:602}" text-anchor="middle"><defs>${defs}</defs><text x="23" y="28" text-anchor="start" font-size="13" fill="#566b73">${m===1?'인용한 논문 → 인용된 논문':m===2?'추천 순서  ·  '+routes[route].map(i=>E[i][0]+'–'+E[i][1]).join('　/　'):'● 물리학　　　● 수학과 응용　　　● 인공지능　　　● 형식언어'}</text>${graph}</svg>`
+ if(!m)$('board').querySelector('svg>text').innerHTML=['물리학','수학과 응용','인공지능','형식언어'].map((t,i)=>'<tspan fill="'+C[i]+'">● '+t+'　　　</tspan>').join('')
+ $('board').querySelectorAll('g').forEach(g=>g.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();g.dispatchEvent(new MouseEvent('click'))}})
+ $('bar').innerHTML=m===2?titles.map((t,i)=>`<button class="${route===i?'active':''}" onclick="route=${i};mode(2)">${i+1} · ${t}</button>`).join(''):'<span>기호를 누르면 개념, 선을 누르면 관계가 열려. <b class="mob">좌우로 밀어서 탐색해.</b></span><button onclick="mode(2)">경로 선택 ↗</button>'
+ let [a,b,t,h,p,f,q,r,w,why]=focus
+ const source=k=>`<a class="source" target="_blank" rel="noopener" href="${D[k][3]}">${k} · ${D[k][1]}　${D[k][2]} ↗</a>`
+ let html=''
+ if(m===2){
+ const svg=$('board').querySelector('svg'),start=[0,142,284][route],h=[318,460,318][route]
+ svg.setAttribute('viewBox','0 '+start+' 836 '+h)
+ svg.querySelector('text').setAttribute('y',start+28)
+ }
+ if(n){
+ let [name,date,author,url,desc,formula]=D[n]
+ html=`<small>${n}　/　${date}</small><h2>${name}</h2><p>${desc}</p><div class="formula">${formula}</div>${source(n)}<hr><small>연결된 관계</small>`+chosen.filter(i=>list[i].slice(0,2).includes(n)).map(i=>`<button onclick="go(${i})">${list[i][0]} → ${list[i][1]}　·　${m===1?'인용':list[i][2]}</button>`).join('')
+ }else if(m===1){
+ let e=E.findIndex(z=>z[0]===b&&z[1]===a)
+ html=`<small>REFERENCE　 /　0${idx+1}</small><h2>${a} → ${b}</h2><p>${D[a][0]} 논문에서 아래 저작을 인용했다.</p><hr><small>인용한 논문</small>${source(a)}<small>인용된 저작</small>${source(b)}<hr><p>${t}</p><a class="source" href="${D[a][3].replace('/abs/','/pdf/')}" target="_blank" rel="noopener">인용한 논문 PDF ↗</a><hr><button onclick="mode(0);go(${e})">개념의 연결 방향 보기 ↗</button>`
+ }else{
+ let j=chosen.indexOf(idx),rev=[1,3,4,7,10,11,13].includes(idx)
+ html=`<small>${a} → ${b}　 /　${t}　·　${j+1} OF ${chosen.length}</small><h2>${h}</h2><p>${p}</p><div class="formula">${f}</div><small>직접 판단하기</small><strong>${q}</strong><div id="opts">${(rev?[w,r]:[r,w]).map((v,i)=>`<button onclick="answer(this,${i===+rev})">${v}</button>`).join('')}</div><div id="reply"></div><button class="solid" onclick="go(${chosen[(j+1)%chosen.length]})">${j+1===chosen.length?'처음으로':'다음 관계'}　→</button><hr><small>근거 문헌</small>${source(a)}${source(b)}`
+ }
+ if(n==='SR'||(!n&&m!==1&&idx===14))html+='<a class="source" href="https://www.einstein-online.info/en/explandict/lorentz-transformation-2/" target="_blank" rel="noopener">Einstein Online · Lorentz transformation ↗</a>'
+ $('side').innerHTML=html+'<button id="back" onclick="$(\'top\').scrollIntoView()">지도 보기 ↑</button>'
+}
+function answer(b,ok){if(!(idx in score)){score[idx]=ok;try{localStorage.atlas01=JSON.stringify(score)}catch{}}
+ $('tally').textContent='첫 응답  '+Object.keys(score).length+' / 15　정답 '+Object.values(score).filter(Boolean).length
+ $('opts').querySelectorAll('button').forEach(v=>v.className='');b.className=ok?'good':'bad';$('reply').textContent=(ok?'맞았어. ':'다시 생각해 봐. ')+E[idx][9]}
+$('refs').innerHTML=keys.map(k=>`<a href="${D[k][3]}" target="_blank" rel="noopener">${k}　${D[k][0]} ↗<span>${D[k][1]} · ${D[k][2]}</span></a>`).join('')
+$('find').oninput=()=>{draw();let g=$('board').querySelector('g[transform]:not(.ghost)');if(g)g.scrollIntoView({block:'nearest',inline:'center'})}
+mode(0)
+</script></html>

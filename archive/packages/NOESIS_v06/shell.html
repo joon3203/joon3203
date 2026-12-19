@@ -1,0 +1,142 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOESIS 06 · 관계를 읽는 언어</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5ee;font:16px/1.6 system-ui,sans-serif;color:#192f32;word-break:keep-all}
+main{max-width:1100px;padding:32px 22px 70px;margin:auto}header,.row{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+small,.tag{color:#146657;font-size:12px;letter-spacing:1.2px;font-weight:750}h1{font-size:clamp(26px,4vw,42px);line-height:1.22;letter-spacing:-1.3px;margin:26px 0 10px}
+p{margin:8px 0 15px}button,input,textarea{font:inherit;color:inherit}button{border-radius:9px;background:#fff;border:1px solid #bdcac5;cursor:pointer;font-size:14px;padding:8px 13px}
+button:hover{border-color:#007259;background:#effbf6}button.primary,.on{background:#116254;color:#fff}button.primary:hover,.on:hover{background:#08493e}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.13fr);gap:16px}section,details{border-radius:18px;background:white;padding:22px;border:1px solid #e0e6de;min-width:0}
+textarea,input{width:100%;padding:14px;border:1px solid #b8c9c1;background:#fbfcfa;border-radius:9px;line-height:1.55;font-family:ui-monospace,monospace;margin:10px 0;resize:vertical;word-break:break-all}
+textarea{min-height:104px}#screen{background:#112f32;color:#effff8}#screen small{color:#a3d7ca}
+#code{color:#adf0cd;overflow-wrap:anywhere;word-break:break-all;font:600 21px/1.5 ui-monospace,monospace;margin-top:12px;white-space:pre-wrap}
+#canvas svg{display:block;width:100%;max-height:290px;margin:auto}#canvas g[data-v]{cursor:pointer}
+#canvas g:focus circle{stroke:#fed08a;stroke-width:5}#canvas g:hover circle{stroke:white}
+#canvas{margin:16px 0}#truth{font-weight:bold;color:#ffc67b}#proof{font-size:13px}#explain{margin:6px 0 0}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}hr{border:0;border-top:1px solid #dde3db;margin:22px 0}
+#feedback,#error{color:#994114;font-size:14px;overflow-wrap:anywhere}#feedback.good{color:#076954}
+details{margin-top:16px}summary{cursor:pointer;font-weight:650}li{margin:8px 0}code{background:#ebf3ef;padding:2px 4px;word-break:break-all}#guide{font-size:14px;color:#506866}
+#switches button{font-family:ui-monospace,monospace;font-size:14px;max-width:100%;overflow-wrap:anywhere}
+#pattern{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:170px;font-size:22px}
+#pattern b{font-size:45px;color:#c7f39d} #values{font-size:13px;color:#bdcece}
+@media(max-width:720px){.grid{grid-template-columns:1fr}main{padding:20px 10px}section,details{padding:16px}#code{font-size:18px}}
+</style>
+<main>
+<header><strong>NOESIS　/　06</strong><small>PROJECT PROMETHEUS　·　로컬 실행</small></header>
+<h1>같은 뜻을 더 짧게 읽기</h1>
+<p>조건식을 넣으면 어울리는 배치를 찾고, 모든 입력에서 뜻이 같은지 확인해.</p>
+<div class="actions" id="presets"></div>
+<div class="grid">
+<section>
+<label for="source" class="tag">01　입력 언어</label>
+<textarea id="source" spellcheck="false" maxlength="800"></textarea>
+<div class="row"><button id="compile" class="primary">변환하기</button><button id="reuse">결과를 입력으로</button></div>
+<div id="error" role="alert"></div>
+<p id="guide">! 부정　&amp; 동시　| 또는　^ 배타적 또는　→ 함의는 <code>-&gt;</code>로 입력</p>
+<hr>
+<div class="row"><small>02　입력값 바꾸기</small><button id="reset">모두 끄기</button></div>
+<div class="actions" id="switches"></div>
+<span id="values"></span>
+</section>
+<section id="screen"><div class="row"><small>03　변환 결과</small><span id="proof"></span></div>
+<div id="code"></div>
+<div id="canvas"></div>
+<div id="truth" aria-live="polite"></div><div id="explain"></div>
+</section></div>
+<section style="margin-top:16px">
+<label class="tag" for="other">04　다른 표현으로 바꿔도 될까?</label>
+<p>두 번째 식을 넣어 비교해. 다르면 켜진 입력이 가장 적은 반례 하나를 찾아줘.</p>
+<input id="other" spellcheck="false" maxlength="800">
+<div class="row"><button id="compare" class="primary">두 식 비교</button><button id="counter" hidden>반례를 위에 적용</button></div>
+<p id="feedback" aria-live="polite"></p>
+</section>
+<details><summary>문법과 적용 범위</summary>
+<ul><li><code>망[a b, a c, a d]</code>는 열거한 쌍 중 어느 한 쌍의 두 값이 모두 참이면 참. 쉼표마다 한 쌍이며 변수 이름만 넣어. 최대 28쌍이야.</li><li><code>고리[a b c d]</code>는 양끝을 포함해 이웃한 두 항이 함께 참이면 참. <code>줄[a b c d]</code>는 양끝을 잇지 않아.</li>
+<li><code>최소2[a b c]</code>는 둘 이상, <code>정확2[a b c]</code>는 딱 둘. <code>홀수[a b c]</code>와 <code>짝수[a b c]</code>는 참인 항의 수를 봐. 0은 짝수야.</li>
+<li><code>최소2[출석 과제 !지각]</code>에서 !지각은 지각이 거짓일 때 켜져. 같은 항을 반복하면 매번 세어. 괄호를 써서 <code>고리[a b c] &amp; (d -&gt; e)</code>처럼 결합해도 돼.</li>
+<li>묶음 안의 복잡한 항은 각각 괄호로 감싸. 공백이나 쉼표로 항을 구별해. 고리 3항 이상, 줄 2항 이상, 개수 묶음 1항 이상. 망 이외에는 한 묶음에 최대 8항. 최소와 정확의 숫자는 0~8.</li>
+<li>우선순위는 !, &amp;, ^, |, -&gt; 순이야. &amp;&amp;와 ||도 지원해. 함의는 오른쪽부터 묶어. 0과 1은 상수. 변수는 한글 음절·영문·밑줄로 시작하고 뒤에 숫자도 가능해. 최대 14자, 서로 다른 변수 8개까지.</li>
+<li>여기서 입력은 고정된 참·거짓 값이야. C의 대입·함수 호출·부작용·비트 연산이나 자유로운 한국어 문장은 지원하지 않아. 고리·줄·개수 표기를 먼저 찾고 삼각형은 개수를 우선해. 그다음 쌍의 연결망을 검사하고, 일치하는 후보가 없으면 원식을 유지해. 실제 인지 비용은 따로 측정해야 해.</li></ul></details>
+</main><script>
+//CORE
+const $=id=>document.getElementById(id)
+const examples=[
+ ['이웃 · 고리','(a && d) || (d && c) || (c && b) || (b && e) || (e && a)','줄[a d c b e]',['a','e']],
+ ['이웃 · 줄','(a & b) | (b & c) | (c & d)','고리[a b c d]',['a','d']],
+ ['가지 · 망','(a & (b | c | d)) | (b & (d | e))','줄[b a c e d]',['a','d']],
+ ['다수결','(수학 & 물리) | (물리 & 전산) | (수학 & 전산)','정확2[수학 물리 전산]',['전산','수학']],
+ ['부정','최소2[출석 과제 !지각]','최소2[출석 과제 지각]',['출석']],
+ ['홀짝','a ^ b ^ c ^ d','정확1[a b c d]',['a','b','c']],
+ ['묶음 밖의 식','(a & b) | (!a & c)','최소2[a b c]',['b']]
+]
+let state,values={},witness=null
+function clearCmp(){$('feedback').textContent='';$('counter').hidden=true;witness=null}
+function invalidate(){clearCmp();state=null;for(let id of ['code','canvas','truth','explain','proof','switches','values','error'])$(id).textContent='';$('reuse').disabled=true}
+function run(initial){
+ const old=values;invalidate()
+ try{
+ state=compile($('source').value)
+ values=Object.fromEntries(state.names.map(v=>[v,initial?+initial.includes(v):+(Object.prototype.hasOwnProperty.call(old,v)&&old[v]===1)]))
+ $('reuse').disabled=false;paint()
+ }catch(e){invalidate();$('error').textContent=e.message}
+}
+function toggle(v){values[v]^=1;paint()}
+function paint(){
+ if(!state)return
+ const {names,raw,use,kind,q,code,ast}=state,n=q.length,result=val(ast,values)
+ $('code').textContent=code;$('proof').textContent=kind==='원식'?'원식 유지 · '+raw.length+'개 입력 조합':raw.length+' / '+raw.length+' 동치'
+ $('switches').replaceChildren()
+ for(let v of names){
+ const btn=document.createElement('button');btn.textContent=v+' '+values[v];btn.className=values[v]?'on':'';btn.setAttribute('aria-pressed',String(!!values[v]));btn.onclick=()=>toggle(v);$('switches').append(btn)
+ }
+ $('values').style.color='#506866';$('values').textContent=names.length===use.length?'입력 '+names.length+'개 · 참인 조합 '+raw.filter(Boolean).length+'개':'결과에 영향 없는 입력 · '+names.filter(v=>!use.includes(v)).join(', ')
+ $('truth').textContent=result?'참  /  1':'거짓  /  0'
+ const bits=q.map(v=>v.startsWith('!')?1-values[v.slice(1)]:values[v]),s=bits.reduce((a,b)=>a+b,0)
+ let desc='',html=''
+ if(kind==='고리'||kind==='줄'||kind==='망'){
+  const ring=kind!=='줄',pts=ids(n).map(i=>ring?[220+130*Math.sin(i*2*Math.PI/n),156-121*Math.cos(i*2*Math.PI/n)]:[35+370*i/(n-1),76])
+  const height=ring?312:152,R=ring?26:Math.min(26,153/(n-1))
+  html='<svg role="group" aria-label="이웃 관계" viewBox="0 0 440 '+height+'">'
+  if(state.layout){let pos=pts.slice();state.layout.order.forEach((v,i)=>pts[v]=pos[i])}
+  let pairs=[]
+  let links=kind==='망'?state.edges:ids(n-(ring?0:1)).map(i=>[i,(i+1)%n])
+  for(let [i,j] of links){
+    let lit=bits[i]&&bits[j];if(lit)pairs.push(q[i]+'·'+q[j])
+    html+='<line x1="'+pts[i][0]+'" y1="'+pts[i][1]+'" x2="'+pts[j][0]+'" y2="'+pts[j][1]+'" stroke="'+(lit?'#ffcc82':'#628080')+'" stroke-width="'+(lit?6:2)+'"/>'
+  }
+  pts.forEach(([x,y],i)=>{
+   let v=q[i],name=v.replace('!',''),label=v.length>5?'#'+(i+1):v
+   html+='<g tabindex="0" role="button" aria-label="'+v+' '+bits[i]+'" data-v="'+name+'"><circle cx="'+x+'" cy="'+y+'" r="'+R+'" stroke="#95ddc7" stroke-width="2" fill="'+(bits[i]?'#a4f0cf':'#112f32')+'"/><text x="'+x+'" y="'+(y+5)+'" font-size="'+Math.min(17,1.66*R/label.length)+'" text-anchor="middle" fill="'+(bits[i]?'#112f32':'white')+'">'+label+'</text></g>'
+  })
+  html+='</svg>'
+  desc=(kind==='망'?'선으로 직접 이어진 두 항이 모두 켜지면 참. 교차점은 연결이 아니야. ':(ring?'양끝까지 이어서':'양끝을 잇지 않고')+' 이웃한 두 항이 모두 켜지면 참. ')+(pairs.length?'함께 켜진 쌍은 '+pairs.join(', ')+'.':'함께 켜진 쌍이 없어.')
+  if(state.layout)desc+=' 원형 배치에서 선의 교차 쌍 '+state.layout.base+' → '+state.layout.min+'개.'
+  if(q.some(v=>v.length>5))desc+=' '+q.map((v,i)=>'#'+(i+1)+' '+v).join(' / ')
+ }else if(kind==='원식'||kind==='상수'||kind==='단일'){
+  html='<div id="pattern"><b>'+(result?'1':'0')+'</b></div>'
+  desc=kind==='원식'?'단일 묶음으로 줄일 수 있는 패턴을 찾지 못했어. 원식을 그대로 계산해.':kind==='상수'?'어떤 입력에서도 값이 같아.':'이 항 하나로 판정할 수 있어.'
+ }else{
+  html='<div id="pattern"><b>'+s+' / '+n+'</b><div>'+bits.map(a=>a?'●':'○').join(' ')+'</div></div>'
+  desc='켜진 항의 수가 '+(kind.startsWith('최소')?kind[2]+'개 이상':kind.startsWith('정확')?'정확히 '+kind[2]+'개':kind)+'이면 참.'
+ }
+ $('canvas').innerHTML=html;$('explain').textContent=desc
+ $('canvas').querySelectorAll('[data-v]').forEach(g=>{g.onclick=()=>toggle(g.dataset.v);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();g.onclick()}}})
+}
+function preset(ex){$('source').value=ex[1];$('other').value=ex[2];run(ex[3])}
+for(let ex of examples){let b=document.createElement('button');b.textContent=ex[0];b.onclick=()=>preset(ex);$('presets').append(b)}
+$('compile').onclick=()=>run();$('source').oninput=invalidate;$('other').oninput=clearCmp
+$('reuse').onclick=()=>{if(state){$('source').value=state.code;run()}}
+$('reset').onclick=()=>{if(state){values=env(state.names,0);paint()}}
+$('compare').onclick=()=>{
+ if(!state)run();if(!state)return
+ clearCmp();let f=$('feedback');f.className=''
+ try{
+  let r=compare(state.src,$('other').value)
+  if(!r.count){f.className='good';f.textContent='모든 '+r.total+'가지 조합에서 같은 답이야.';return}
+  witness=env(r.names,r.first);$('counter').hidden=false
+  f.textContent=r.total+'개 중 '+r.count+'개가 달라. 반례  '+Object.entries(witness).map(([v,b])=>v+'='+b).join('  ')+'  ·  위 식 '+r.left+' / 아래 식 '+r.right
+ }catch(e){f.textContent=e.message}
+}
+$('counter').onclick=()=>{if(witness){values={...witness};paint()}}
+preset(examples[0])
+</script></html>

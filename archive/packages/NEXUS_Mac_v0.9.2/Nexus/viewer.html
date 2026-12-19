@@ -1,0 +1,49 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXUS / Lane replay</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#091017;color:#ecf5f8;font:15px system-ui}main{max-width:1040px;margin:5vh auto;padding:18px}header,section,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}header{font:12px monospace;letter-spacing:2px;color:#a4b7c5}h1{font-size:29px;margin:8px 0 26px}section>div,article{background:#111f2a;border:1px solid #243745;border-radius:14px;padding:18px;flex:1;min-width:0}b{font:600 17px system-ui}strong{display:block;font-size:22px;margin:10px 0}small{color:#a8becb}canvas{display:block;width:100%;margin:14px 0;border-radius:14px}button,select{background:#213848;color:white;border:0;padding:10px 14px;border-radius:8px;cursor:pointer}button:first-child{background:#77edda;color:#04252f;font-weight:700}input{min-width:28px;flex:1;accent-color:#77edda}article{margin-top:22px}#plan{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}#plan div{border-top:2px solid #375563;padding:12px 0;line-height:1.8}footer{color:#91a8b9;margin-top:18px;font-size:13px}@media(max-width:600px){main{padding:10px}section>div,article{padding:10px}body,b{font-size:13px}strong{font-size:17px}nav{gap:5px}button,select{padding:9px 7px}header{letter-spacing:0}}
+</style>
+<main><header><span>◈ NEXUS　/　LANE LAB</span><span id="seed"></span></header>
+<h1>라인전 리플레이</h1><section><div id="left"></div><div id="right"></div></section>
+<canvas width="1200" height="342"></canvas>
+<nav><button id="toggle">재생</button><button id="prev">−1</button><button id="next">+1</button><input type="range" min="0" value="0" aria-label="시점"><span id="clock"></span><select aria-label="배속"><option>0.5×</option><option selected>1×</option><option>2×</option><option>4×</option></select></nav>
+<article><b>블루의 미래 예측</b>　<small>선택한 경로 · 예상 행동과 체력</small><div id="plan"></div></article>
+<footer>독립 1대1 시뮬레이션 · 위쪽은 블루, 아래쪽은 레드입니다. 세로 간격은 표시용이며 거리는 가로축으로 계산합니다. 노란 고리는 다음 틱의 피격 경고입니다.</footer></main>
+<script>
+const {row,frames}=__DATA__, $=s=>document.querySelector(s),ctx=$('canvas').getContext('2d'),slider=$('input'),colors=['#5bddea','#ff837e'],names=['전진','후퇴','파밍','교전','스킬','회피','대기'],modes={push:'밀기',pressure:'압박',reset:'회복',freeze:'유지'}
+slider.max=frames.length-1
+$('#seed').textContent='SEED '+row.seed+'   /   '+row.ticks+' TICKS'
+function box(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+function circle(x,y,r,c){ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=c;ctx.fill()}
+function draw(n){
+ slider.value=n;n=+slider.value
+ let f=frames[n],end=n===frames.length-1
+ $('#clock').textContent=n+' / '+row.ticks
+ box(0,0,1200,342,'#10232b')
+ for(let x=0;x<1200;x+=30)for(let y=0;y<342;y+=30)box(x,y,2,2,'#264049')
+ box(0,168,1200,5,'#37515a')
+ for(let s=0;s<2;s++){
+ let c=colors[s],k=4*s,h=f.hp[k],d=row.depths[s]
+ $(s?'#right':'#left').innerHTML='<b style="color:'+c+'">'+(d?d+'단계 예측형':'반응형')+'</b><strong>'+(end?'점수 '+row.points[s]:names[f.a[s]]+' · '+modes[f.mode[s]])+'</strong><small>HP '+h+'　CS '+f.cs[s]+'　킬 '+f.kills[s]+'　포탑 '+f.hp[k+1]+'</small>'
+ box(s?864:0,0,336,342,c+'0c')
+ for(let j=0;j<4;j++){
+ let i=k+j,x=50+11*f.x[i],y=[77,155,144,111][j];if(s)y=342-y
+ if(!f.hp[i])continue
+ if(!j){circle(x,y,34,c+'24');circle(x,y,22,c);circle(x,y,12,'#112736');if(f.shot[s]){ctx.strokeStyle='#ffd45f';ctx.lineWidth=4;ctx.beginPath();ctx.arc(x,y,30,0,7);ctx.stroke()}}
+ else if(j===1){box(x-19,y-19,38,38,c);box(x-10,y-10,20,20,'#152731')}
+ else circle(x,y,9,c)
+ let width=j>1?28:72,top=y+(s?1:-1)*(j>1?15:37)
+ box(x-width/2,top,width,5,'#465660');box(x-width/2,top,width*f.hp[i]/(j>1?32:100),5,c)
+ }}
+ $('#plan').innerHTML=end?['무승부','블루 승리','레드 승리'][row.result===-1?2:row.result]:f.forecast.map(([a,b,h,e],j)=>'<div><small>T + '+(j+1)+'</small><br><span style="color:'+colors[0]+'">'+names[a]+'　'+h+'</span><br><span style="color:'+colors[1]+'">'+names[b]+'　'+e+'</span></div>').join('')
+}
+let timer
+function stop(){clearInterval(timer);timer=null;$('#toggle').textContent='재생'}
+function play(){if(+slider.value===frames.length-1)draw(0);$('#toggle').textContent='정지';timer=setInterval(()=>{draw(+slider.value+1);if(+slider.value===frames.length-1)stop()},250/parseFloat($('select').value))}
+$('#toggle').onclick=()=>timer?stop():play()
+$('#prev').onclick=()=>{stop();draw(+slider.value-1)}
+$('#next').onclick=()=>{stop();draw(+slider.value+1)}
+slider.oninput=()=>{stop();draw(+slider.value)}
+$('select').onchange=()=>{if(timer){stop();play()}}
+draw(0)
+</script></html>

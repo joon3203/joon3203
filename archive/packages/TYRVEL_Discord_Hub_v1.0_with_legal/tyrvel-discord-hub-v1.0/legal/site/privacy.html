@@ -1,0 +1,36 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TYRVEL Discord Hub — 개인정보처리방침</title><style>body{background:#0b1021;color:#ebefff;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;margin:0;line-height:1.8}main{max-width:860px;margin:48px auto;padding:24px 28px}h1{font-size:2rem;line-height:1.2;color:#fff}h2{font-size:1.2rem;padding-top:20px;border-top:1px solid #29334c;margin-top:30px}a{color:#70dcfa}nav a{display:inline-block;margin-right:18px}blockquote{border-left:3px solid #80bafa;padding-left:15px;color:#c9d5f8}table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{padding:10px;border:1px solid #33405a;text-align:left}tr:nth-child(even){background:#131c31}li{margin:7px 0}hr{border:0;border-top:1px solid #33405a;margin:30px 0}header{border-bottom:1px solid #33405a;padding:20px 26px;color:#80e2ff;font-weight:800;letter-spacing:.12em}footer{color:#9faecb;font-size:.8rem;padding:35px 0}code{background:#243552;padding:3px 6px;border-radius:5px}</style></head><body><header>TYRVEL / DISCORD HUB</header><main><nav><a href="terms.html">이용약관</a><a href="privacy.html">개인정보처리방침</a></nav><h1>TYRVEL Discord Hub 개인정보처리방침</h1>
+<blockquote>시행일: 2026년 11월 3일  </blockquote>
+<blockquote>개인정보처리자: TYRVEL Discord Hub 운영자 (독립 개발 프로젝트)  </blockquote>
+<blockquote>개인정보 문의·열람·삭제 요청: <a href="https://github.com/joon3203/ddd/issues">TYRVEL 문의 게시판</a>에서 <strong>개인정보 없이</strong> 문의를 시작해 주세요. 공개 게시글에 Discord ID·실명·결제정보를 올리지 마세요. 운영자가 비공개 연락 방법과 요청자 확인 절차를 안내합니다.</blockquote>
+<p>TYRVEL Discord Hub는 디스코드 봇의 출석, 모임, 상품 주문·상태 관리 기능을 제공하기 위해 필요한 최소한의 정보를 처리합니다.</p>
+<h2>1. 처리하는 정보와 목적</h2>
+<p>| 기능 | 처리 정보 | 목적 |</p>
+<p>|---|---|---|</p>
+<p>| 봇의 서버별 기능 | Discord 서버 ID(guild ID), 설정된 주문 알림 채널 ID | 서버별 데이터 구분, 관리 설정 |</p>
+<p>| 주문 접수 및 조회 | Discord 사용자 ID, 서버 ID, 상품 ID, 상품명·설명·가격, 수량, 주문 상태, 생성·수정 시각 | 주문 관리, 이용자와 관리자에게 주문 이력 제공 |</p>
+<p>| 출석 및 랭킹 | Discord 사용자 ID, 서버 ID, 출석 날짜 및 시각 | 1일 1회 출석과 순위 산정 |</p>
+<p>| 모임 관리 | Discord 사용자 ID(개최자·신청자), 서버 ID, 모임명·시작 시각·정원·신청 정보 | 일정 및 참여 인원 관리 |</p>
+<p>| 서버 후원 설정 | 관리자가 설정한 외부 후원 URL | 외부 후원 페이지 안내 |</p>
+<p>현재 버전의 봇 데이터베이스에는 채팅 메시지 본문, 계정 비밀번호, 이메일 주소, 실명, 신용카드 번호, 은행계좌 비밀번호를 수집·보관하도록 구현하지 않았습니다. 다만 이용자가 상품명이나 모임 제목 같은 입력란에 개인정보를 직접 포함하면 해당 텍스트가 저장될 수 있으므로 민감한 정보를 입력하지 마세요. 디스코드 자체의 데이터 처리는 <a href="https://discord.com/privacy">Discord 개인정보처리방침</a>에 따릅니다.</p>
+<h2>2. 보유 및 이용 기간</h2>
+<ul>
+<li>출석 기록: 이용자가 `/delete_checkins`를 사용하면 해당 서버의 본인 출석 기록을 삭제합니다.</li>
+<li>주문·모임 기록: 서비스 운영 및 요청 처리에 필요한 동안 보관합니다. 현재 v1.0은 이 기록의 <strong>자동 만료·삭제 기능이 구현되지 않았으며</strong>, 운영자가 삭제 요청을 확인한 뒤 직접 처리해야 합니다. 정식 서비스 출시 전 구체적인 보유기간과 삭제 절차를 확정·구현합니다.</li>
+<li>법률상 거래기록 보존 의무가 적용되는 경우: 계약·청약철회 기록 및 대금결제·재화 공급 관련 기록은 일반적으로 5년, 소비자 불만·분쟁처리 기록은 일반적으로 3년 등 관계 법령에서 정한 기간 보존할 수 있습니다. 실제 적용 여부는 거래 유형과 운영 주체에 따라 달라집니다.</li>
+<li>서비스 종료 또는 수집 목적 소멸 시: 관련 법령에서 보관이 필요한 정보를 제외하고 삭제합니다.</li>
+</ul>
+<h2>3. 제3자 제공 및 외부 서비스</h2>
+<p>봇은 디스코드에서 동작하며, 명령어 응답 및 서버 내 주문 알림 기능을 위해 필요한 정보가 Discord 플랫폼의 메시지·인터랙션으로 표시됩니다. 주문 알림은 서버 관리자가 선택한 채널로 전송되므로, 해당 채널의 접근 권한을 운영자가 올바르게 설정해야 합니다. 이용자가 외부 후원 링크로 이동하면 해당 외부 사이트의 개인정보처리방침이 별도로 적용됩니다.</p>
+<p>현재 버전에서는 이용자 데이터의 광고 목적 판매, 외부 분석업체 제공 또는 독자적인 결제 정보 수집을 구현하지 않았습니다. 추후 클라우드 호스팅, 결제대행사 또는 기타 처리위탁업체를 사용하게 되면 해당 업체와 처리 내용을 방침에 반영합니다.</p>
+<h2>4. 정보주체의 권리 행사</h2>
+<p>이용자는 자신의 개인정보에 대해 열람, 정정, 삭제 또는 처리정지를 요청할 수 있습니다. 본인 출석 기록은 `/delete_checkins` 명령어로 직접 삭제할 수 있습니다. 주문·모임 기록과 관련된 요청은 위 문의 경로를 통해 접수하되, <strong>공개 저장소 이슈에 개인식별정보를 남기지 않아야 합니다</strong>. 법적 보존 의무가 있는 기록은 즉시 삭제가 제한될 수 있으며 그 사유를 설명합니다.</p>
+<h2>5. 파기 방법과 보안</h2>
+<p>삭제 대상 데이터는 운영자가 데이터베이스에서 삭제하며, 별도 백업이 존재한다면 백업의 보존·파기 주기를 확인해 적용해야 합니다. 토큰의 비공개 관리, 데이터베이스 접근 제한, 서버별 데이터 구분 및 관리자 채널 권한 설정 등 기술적 조치를 사용합니다. 현재 구현 상태가 모든 정보보호 위험을 제거한다는 의미는 아닙니다.</p>
+<h2>6. 국외 처리 가능성</h2>
+<p>Discord는 국외에서 운영되는 플랫폼입니다. 디스코드 플랫폼 자체를 통해 전달되는 데이터는 해당 플랫폼의 정책에 따라 처리됩니다. 봇 호스팅 서버의 위치, 사용 중인 외부 제공업체 및 실제 국외 이전 여부·근거·항목은 운영환경 확정 시 별도 고지합니다.</p>
+<h2>7. 개인정보 보호 담당자와 문의</h2>
+<p>개인정보 관련 문의의 1차 접수는 위 TYRVEL 문의 게시판에서 진행합니다. 공개 요청에는 개인정보를 포함하지 말고, 운영자가 안내하는 비공개 절차를 통해 본인확인을 진행해 주세요. 서비스 정식 출시 전에 담당자의 명칭 및 직접 연락 가능한 수단을 확정해 이 항목을 보완합니다.</p>
+<h2>8. 변경</h2>
+<p>이 방침의 변경 사항은 이 문서의 갱신 및 적용일 표시 등을 통해 안내합니다.</p>
+<hr>
+<p><strong>운영 전 확인 사항:</strong> 법적 운영자 명칭, 실제 문의 연락처, 수집 항목·보유기간, 호스팅 국가 및 처리위탁, 자동 삭제·백업 정책을 확인·보완해야 합니다. 이 문서는 공개 전 검토가 필요한 개발 단계 초안입니다.</p><footer>© TYRVEL Discord Hub · 개발 단계 초안</footer></main></body></html>

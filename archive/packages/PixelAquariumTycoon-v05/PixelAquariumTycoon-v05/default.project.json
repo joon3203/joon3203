@@ -1,0 +1,11 @@
+{
+  "name": "PixelAquariumTycoon",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {"Aquarium": {"$path": "src/shared"}},
+    "ServerScriptService": {"AquariumServer": {"$path": "src/server"}, "AquariumTests": {"$path": "tests"}},
+    "StarterPlayer": {"StarterPlayerScripts": {"AquariumClient": {"$path": "src/client"}}},
+    "Workspace": {"$properties": {"StreamingEnabled": false}},
+    "Lighting": {"$properties": {"ClockTime": 12}}
+  }
+}

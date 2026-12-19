@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#090f1d" />
+<title>DUST PROTOCOL — 사막 국경선</title>
+<style>
+:root { --bg:#080c15; --panel:#111a29; --line:#273548; --ink:#e7eef9; --muted:#8192aa; --cyan:#5fe6df; --blue:#5f91fa; --gold:#ffc66f; --red:#ff687e; --green:#89edac; }
+* { box-sizing:border-box; }
+html,body { min-height:100%; }
+body { margin:0; font-family: -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif; color:var(--ink); background: radial-gradient(ellipse at 15% 4%,#17243b 0,transparent 38%),radial-gradient(ellipse at 90% 82%,#201627 0,transparent 50%),var(--bg); }
+button { font:inherit; cursor:pointer; }
+button:disabled { cursor:not-allowed; opacity:.33; filter:grayscale(.8); }
+button:focus-visible, canvas:focus-visible { outline:2px solid var(--gold); outline-offset:3px; }
+.layout { max-width:1540px; margin:auto; padding:22px 24px 42px; }
+.top { display:flex; align-items:flex-start; justify-content:space-between; gap:20px; margin-bottom:19px; }
+.brandline { color:var(--cyan); font-size:11px; letter-spacing:.23em; font-weight:800; display:flex; align-items:center; gap:9px; }
+.signal { width:7px; height:7px; display:inline-block; border-radius:50%; background:var(--cyan); box-shadow:0 0 16px var(--cyan); }
+h1 { font-family: ui-monospace,SFMono-Regular,Consolas,monospace; font-size:clamp(23px,2.6vw,38px); letter-spacing:.11em; margin:9px 0 1px; line-height:1.13; }
+.subtitle { margin:5px 0 0; color:var(--muted); font-size:12px; }
+.top-right { display:flex; align-items:center; gap:10px; padding-top:6px; }
+.day { border:1px solid #30405a; padding:11px 15px; background:#121d2f; border-radius:9px; min-width:100px; text-align:center; }
+.day strong { font-size:21px; font-family:ui-monospace,SFMono-Regular,monospace; }
+.day small { display:block; color:var(--muted); font-size:10px; letter-spacing:.12em; }
+.small-button { border:1px solid #31425a; color:#b9ccdf; background:#132035; border-radius:8px; padding:10px 12px; font-size:12px; }
+.small-button:hover { background:#1b2e49; color:white; }
+.resources { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; margin-bottom:16px; }
+.resource { padding:12px 15px 10px; border:1px solid #2a374c; background:linear-gradient(115deg,#141f30cc,#101827dc); border-radius:10px; min-width:0; }
+.resource .rlabel { font-size:11px; color:#9eacc0; display:flex; gap:7px; align-items:center; white-space:nowrap; }
+.rlabel i { display:inline-block; width:7px; height:7px; border-radius:2px; }
+.resource .rval { font:700 23px/1.35 ui-monospace,SFMono-Regular,Consolas,monospace; margin-top:4px; }
+.resource .gain { font-size:10px; color:var(--muted); margin-left:7px; font-weight:400; }
+.main { display:grid; grid-template-columns:minmax(0,1fr) 333px; gap:15px; align-items:start; }
+.gameboard { min-width:0; }
+.mapframe { border:1px solid #344359; border-radius:13px; background:#0b1321; padding:8px; box-shadow:0 19px 60px #0007,0 0 0 1px #070b12 inset; position:relative; overflow:hidden; }
+.map-top { display:flex; justify-content:space-between; align-items:center; margin:0 4px 8px; color:#8ca1b5; font:11px ui-monospace,SFMono-Regular,monospace; letter-spacing:.06em; }
+.map-top .left { color:var(--cyan); }
+.mapviewport { position:relative; }
+canvas { display:block; width:100%; height:auto; border-radius:7px; background:#101824; cursor:crosshair; touch-action:manipulation; }
+.map-bottom { display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; color:#7a91ad; font-size:11px; padding:11px 5px 3px; }
+.legend { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.legend b { font-size:11px; font-weight:500; }
+.legend i { display:inline-block; width:8px; height:8px; transform:rotate(45deg); margin-right:4px; }
+.endbar { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:13px; border:1px solid #2b3d55; background:#101b2b; border-radius:12px; padding:12px; }
+.ap { min-width:0; }
+.ap-head { font-size:11px; color:#a7b8cd; letter-spacing:.08em; }
+.ap-stars { display:flex; gap:6px; margin-top:8px; }
+.ap-stars span { height:7px; width:33px; border-radius:3px; background:#263449; }
+.ap-stars span.active { background:linear-gradient(90deg,#4abcae,#9cf8de); box-shadow:0 0 9px #5fe6df33; }
+.endturn { padding:13px 25px; min-width:185px; border:1px solid #6adacf; background:linear-gradient(120deg,#48b9ad,#58dccf); color:#062324; font-size:13px; letter-spacing:.04em; font-weight:850; border-radius:8px; box-shadow:0 0 22px #37d7c322; }
+.endturn:hover { filter:brightness(1.12); }
+.endturn:disabled { opacity:.38; }
+.side { display:flex; flex-direction:column; gap:12px; }
+.panel { border:1px solid #29394f; border-radius:12px; padding:16px; background:linear-gradient(145deg,#152033,#101928); box-shadow:0 9px 22px #0002; }
+.panel h2 { font-size:11px; text-transform:uppercase; letter-spacing:.15em; color:#7f98b6; margin:0 0 12px; font-weight:800; }
+.objective { color:#e5f2ff; font-size:13px; font-weight:750; margin-bottom:8px; }
+.obj-d { color:#99aac0; font-size:11px; line-height:1.7; }
+.progress { height:6px; border-radius:10px; background:#202f42; overflow:hidden; margin-top:11px; }
+.progress > div { background:linear-gradient(90deg,#58b0ff,#65efdf); height:100%; width:0%; transition:width .3s; }
+.inspect-title { display:flex; align-items:baseline; gap:8px; margin-bottom:8px; }
+.inspect-title strong { font-size:17px; }
+.inspect-title small { color:#8aa5c3; font:11px ui-monospace,monospace; }
+.inspect-desc { color:#a8b7c9; font-size:12px; line-height:1.7; }
+.inspector-hp { color:#a2d9c6; font:11px ui-monospace,monospace; margin-top:8px; }
+.actions { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:13px; }
+.action { text-align:left; background:#1a293e; color:#dae8fb; border:1px solid #354963; padding:11px; border-radius:8px; transition:background .15s,border-color .15s; }
+.action:hover:not(:disabled) { border-color:#57d7cc; background:#1e354b; }
+.action.active { border:1px solid var(--gold); background:#433521; }
+.action b { font-size:12px; display:block; margin-bottom:4px; }
+.action small { display:block; font-size:10px; color:#97acc4; line-height:1.55; min-height:15px; }
+.action.wide { grid-column:span 2; }
+.empty { color:#7e94ac; font-size:12px; line-height:1.7; padding:4px 0; }
+.tech-list { display:flex; flex-direction:column; gap:6px; }
+.tech { display:flex; gap:9px; align-items:center; width:100%; text-align:left; border:1px solid #2d4157; background:#15243a; border-radius:8px; padding:10px; color:#e0ebfa; }
+.tech:hover:not(:disabled) { background:#213850; border-color:#79cfdd; }
+.tech.done { border-color:#2c705e; background:#18372f; color:#b7f5de; opacity:.85; }
+.tech .symbol { width:26px; height:26px; background:#293c55; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:15px; flex-shrink:0; }
+.tech .tcopy { flex:1; min-width:0; }
+.tech strong { font-size:12px; display:block; }
+.tech small { font-size:10px; color:#90a9c4; display:block; margin-top:4px; line-height:1.45; }
+.log-list { display:flex; flex-direction:column; gap:9px; }
+.log-item { border-left:2px solid #395270; padding-left:9px; font-size:11px; color:#a7b9cf; line-height:1.55; }
+.log-item.war { border-color:var(--red); }
+.log-item.good { border-color:var(--cyan); }
+.log-item .turn { font:10px ui-monospace,Consolas,monospace; color:#7489a6; display:block; margin-bottom:3px; }
+.tips { color:#7591ac; font-size:11px; line-height:1.75; margin:11px 5px 0; }
+.mode-label { color:var(--gold); }
+.modal-overlay { position:fixed; z-index:100; inset:0; background:#050914de; display:flex; align-items:center; justify-content:center; padding:20px; backdrop-filter:blur(10px); }
+.modal { background:radial-gradient(ellipse at top right,#223751 0,transparent 55%),#111b2b; border:1px solid #466079; border-radius:18px; max-width:580px; padding:31px; box-shadow:0 25px 95px #000b; }
+.modal .eyebrow { color:var(--cyan); font:700 11px ui-monospace,monospace; letter-spacing:.16em; }
+.modal h3 { font-size:28px; margin:10px 0 16px; }
+.modal p { color:#bdcce0; font-size:13px; line-height:1.95; }
+.modal .rules { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:20px 0; }
+.modal .rule { border:1px solid #334a61; background:#17263a; border-radius:9px; padding:12px; color:#d6e7f4; font-size:12px; line-height:1.8; }
+.modal .rule strong { display:block; color:#87e3de; margin-bottom:3px; }
+.modal button { border:0; border-radius:8px; width:100%; background:var(--cyan); color:#06292e; font-size:14px; font-weight:800; padding:15px; }
+.modal button:hover { filter:brightness(1.12); }
+.footer { color:#4c637d; font-size:10px; margin-top:22px; text-align:center; letter-spacing:.04em; }
+@media(max-width:1190px) { .main { grid-template-columns:minmax(0,1fr) 290px; } .layout { padding:16px 14px 35px; } .panel { padding:13px; } .resource { padding:10px; } }
+@media(max-width:875px) { .main { grid-template-columns:1fr; } .side { display:grid; grid-template-columns:1fr 1fr; } .side .panel:last-child { grid-column:span 2; } .top { align-items:center; } }
+@media(max-width:530px) { .top { gap:7px; } h1 { font-size:20px; letter-spacing:.05em; } .subtitle { font-size:10px; } .top-right { gap:5px; } .day { min-width:57px; padding:7px 6px; } .day strong { font-size:15px; } .small-button { font-size:10px; padding:8px 7px; } .resources { grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; } .resource { padding:7px 5px; border-radius:6px; } .resource .rlabel { font-size:10px; gap:3px; } .rlabel i { width:5px; height:5px; } .resource .rval { font-size:16px; } .resource .gain { display:block; margin-left:0; font-size:9px; } .side { display:flex; } .endturn { min-width:128px; padding:12px; font-size:12px; } .ap-stars span { width:20px; } .modal { padding:21px; } .modal h3 { font-size:22px; } .modal .rules { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="layout">
+ <header class="top">
+  <div><div class="brandline"><span class="signal"></span> TERMINAL // 07: DUST SECTOR</div><h1>DUST PROTOCOL</h1><p class="subtitle">사막 국경선 · 1인용 턴제 기지 건설 / 영토 전쟁</p></div>
+  <div class="top-right"><div class="day"><small>DAY</small><strong id="day">01</strong></div><button class="small-button" id="help">? 도움말</button><button class="small-button" id="newGame">↻ 새 게임</button></div>
+ </header>
+ <section class="resources" id="resources" aria-label="자원 현황"></section>
+ <div class="main">
+  <div class="gameboard">
+   <div class="mapframe"><div class="map-top"><span class="left">◉ SECTOR MAP <span id="sector"></span></span><span id="modeText">대기 중 · 지도 셀을 선택하세요</span></div><div class="mapviewport"><canvas id="map" width="896" height="640" tabindex="0" aria-label="게임 지도. 타일을 클릭하여 선택합니다."></canvas></div><div class="map-bottom"><div class="legend"><b><i style="background:#61e0da"></i>우리 기지</b><b><i style="background:#ff6c80"></i>적 세력</b><b><i style="background:#ffc66f"></i>탐사 자원</b></div><span id="intel">정찰 신호 수집 중</span></div></div>
+   <div class="endbar"><div class="ap"><div class="ap-head">행동력 · <strong id="apText">5 / 5</strong> <span style="color:#718ba3;font-size:10px">(턴마다 회복)</span></div><div class="ap-stars" id="apStars"></div></div><button class="endturn" id="endTurn">다음 날 진행 <span style="font-size:16px">→</span></button></div>
+   <p class="tips">지도에서 칸 선택 → 오른쪽에서 건설·생산·이동·공격. 이동·공격 버튼을 누른 다음 목표 칸을 클릭하세요. <span class="mode-label">Space</span> 다음 날 · <span class="mode-label">Esc</span> 명령 취소. 진행 상황은 자동 저장됩니다.</p>
+  </div>
+  <aside class="side">
+   <section class="panel"><h2>01 / 작전 목표</h2><div class="objective" id="objective">적 지휘부 파괴</div><div class="obj-d" id="objectiveDetail">동쪽 폐허에 숨은 적 본진을 찾아 파괴하세요.</div><div class="progress"><div id="objectiveProgress"></div></div><div class="obj-d" id="baseStatus" style="margin-top:10px"></div></section>
+   <section class="panel"><h2>02 / 선택한 구역</h2><div id="inspector"></div><div class="actions" id="actions"></div></section>
+   <section class="panel"><h2>03 / 기술 연구</h2><div class="tech-list" id="techList"></div></section>
+   <section class="panel"><h2>04 / 상황 보고</h2><div id="logs" class="log-list"></div></section>
+  </aside>
+ </div>
+ <div class="footer">DUST PROTOCOL / SINGLE FILE EDITION · 인터넷 연결 없이 실행 가능 · 모든 진행은 이 브라우저에 저장됩니다.</div>
+</div>
+<div id="modalRoot"></div>
+<script>
+(()=>{'use strict';
+const W=14,H=10,T=64, SAVE='dust_protocol_2026_v3';
+const cnv=document.getElementById('map'),ctx=cnv.getContext('2d');
+let S=null,selected={x:2,y:5}, mode=null, hover=null, lastTick=0;
+const $=id=>document.getElementById(id);
+const TYPES={sand:{label:'모래 평원',desc:'군수 시설을 설치할 수 있는 건조한 토지.'},ore:{label:'광물 지대',desc:'채굴소를 건설하면 합금을 생산합니다.'},solar:{label:'일광 고원',desc:'태양광 발전소에 적합한 일조량이 높은 고원.'},oasis:{label:'오아시스',desc:'수경 농장의 생산량이 증가하는 지대.'},ruins:{label:'잊힌 폐허',desc:'데이터 아카이브에 적합한 과거 문명의 잔해.'},rock:{label:'암석 지대',desc:'험한 암벽. 이동과 건설이 불가능합니다.'},cache:{label:'비밀 보급 상자',desc:'드론이 진입하면 전쟁 전의 보급품을 확보합니다.'}};
+const B={outpost:{name:'전초기지',icon:'⬡',cost:{credits:42,alloy:18},desc:'주변 1칸을 아군 영역으로 편입',hp:35},mine:{name:'채굴소',icon:'◆',cost:{credits:40,alloy:12},desc:'매일 합금 +6. 광맥에서는 +3',hp:30},solar:{name:'태양광 발전소',icon:'☀',cost:{credits:35,alloy:10},desc:'매일 전력 +11. 일광 고원에서 +4',hp:25},farm:{name:'수경 농장',icon:'◉',cost:{credits:30,alloy:9},desc:'매일 식량 +8. 오아시스에서 +4',hp:25},archive:{name:'데이터 아카이브',icon:'⌘',cost:{credits:42,alloy:14},desc:'매일 연구 +7. 폐허에서 +4',hp:26},factory:{name:'군수공장',icon:'▣',cost:{credits:65,alloy:20},desc:'매일 합금 +4 · 크레딧 +8',hp:38},turret:{name:'방어 포탑',icon:'△',cost:{credits:55,alloy:22,energy:5},desc:'사거리 2칸. 적을 자동 공격',hp:42},barracks:{name:'병영',icon:'✚',cost:{credits:55,alloy:25,energy:3},desc:'드론과 중장갑 메카 생산 가능',hp:40}};
+const U={drone:{name:'정찰 드론',hp:20,attack:11,range:1,move:3,cost:{credits:38,alloy:13,food:4},icon:'▲'},mech:{name:'중장갑 메카',hp:48,attack:22,range:1,move:2,cost:{credits:78,alloy:35,food:12},icon:'◆'}};
+const TECH=[{id:'recycle',icon:'♻',name:'고효율 재활용',desc:'채굴소 합금 +3, 공장 합금 +2',cost:{data:22,credits:35}},{id:'photon',icon:'☼',name:'광전 증폭',desc:'발전소 전력 +5',cost:{data:27,credits:38}},{id:'radar',icon:'◎',name:'탐지 네트워크',desc:'드론 시야 +1, 적 지휘부 위치 공개',cost:{data:30,credits:35}},{id:'combat',icon:'⌁',name:'전투 알고리즘',desc:'아군 공격력 +5, 포탑 공격 +3',cost:{data:38,credits:48}},{id:'mech',icon:'⬢',name:'메카닉 군단',desc:'중장갑 메카 생산 해금',cost:{data:46,credits:65}},{id:'quantum',icon:'◇',name:'양자 생산 체계',desc:'본진 수입 +8, 연구 +4',cost:{data:62,credits:85}}];
+const resourceInfo=[['credits','크레딧','#f5ca7c','◈'],['alloy','합금','#9fc6ee','▣'],['energy','전력','#84f0de','ϟ'],['food','식량','#9feab0','◍'],['data','연구','#c3a0ff','⌘']];
+function rnd(seed){let x=seed|0;return ()=>{x+=0x6D2B79F5;let t=x;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296;};}
+const valid=(x,y)=>x>=0&&x<W&&y>=0&&y<H;
+const at=(x,y)=>valid(x,y)?S.tiles[y][x]:null;
+const md=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
+const cheb=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y));
+function unitAt(x,y,owner){return S.units.find(u=>u.hp>0&&u.x===x&&u.y===y&&(owner===undefined||u.owner===owner));}
+function maxHp(st){return st.type==='core'?112:st.type==='enemyCore'?90:B[st.type].hp+((st.level||1)-1)*12;}
+function addLog(msg,type='normal'){S.logs.unshift({turn:S.turn,msg,type});S.logs=S.logs.slice(0,14);}
+function canPay(cost){return Object.entries(cost).every(([k,v])=>(S.res[k]||0)>=v);}
+function pay(cost){if(!canPay(cost)){addLog('자원이 부족합니다. 생산 시설을 건설하거나 다음 날로 진행하세요.','war');renderUI();return false;}for(const [k,v] of Object.entries(cost))S.res[k]-=v;return true;}
+function costText(c){return Object.entries(c).map(([k,v])=>({credits:'₡',alloy:'합',energy:'전',food:'식',data:'연'}[k]||k)+v).join(' · ');}
+function newGame(){const seed=Math.floor(Math.random()*2147483647);const R=rnd(seed),tiles=[];for(let y=0;y<H;y++){const row=[];for(let x=0;x<W;x++){let r=R();let terrain=r<.11?'rock':r<.31?'ore':r<.49?'solar':r<.63?'oasis':r<.79?'ruins':'sand';if(x>0&&x<13&&y===5)terrain=['sand','ruins','solar','ore'][Math.floor(R()*4)];row.push({terrain,seen:false,structure:null,cleared:false});}tiles.push(row);}
+S={seed,turn:1,ap:5,tiles,units:[],res:{credits:195,alloy:78,energy:48,food:48,data:0},tech:{},logs:[],result:null,enemyId:0,stats:{kills:0,built:0,recruited:0,caches:0}};
+for(const [x,y] of [[2,5],[11,5],[3,5],[2,4],[5,2],[7,7],[9,3],[6,4],[8,6],[10,5]])at(x,y).terrain='sand';
+at(2,5).structure={type:'core',owner:'player',hp:112,level:1};at(11,5).structure={type:'enemyCore',owner:'enemy',hp:90,level:1};
+at(2,4).terrain='ore';at(3,4).terrain='solar';at(3,6).terrain='oasis';at(1,5).terrain='ruins';
+for(const [x,y] of [[5,2],[7,7],[9,3]]){at(x,y).terrain='cache';at(x,y).cleared=false;}
+for(const [x,y] of [[1,4],[1,6],[3,3],[4,5],[4,6],[5,5],[7,5],[8,5],[9,5],[10,5],[11,4],[11,6],[12,5]])if(at(x,y).terrain==='rock')at(x,y).terrain='sand';
+S.units.push({id:1,owner:'player',type:'drone',x:3,y:5,hp:20,moved:false,attacked:false});
+selected={x:2,y:5};mode=null;reveal();addLog('프로토콜 기동. 동쪽 적 지휘부를 파괴하면 승리합니다.','good');addLog('본진 생산시설을 세우고 정찰 드론을 동쪽으로 보내세요.');save();renderUI();}
+function reveal(){for(let y=0;y<H;y++)for(let x=0;x<W;x++){const target={x,y};const visible=playerSites().some(p=>cheb(p,target)<=2)||S.units.some(u=>u.owner==='player'&&u.hp>0&&cheb(u,target)<=(S.tech.radar?4:3));if(visible)at(x,y).seen=true;}}
+function playerSites(){const xs=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){const st=at(x,y).structure;if(st&&st.owner==='player'&&(st.type==='core'||st.type==='outpost'))xs.push({x,y});}return xs;}
+function owned(x,y){const q={x,y};return playerSites().some(v=>cheb(v,q)<=1);}
+function frontier(x,y){let q={x,y};return !owned(x,y)&&playerSites().some(v=>cheb(v,q)<=2);}
+function calcIncome(){const r={credits:12,alloy:2,energy:5,food:4,data:2};if(S.tech.quantum){r.credits+=8;r.data+=4;}
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){const t=at(x,y),s=t.structure;if(!s||s.owner!=='player'||s.type==='core')continue;const lv=s.level||1;switch(s.type){case 'outpost':r.credits+=2*lv;r.energy-=1;break;case 'mine':r.alloy+=(6+(t.terrain==='ore'?3:0)+(S.tech.recycle?3:0))*lv;r.energy-=2;break;case 'solar':r.energy+=(11+(t.terrain==='solar'?4:0)+(S.tech.photon?5:0))*lv;break;case 'farm':r.food+=(8+(t.terrain==='oasis'?4:0))*lv;r.energy-=1;break;case 'archive':r.data+=(7+(t.terrain==='ruins'?4:0))*lv;r.energy-=3;break;case 'factory':r.credits+=8*lv;r.alloy+=(4+(S.tech.recycle?2:0))*lv;r.energy-=4;break;case 'turret':r.energy-=2;break;case 'barracks':r.energy-=2;r.credits-=1;break;}}
+for(const u of S.units)if(u.owner==='player'){r.food-=u.type==='mech'?3:1;r.energy-=u.type==='mech'?2:1;}
+return r;}
+function useAp(){if(S.ap<=0){addLog('오늘의 행동력이 소진되었습니다. 다음 날을 진행하세요.','war');renderUI();return false;}S.ap--;return true;}
+function build(type){if(S.result||!valid(selected.x,selected.y))return;const {x,y}=selected,t=at(x,y),b=B[type];if(!b||t.structure||t.terrain==='rock'||unitAt(x,y,'enemy'))return;
+if(type==='outpost'?!frontier(x,y):!owned(x,y))return;if(!t.seen)return;
+if(S.ap<=0||!canPay(b.cost)){addLog('건설 조건(행동력·자원)을 확인하세요.','war');renderUI();return;}
+pay(b.cost);useAp();t.structure={type,owner:'player',hp:b.hp,level:1};S.stats.built++;addLog(b.name+' 건설 완료 ('+(x+1)+','+(y+1)+')','good');reveal();afterAction();}
+function upgrade(){const t=at(selected.x,selected.y),s=t.structure;if(!s||s.owner!=='player'||['core','outpost'].includes(s.type)||s.level>=3)return;const c={credits:32*s.level,alloy:13*s.level};if(S.ap<=0||!canPay(c))return;pay(c);useAp();s.level++;s.hp=Math.min(maxHp(s),s.hp+15);addLog(B[s.type].name+' Lv.'+s.level+' 증설 완료','good');afterAction();}
+function recruit(type){const t=at(selected.x,selected.y),s=t.structure;if(!s||s.owner!=='player'||!['core','barracks'].includes(s.type))return;if(type==='mech'&&!S.tech.mech)return;let spots=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const x=selected.x+dx,y=selected.y+dy,vt=at(x,y);if(!vt||vt.terrain==='rock'||unitAt(x,y)||vt.structure?.owner==='enemy'||(dx===0&&dy===0))continue;spots.push({x,y,d:Math.abs(dx)+Math.abs(dy)});}spots.sort((a,b)=>a.d-b.d);if(!spots.length){addLog('기지 근처에 유닛 배치 공간이 없습니다.','war');renderUI();return;}if(S.ap<=0||!canPay(U[type].cost))return;pay(U[type].cost);useAp();const pos=spots[0];S.units.push({id:Math.max(1,...S.units.map(u=>u.id))+1,owner:'player',type,x:pos.x,y:pos.y,hp:U[type].hp,moved:false,attacked:false});S.stats.recruited++;selected=pos;addLog(U[type].name+' 생산 완료','good');reveal();afterAction();}
+function research(id){const spec=TECH.find(t=>t.id===id);if(!spec||S.tech[id]||S.result||S.ap<=0||!canPay(spec.cost))return;pay(spec.cost);useAp();S.tech[id]=true;addLog('신규 연구 완료: '+spec.name,'good');reveal();afterAction();}
+function heal(){const u=unitAt(selected.x,selected.y,'player');if(!u||u.hp>=U[u.type].hp||S.ap<=0||!canPay({credits:17,alloy:6}))return;pay({credits:17,alloy:6});useAp();u.hp=Math.min(U[u.type].hp,u.hp+15);addLog(U[u.type].name+' 현장 수리 +15','good');afterAction();}
+function findPaths(u){const q=[{x:u.x,y:u.y,d:0}],seen=new Set([u.x+','+u.y]);for(let i=0;i<q.length;i++){let a=q[i];if(a.d>=U[u.type].move)continue;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){let x=a.x+dx,y=a.y+dy,vt=at(x,y),k=x+','+y;if(!vt||seen.has(k)||vt.terrain==='rock'||unitAt(x,y)||vt.structure?.owner==='enemy')continue;seen.add(k);q.push({x,y,d:a.d+1});}}
+return q.slice(1).map(({x,y})=>({x,y}));}
+function enterMode(m){const u=unitAt(selected.x,selected.y,'player');if(!u||S.result||S.ap<=0)return;if(m==='move'&&u.moved)return;if(m==='attack'&&u.attacked)return;mode={type:m,unit:u.id};renderUI();}
+function findPlayerById(id){return S.units.find(u=>u.id===id&&u.owner==='player');}
+function applyMove(u,x,y){if(!findPaths(u).some(p=>p.x===x&&p.y===y)){addLog('그 위치까지 이동할 수 없습니다.','war');return false;}if(!useAp())return false;u.x=x;u.y=y;u.moved=true;const t=at(x,y);if(t.terrain==='cache'&&!t.cleared){t.cleared=true;S.stats.caches++;let reward=S.stats.caches%2?{credits:70,alloy:22,data:18}:{credits:45,energy:30,data:32};for(const [k,v] of Object.entries(reward))S.res[k]+=v;addLog('고대 보급상자 회수! '+costText(reward)+' 획득','good');}
+addLog(U[u.type].name+' 이동: '+(x+1)+','+(y+1));selected={x,y};reveal();return true;}
+function enemyTarget(x,y){const vt=at(x,y);return unitAt(x,y,'enemy')||((vt&&vt.structure?.owner==='enemy')?vt.structure:null);}
+function applyAttack(u,x,y){const target=enemyTarget(x,y);if(!target||md(u,{x,y})>U[u.type].range){addLog('적이 없거나 공격 사거리 밖입니다.','war');return false;}if(!useAp())return false;u.attacked=true;const damage=U[u.type].attack+(S.tech.combat?5:0);target.hp-=damage;addLog(U[u.type].name+' 공격! 적에게 '+damage+' 피해','good');if(target.hp<=0){if(target.type==='enemyCore'){at(x,y).structure=null;finish('win');}else if(target.owner==='enemy'&&target.type){at(x,y).structure=null;}else{S.units=S.units.filter(v=>v!==target);S.stats.kills++;S.res.credits+=14;addLog('적 기체 격파. 현상금 +14 ₡','good');}}return true;}
+function clickCell(x,y){if(!S||S.result)return;if(mode){const u=findPlayerById(mode.unit);if(!u){mode=null;renderUI();return;}if(mode.type==='move'&&applyMove(u,x,y)){mode=null;afterAction();return;}if(mode.type==='attack'&&applyAttack(u,x,y)){mode=null;afterAction();return;}return;}selected={x,y};renderUI();}
+function sitesAndBuildings(){let arr=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){const s=at(x,y).structure;if(s?.owner==='player')arr.push({x,y,s});}return arr;}
+function destroyPlayerStructure(x,y){const t=at(x,y),s=t.structure;if(!s||s.owner!=='player')return;const name=s.type==='core'?'중앙 본진':B[s.type].name;if(s.type==='core'){finish('lose');return;}t.structure=null;addLog(name+' 붕괴! 영토 일부를 상실했습니다.','war');}
+function damagePlayerAt(x,y,amt){const u=unitAt(x,y,'player');if(u){u.hp-=amt;addLog(U[u.type].name+' 피격 −'+amt+' HP','war');if(u.hp<=0){S.units=S.units.filter(v=>v!==u);addLog(U[u.type].name+' 파괴됨','war');}return true;}const t=at(x,y);if(t?.structure?.owner==='player'){t.structure.hp-=amt;addLog('적 공습: '+(t.structure.type==='core'?'본진':B[t.structure.type].name)+' −'+amt+' HP','war');if(t.structure.hp<=0)destroyPlayerStructure(x,y);return true;}return false;}
+function spawnEnemy(type='raider'){if(S.units.filter(u=>u.owner==='enemy').length>=9)return;const cx=11,cy=5,around=[{x:11,y:5},{x:10,y:5},{x:12,y:5},{x:11,y:4},{x:11,y:6},{x:10,y:4},{x:10,y:6},{x:12,y:4},{x:12,y:6}];const p=around.find(p=>at(p.x,p.y)?.terrain!=='rock'&&!unitAt(p.x,p.y)&&at(p.x,p.y)?.structure?.owner!=='player');if(!p)return;S.units.push({id:++S.enemyId+10000,owner:'enemy',type,x:p.x,y:p.y,hp:type==='raider'?18:35,attack:type==='raider'?8:13,move:type==='raider'?1:2});addLog(type==='raider'?'적 약탈 드론 출현':'적 중장갑 습격부대 출현','war');}
+function enemyMoves(){const enemies=S.units.filter(u=>u.owner==='enemy');for(const e of enemies){if(S.result)break;if(!S.units.includes(e))continue;const sites=sitesAndBuildings(),pUnits=S.units.filter(u=>u.owner==='player');const objectives=[...sites.map(a=>({x:a.x,y:a.y,value:a.s.type==='core'?-1:0})),...pUnits.map(u=>({x:u.x,y:u.y,value:-.3}))];if(!objectives.length)continue;
+let inRange=objectives.filter(q=>md(e,q)<=1).sort((a,b)=>a.value-b.value);if(inRange.length){damagePlayerAt(inRange[0].x,inRange[0].y,e.attack);continue;}
+let choices=[{x:e.x,y:e.y}];for(let step=0;step<e.move;step++){const next=[];for(const pos of choices){for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){let x=pos.x+dx,y=pos.y+dy,t=at(x,y);if(!t||t.terrain==='rock'||unitAt(x,y)||(t.structure?.owner==='player'))continue;if(!next.some(p=>p.x===x&&p.y===y))next.push({x,y});}}choices.push(...next);}
+const target=objectives.slice().sort((a,b)=>(md(e,a)+a.value)-(md(e,b)+b.value))[0];const legal=choices.filter(p=>p.x!==e.x||p.y!==e.y);legal.sort((a,b)=>md(a,target)-md(b,target));if(legal.length&&md(legal[0],target)<md(e,target)){e.x=legal[0].x;e.y=legal[0].y;}
+if(md(e,target)<=1)damagePlayerAt(target.x,target.y,e.attack);
+}}
+function turretFire(){for(const {x,y,s} of sitesAndBuildings()){if(!['core','turret'].includes(s.type))continue;const range=s.type==='core'?2:2;const damage=s.type==='core'?5:11+(S.tech.combat?3:0);let target=S.units.filter(u=>u.owner==='enemy'&&md(u,{x,y})<=range).sort((a,b)=>a.hp-b.hp)[0];if(!target)continue;target.hp-=damage;if(target.hp<=0){S.units=S.units.filter(u=>u!==target);S.stats.kills++;S.res.credits+=12;addLog('자동방어 시스템 적 격파 · 보상 +12','good');}}}
+function randomEvent(){const R=rnd((S.seed+S.turn*1789)>>>0),r=R();if(S.turn<4||S.turn%4!==0)return;if(r<.22){S.res.credits+=38;addLog('무역상단 도착: 물자 운송 계약 +38 ₡','good');}else if(r<.43){S.res.energy=Math.max(0,S.res.energy-12);addLog('태양 폭풍. 저장 전력 12 소실','war');}else if(r<.65){S.res.alloy+=22;addLog('붕괴된 산업지대에서 합금 22 발견','good');}else if(r<.82){S.res.data+=20;addLog('기록 데이터 복원: 연구 +20','good');}else{S.res.food=Math.max(0,S.res.food-8);addLog('보급품 일부 오염: 식량 −8','war');}}
+function endTurn(){if(!S||S.result)return;const r=calcIncome();for(const [k,v] of Object.entries(r)){S.res[k]=Math.max(0,S.res[k]+v);}if(S.res.food===0){for(const u of S.units.filter(u=>u.owner==='player'))u.hp=Math.max(1,u.hp-3);addLog('식량 부족! 아군 기체의 유지보수가 지연됩니다.','war');}
+S.turn++;S.ap=5;for(const u of S.units.filter(u=>u.owner==='player')){u.moved=false;u.attacked=false;}
+turretFire();if(S.turn>=4&&(S.turn%3===1))spawnEnemy('raider');if(S.turn>=10&&S.turn%8===0)spawnEnemy('elite');enemyMoves();randomEvent();reveal();if(!S.result&&S.turn%3===0)addLog('DAY '+S.turn+' 종료 보고: 방어선 유지 중.');mode=null;afterAction();}
+function finish(result){if(S.result)return;S.result=result;mode=null;addLog(result==='win'?'적 지휘부 파괴 완료. 사막에 새로운 국가가 세워졌습니다!':'본진 함락. 우리의 국경선이 무너졌습니다.',result==='win'?'good':'war');save();renderUI();showModal(result);}
+function save(){try{localStorage.setItem(SAVE,JSON.stringify(S));}catch(e){}}
+function restore(){try{const data=localStorage.getItem(SAVE);if(!data)return false;const ss=JSON.parse(data);if(!ss||!Array.isArray(ss.tiles)||ss.tiles.length!==H||!ss.res||!ss.units)return false;S=ss;selected={x:2,y:5};mode=null;reveal();renderUI();if(S.result)showModal(S.result);return true;}catch(e){return false;}}
+function afterAction(){save();renderUI();}
+function statRow(name,value,gain,color){let gtxt=(gain>0?'+':'')+gain;return `<div class="resource"><div class="rlabel"><i style="background:${color}"></i>${name}</div><div class="rval">${Math.floor(value)}<span class="gain">${gtxt}/일</span></div></div>`;}
+function renderUI(){if(!S)return;$('day').textContent=String(S.turn).padStart(2,'0');const income=calcIncome();$('resources').innerHTML=resourceInfo.map(([k,n,c])=>statRow(n,S.res[k],income[k],c)).join('');$('apText').textContent=`${S.ap} / 5`;$('apStars').innerHTML=Array.from({length:5},(_,i)=>`<span class="${i<S.ap?'active':''}"></span>`).join('');
+const base=at(2,5).structure,enemy=at(11,5).structure;const enemyHp=enemy?Math.max(0,enemy.hp):0;$('objectiveProgress').style.width=(100*(90-enemyHp)/90)+'%';$('objectiveDetail').textContent=enemy&&(!at(11,5).seen&&!S.tech.radar)?'동쪽 모래폭풍 너머에 적의 중앙 지휘부가 있습니다. 정찰 드론을 이동시키세요.':'적 지휘부 체력 '+enemyHp+' / 90 · 전진 기지를 설치하고 드론으로 공격하세요.';$('baseStatus').textContent=`우리 본진 HP ${base?.hp||0}/112  ·  적 유닛 ${S.units.filter(u=>u.owner==='enemy').length}기  ·  아군 유닛 ${S.units.filter(u=>u.owner==='player').length}기`;
+$('sector').textContent='(14 × 10)';$('intel').textContent='정찰 확보 '+Math.floor(100*S.tiles.flat().filter(t=>t.seen).length/(W*H))+'%';
+$('modeText').textContent=mode?(mode.type==='move'?'◎ 이동 목표 칸을 선택하세요':'⌁ 공격 목표를 선택하세요'):'대기 중 · 지도 셀을 선택하세요';$('modeText').style.color=mode?'#ffc66f':'';
+$('endTurn').disabled=!!S.result;renderInspector();renderTech();renderLogs();drawMap();}
+function renderInspector(){const t=at(selected.x,selected.y),s=t?.structure,u=unitAt(selected.x,selected.y),x=selected.x,y=selected.y,ins=$('inspector'),actions=$('actions');let name='미탐사 구역',desc='정찰 유닛을 보내 이 지역을 탐사하세요.';let detail='';if(t.seen){name=TYPES[t.terrain].label;desc=TYPES[t.terrain].desc;if(s){name=s.type==='core'?'중앙 지휘소':s.type==='enemyCore'?'적 중앙 지휘부':B[s.type].name;desc=s.type==='core'?'우리의 작전 중심지. 드론을 생산할 수 있습니다.':s.type==='enemyCore'?'적의 심장부입니다. 체력을 0으로 만들면 승리합니다.':B[s.type].desc;detail=`시설 HP ${Math.max(0,s.hp)} / ${maxHp(s)}${s.level>1?' · Lv.'+s.level:''}`;}if(u){name=u.owner==='player'?U[u.type].name:u.type==='raider'?'약탈 드론':'적 돌격 메카';desc=u.owner==='player'?'이동 '+U[u.type].move+'칸 · 공격 '+(U[u.type].attack+(S.tech.combat?5:0))+' · 사거리 '+U[u.type].range:u.type==='raider'?'침입해 시설을 파괴하는 적 무인기.':'고화력 적 기계화 부대.';detail=`유닛 HP ${Math.max(0,u.hp)} / ${u.owner==='player'?U[u.type].hp:u.type==='raider'?18:35}`;}}
+ins.innerHTML=`<div class="inspect-title"><strong>${name}</strong><small>${String(x+1).padStart(2,'0')} : ${String(y+1).padStart(2,'0')}</small></div><div class="inspect-desc">${desc}</div>${detail?`<div class="inspector-hp">${detail}</div>`:''}`;
+const opts=[];function add(action,label,desc,disable=false,wide=false){opts.push(`<button class="action ${mode?.type===action?'active':''} ${wide?'wide':''}" data-act="${action}" ${disable?'disabled':''}><b>${label}</b><small>${desc}</small></button>`);}
+if(t.seen&&!S.result){if(u?.owner==='player'){add('move','→ 이동',u.moved?'오늘 이동 완료':`최대 ${U[u.type].move}칸 이동 · 행동 1`,u.moved||S.ap<1);add('attack','⚔ 공격',u.attacked?'오늘 공격 완료':`전투력 ${U[u.type].attack+(S.tech.combat?5:0)} · 행동 1`,u.attacked||S.ap<1);if(u.hp<U[u.type].hp)add('heal','✚ 현장 수리','₡17 · 합6 · HP +15',S.ap<1||!canPay({credits:17,alloy:6}),true);}
+if(s?.owner==='player'&&['core','barracks'].includes(s.type)){add('recruit:drone','▲ 드론 생산',costText(U.drone.cost),S.ap<1||!canPay(U.drone.cost));add('recruit:mech','◆ 메카 생산',S.tech.mech?costText(U.mech.cost):'메카닉 군단 연구 필요',!S.tech.mech||S.ap<1||!canPay(U.mech.cost));}
+if(s?.owner==='player'&&!['core','outpost'].includes(s.type)&&s.level<3){const c={credits:32*s.level,alloy:13*s.level};add('upgrade','⇧ 시설 증설',costText(c)+' · Lv.'+(s.level+1),S.ap<1||!canPay(c),true);}
+if(!s&&t.terrain!=='rock'&&!unitAt(x,y,'enemy')){if(frontier(x,y)){const b=B.outpost;add('build:outpost','⬡ 전초기지',costText(b.cost)+' · 영토 확장',S.ap<1||!canPay(b.cost),true);}
+if(owned(x,y)){for(const type of ['mine','solar','farm','archive','factory','turret','barracks']){const b=B[type];add('build:'+type,b.icon+' '+b.name,costText(b.cost),S.ap<1||!canPay(b.cost));}}}}
+if(!opts.length)actions.innerHTML='<div class="empty">이 구역에서 실행 가능한 명령이 없습니다. 다른 칸을 선택해 보세요.</div>';else actions.innerHTML=opts.join('');}
+function renderTech(){const container=$('techList');container.innerHTML=TECH.map(t=>`<button class="tech ${S.tech[t.id]?'done':''}" data-tech="${t.id}" ${S.tech[t.id]||S.ap<1||!canPay(t.cost)||S.result?'disabled':''}><span class="symbol">${t.icon}</span><span class="tcopy"><strong>${t.name}${S.tech[t.id]?' ✓':''}</strong><small>${S.tech[t.id]?'연구 완료':t.desc+' · '+costText(t.cost)}</small></span></button>`).join('');}
+function renderLogs(){$('logs').innerHTML=S.logs.slice(0,6).map(l=>`<div class="log-item ${l.type}"><span class="turn">DAY ${String(l.turn).padStart(2,'0')}</span>${l.msg}</div>`).join('');}
+// Canvas graphics.
+const cs=(a,n)=>Math.round(a*n)/n;
+function box(x,y,w,h,c,r=0){ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();}
+function stroke(x,y,w,h,c,weight=1,r=0){ctx.strokeStyle=c;ctx.lineWidth=weight;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.stroke();}
+function line(x1,y1,x2,y2,c,weight=1){ctx.strokeStyle=c;ctx.lineWidth=weight;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();}
+function polygon(arr,c){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(arr[0][0],arr[0][1]);for(let i=1;i<arr.length;i++)ctx.lineTo(...arr[i]);ctx.closePath();ctx.fill();}
+function ring(x,y,r,c,lw=1){ctx.strokeStyle=c;ctx.lineWidth=lw;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();}
+function terrainAt(x,y,t){const xx=x*T,yy=y*T,off=(x*29+y*43)%17;
+const bg={sand:'#202433',ore:'#263440',solar:'#39313b',oasis:'#20383c',ruins:'#292c3e',rock:'#1a2431',cache:'#35303c'}[t.terrain];box(xx+.7,yy+.7,T-1.4,T-1.4,bg,2);
+const pattern=(Math.sin(x*91.7+y*38.1)*10000)%1;let p=(Math.abs(pattern)+.37)%1;
+if(t.terrain==='sand'||t.terrain==='solar'){for(let n=0;n<3;n++){const px=xx+(n*25+13+off)%60,py=yy+(n*16+17+off)%60;line(px,py,px+12,py-2,t.terrain==='solar'?'#615347':'#394055',1);}}
+if(t.terrain==='ore'){for(let n=0;n<3;n++){const px=xx+14+n*16,py=yy+37+(n%2)*-10;polygon([[px,py+8],[px+6,py-8],[px+13,py+7]],['#426078','#56758d','#33536b'][n]);line(px+6,py-8,px+7,py+6,'#9cbbdb77');}}
+if(t.terrain==='solar'){line(xx+10,yy+48,xx+47,yy+13,'#997e6555');line(xx+24,yy+51,xx+52,yy+23,'#997e6555');ring(xx+47,yy+17,8,'#b28a6666');}
+if(t.terrain==='oasis'){ctx.fillStyle='#3b7779aa';ctx.beginPath();ctx.ellipse(xx+34,yy+34,21,12,-.4,0,Math.PI*2);ctx.fill();for(let n=0;n<3;n++){const a=n*2.2;line(xx+22+Math.cos(a)*22,yy+33+Math.sin(a)*19,xx+19+Math.cos(a)*22,yy+26+Math.sin(a)*19,'#6da38a',1.5);}}
+if(t.terrain==='ruins'){for(let n=0;n<3;n++){let px=xx+9+n*15;box(px,yy+27+(n%2)*9,12,7,'#65647a99',1);line(px,yy+25+(n%2)*9,px+12,yy+25+(n%2)*9,'#85849777',1);}}
+if(t.terrain==='rock'){polygon([[xx+4,yy+43],[xx+17,yy+14],[xx+31,yy+27],[xx+44,yy+8],[xx+59,yy+46]],'#38455b');polygon([[xx+17,yy+14],[xx+31,yy+27],[xx+29,yy+57],[xx+4,yy+43]],'#263344');line(xx+17,yy+15,xx+31,yy+27,'#64748c66');}
+if(t.terrain==='cache'&&!t.cleared){ctx.shadowBlur=16;ctx.shadowColor='#f7c76b';box(xx+22,yy+23,21,20,'#c39556',3);ctx.shadowBlur=0;box(xx+27,yy+26,11,5,'#ffe8a1',1);line(xx+22,yy+31,xx+43,yy+31,'#5f3c2b',2);}if(t.terrain==='cache'&&t.cleared){line(xx+24,yy+26,xx+41,yy+41,'#7f776d',2);line(xx+41,yy+26,xx+24,yy+41,'#7f776d',2);}
+}
+function structureDraw(s,x,y){const xx=x*T+32,yy=y*T+33,friend=s.owner==='player',color=friend?'#6ce4db':'#fd7087';ctx.save();ctx.translate(xx,yy);ctx.shadowColor=color;ctx.shadowBlur=8;
+if(['core','enemyCore'].includes(s.type)){ctx.beginPath();for(let i=0;i<6;i++){let a=Math.PI/3*i+Math.PI/6,px=Math.cos(a)*23,py=Math.sin(a)*23;if(!i)ctx.moveTo(px,py);else ctx.lineTo(px,py);}ctx.closePath();ctx.fillStyle=friend?'#183f46':'#53283b';ctx.fill();ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke();ring(0,0,12,color,2);polygon([[0,-10],[10,0],[0,10],[-10,0]],color);box(-3,-3,6,6,'#0c1a27',1);}
+else if(s.type==='outpost'){polygon([[-17,9],[-17,-6],[0,-18],[17,-6],[17,9],[0,17]],'#1e4c57');ctx.strokeStyle=color;ctx.lineWidth=2;ctx.strokeRect(-11,-11,22,22);polygon([[0,-18],[6,-8],[-6,-8]],color);}
+else if(s.type==='mine'){polygon([[-19,14],[-15,-15],[3,-22],[22,-2],[16,17]],'#233c50');for(let i=0;i<3;i++)polygon([[-12+i*11,10],[-4+i*11,-11],[2+i*11,10]],i===1?'#a3d7ff':'#678fb7');}
+else if(s.type==='solar'){for(let i=0;i<3;i++){box(-23+i*16,-13,14,25,'#244b62',1);stroke(-23+i*16,-13,14,25,'#6bbedc',1);line(-23+i*16,-1,-9+i*16,-1,'#89c3de');}line(-21,16,22,16,color,2);}
+else if(s.type==='farm'){ring(0,0,21,'#57bb9c',2);ring(0,0,12,'#6adea0');polygon([[0,-18],[15,0],[0,18],[-15,0]],'#438c78');ring(0,0,5,'#c4ffe0',3);}
+else if(s.type==='archive'){box(-19,-19,38,38,'#354c66',4);for(let i=0;i<4;i++)for(let j=0;j<4;j++){box(-13+i*8,-13+j*8,4,4,(i+j)%2?'#83b6ff':'#9df0ee',1);}stroke(-19,-19,38,38,'#6cb5dc');}
+else if(s.type==='factory'){box(-23,-12,46,30,'#3b4858',2);polygon([[-23,-12],[-8,-23],[6,-12],[18,-23],[23,-12]],'#617188');for(let i=0;i<3;i++)box(-14+i*14,0,8,13,'#b8a874',1);box(13,-28,7,13,'#77889a',1);}
+else if(s.type==='turret'){ring(0,0,21,'#5cd4cf',1);polygon([[-17,12],[0,-19],[17,12]],'#265864');polygon([[-5,2],[0,-21],[5,2]],'#92fff0');line(-16,18,16,18,'#5cdece',3);}
+else if(s.type==='barracks'){box(-22,-15,44,30,'#344857',3);box(-5,-13,10,26,'#a6cbd8',1);box(-18,-2,36,7,'#a6cbd8',1);}
+ctx.restore();const hp=s.hp/maxHp(s);if(hp<1){box(x*T+9,y*T+55,46,4,'#192332',2);box(x*T+9,y*T+55,46*Math.max(0,hp),4,hp<.3?'#ff627a':'#8ce5c3',2);}}
+function unitDraw(u,now){const xx=u.x*T+43,yy=u.y*T+18,friend=u.owner==='player',color=friend?'#72fbdf':'#ff778d';ctx.save();ctx.translate(xx,yy);ctx.shadowBlur=13;ctx.shadowColor=color;const pulse=.5+.5*Math.sin(now*.0035+u.id);
+if(friend){polygon([[0,-12],[10,8],[0,4],[-10,8]],'#0c252d');ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(10,8);ctx.lineTo(0,4);ctx.lineTo(-10,8);ctx.closePath();ctx.stroke();line(-5,6,5,6,'#c3fff0',2);}
+else {polygon([[0,-10],[12,10],[0,5],[-12,10]],'#5b263d');ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-10);ctx.lineTo(12,10);ctx.lineTo(0,5);ctx.lineTo(-12,10);ctx.closePath();ctx.stroke();}
+if(u.type==='mech'||u.type==='elite'){polygon([[-12,-3],[-8,-13],[8,-13],[12,-3]],'#8d9baa');ring(0,1,15,color,1);}
+ctx.shadowBlur=0;ring(0,0,16+2*pulse,friend?'#61dbc655':'#ff607655');ctx.restore();const max=friend?U[u.type].hp:u.type==='raider'?18:35;box(u.x*T+29,u.y*T+35,32,3,'#1b2533',1);box(u.x*T+29,u.y*T+35,32*Math.max(0,u.hp/max),3,color,1);}
+function drawMap(now=performance.now()){if(!S)return;ctx.clearRect(0,0,896,640);ctx.fillStyle='#121a2b';ctx.fillRect(0,0,896,640);
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){const t=at(x,y);terrainAt(x,y,t);if(owned(x,y)){box(x*T+2,y*T+2,60,60,'#1b9e9911',1);stroke(x*T+3,y*T+3,58,58,'#57e3d553',1,2);box(x*T+2,y*T+2,11,2,'#5ce7da');}}
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){const t=at(x,y);if(t.structure)structureDraw(t.structure,x,y);}
+for(const u of S.units)unitDraw(u,now);
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){const t=at(x,y);if(!t.seen){box(x*T,y*T,64,64,'#090f19ef',1);let d=((x*221+y*41)%7);for(let n=0;n<3;n++)line(x*T+5+d+n*12,y*T+14+n*14,x*T+17+d+n*12,y*T+9+n*14,'#1b2b3e',1);}
+else{const vis=playerSites().some(p=>cheb(p,{x,y})<=2)||S.units.some(u=>u.owner==='player'&&cheb(u,{x,y})<=(S.tech.radar?4:3));if(!vis)box(x*T,y*T,64,64,'#07102082',1);}}
+let targets=[];if(mode){const u=findPlayerById(mode.unit);if(u){if(mode.type==='move')targets=findPaths(u);else if(mode.type==='attack')for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(enemyTarget(x,y)&&md(u,{x,y})<=U[u.type].range)targets.push({x,y});}}
+for(const a of targets){const c=mode.type==='move'?'#71f8db':'#ffa084';box(a.x*T+3,a.y*T+3,58,58,mode.type==='move'?'#50d4aa20':'#ed687b22',4);stroke(a.x*T+6,a.y*T+6,52,52,c,2,4);ring(a.x*T+32,a.y*T+32,9+2*Math.sin(now*.004),'#ffffff66');}
+if(hover&&at(hover.x,hover.y)?.seen){stroke(hover.x*T+1,hover.y*T+1,62,62,'#ffffff60',1,3);}
+if(valid(selected.x,selected.y)){const xx=selected.x*T,yy=selected.y*T,lc='#ffca78',n=16;line(xx+3,yy+3,xx+3+n,yy+3,lc,3);line(xx+3,yy+3,xx+3,yy+3+n,lc,3);line(xx+61,yy+3,xx+61-n,yy+3,lc,3);line(xx+61,yy+3,xx+61,yy+3+n,lc,3);line(xx+3,yy+61,xx+3+n,yy+61,lc,3);line(xx+3,yy+61,xx+3,yy+61-n,lc,3);line(xx+61,yy+61,xx+61-n,yy+61,lc,3);line(xx+61,yy+61,xx+61,yy+61-n,lc,3);}
+}
+function showModal(which){const title=which==='intro'?'당신의 국가를 건설하세요':which==='win'?'작전 성공 · 신세계의 탄생':'본진 함락 · 작전 실패';const copy=which==='intro'?'<b style="color:#e2f5f6">사막 끝자락에 마지막 기지가 남았습니다.</b> 자원을 생산하고, 군수기지를 세우고, 정찰대와 함께 동쪽 적 지휘부로 진격하세요. 매 행동에는 행동력 1이 들며, 매일 적들도 움직입니다.':which==='win'?`축하합니다. <b style="color:#9df0df">${S.turn}일 만에 적 지휘부를 파괴</b>했습니다. 이 황무지의 운명을 바꿨습니다.`:`${S.turn}일 차에 본진이 무너졌습니다. 다음에는 포탑을 더 일찍 건설하고, 보급선을 유지해 보세요.`;
+const cards=which==='intro'?[['01 / 건설','영역 안 빈 칸을 클릭해 채굴소·발전소·농장·군수공장을 건설하세요.'],['02 / 영토 확장','내 영토 바로 바깥 칸에 전초기지를 건설하면 새로운 건설 영역이 열립니다.'],['03 / 군대 지휘','드론을 클릭해 이동·공격 명령을 선택하고 목표 타일을 클릭하세요.'],['04 / 승리 조건','동쪽 적 중앙 지휘부를 찾아 체력 90을 0으로 만들면 승리합니다.']]:[['적 격파',S.stats.kills+'기'],['시설 건설',S.stats.built+'개'],['생산한 유닛',S.stats.recruited+'기'],['비밀 보급상자',S.stats.caches+'개']];
+$('modalRoot').innerHTML=`<div class="modal-overlay" role="dialog" aria-modal="true" aria-label="${title}"><div class="modal"><div class="eyebrow">DUST PROTOCOL // ${which==='intro'?'OPERATIONS MANUAL':'MISSION REPORT'}</div><h3>${title}</h3><p>${copy}</p><div class="rules">${cards.map(c=>`<div class="rule"><strong>${c[0]}</strong>${c[1]}</div>`).join('')}</div><button id="modalAction">${which==='intro'?'작전 시작하기': '새 게임 시작하기 ↻'}</button></div></div>`;
+$('modalAction').onclick=()=>{ $('modalRoot').innerHTML='';if(which!=='intro')newGame();cnv.focus();};}
+cnv.addEventListener('click',e=>{const r=cnv.getBoundingClientRect();const x=Math.floor((e.clientX-r.left)*(cnv.width/r.width)/T),y=Math.floor((e.clientY-r.top)*(cnv.height/r.height)/T);if(valid(x,y))clickCell(x,y);});
+cnv.addEventListener('mousemove',e=>{const r=cnv.getBoundingClientRect();const x=Math.floor((e.clientX-r.left)*(cnv.width/r.width)/T),y=Math.floor((e.clientY-r.top)*(cnv.height/r.height)/T);hover=valid(x,y)?{x,y}:null;});cnv.addEventListener('mouseleave',()=>hover=null);
+$('actions').addEventListener('click',e=>{const btn=e.target.closest('[data-act]');if(!btn||btn.disabled)return;const act=btn.dataset.act;if(act.startsWith('build:'))build(act.slice(6));else if(act.startsWith('recruit:'))recruit(act.slice(8));else if(act==='upgrade')upgrade();else if(act==='heal')heal();else if(act==='move'||act==='attack')enterMode(act);});
+$('techList').addEventListener('click',e=>{const btn=e.target.closest('[data-tech]');if(!btn||btn.disabled)return;research(btn.dataset.tech);});
+$('endTurn').onclick=endTurn;$('help').onclick=()=>showModal('intro');$('newGame').onclick=()=>{if(confirm('진행 중인 게임을 지우고 새 게임을 시작할까요?')){newGame();showModal('intro');}};
+window.addEventListener('keydown',e=>{const overlay=$('modalRoot').innerHTML;if(overlay)return;if(e.code==='Space'){e.preventDefault();endTurn();}if(e.code==='Escape'){mode=null;renderUI();}});
+if(!restore()){newGame();showModal('intro');}
+function frame(now){if(now-lastTick>45){drawMap(now);lastTick=now;}requestAnimationFrame(frame);}requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

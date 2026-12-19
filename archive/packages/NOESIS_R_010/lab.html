@@ -1,0 +1,55 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NOESIS R 0.10 · 마지막 단서</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5ef;color:#193631;font:15px/1.65 system-ui,sans-serif;word-break:keep-all}main{max-width:1090px;margin:auto;padding:24px}header,nav,.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #ccd7cf;padding-bottom:18px}small,.cap{font:600 12px/1.6 ui-monospace,monospace;letter-spacing:1.3px;color:#56746d}h1{font-size:clamp(26px,4vw,42px);letter-spacing:-1.8px;line-height:1.27;margin:15px 0 8px}h2{font-size:20px;margin:4px 0}p{margin:5px 0 14px;color:#48655e}button,select{font:inherit;background:#fff;border:1px solid #cfdbd5;padding:9px 15px;color:inherit;cursor:pointer;border-radius:10px}button:hover{border-color:#087867}button[aria-pressed=true],.on{background:#12574d;color:#fff;border-color:#12574d}button:disabled{opacity:.44;cursor:default}nav{margin:18px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.panel{padding:20px;background:white;border:1px solid #d8dfd9;border-radius:16px;margin:7px 0}.dark{background:#143f39;color:#f5fff9}.dark p,.dark small{color:#c4e4d5}.dark b{color:#b8f5ca}.matrix{display:grid;grid-template-columns:1fr 1.4fr 1.4fr;gap:6px;align-items:center;text-align:center;font-size:14px}.cell{font-weight:bold;padding:16px 0;border:0;background:#daefe7;color:#14594a}.n{background:#ffe6d7;color:#984722}.dim{opacity:.18}.matrix>span{padding:4px;font-size:13px}.split{justify-content:space-between}.big{font-size:23px;font-weight:bold}.muted{font-size:13px;color:#61776e}.chip{border-radius:8px;background:#edf3ed;padding:5px 11px;font-size:13px}details{margin-top:13px}summary{cursor:pointer;font-weight:700}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #e1e8e2;padding:9px 3px;text-align:left}iframe{width:100%;height:80vh;border:none}#status{font-size:18px;margin-top:10px}#steps button{padding:7px 11px}#steps{margin-top:10px}#path{margin-top:14px}#path span{display:inline-block;margin:3px}#labs{margin-top:23px}[hidden]{display:none!important}@media(max-width:670px){main{padding:14px}.grid{grid-template-columns:1fr;gap:2px}.panel{padding:13px}button{font-size:13px;padding:8px 11px}.cell{padding:10px}h2{font-size:17px}.big{font-size:18px}td,th{font-size:12px}}
+</style>
+<main><header><strong>NOESIS　<span class="cap">R 0.10　/　ASTRA</span></strong><button id="switch">기존 R 계산기 열기 ↗</button></header>
+<div id="study"><div id="labs" class="cap">01　/　TRANSFER LAB</div><h1>마지막 단서를 가리면<br>어떤 차이가 사라질까?</h1><p>네 분야의 예시에서 같은 구조를 볼 수 있어. 단서를 하나씩 확인하고 두 규칙의 결론을 비교해 봐.</p>
+<nav id="domains"></nav>
+<div class="panel"><div class="row split"><h2 id="question"></h2><button onclick="reset()">초기화 ↺</button></div><p id="desc"></p><div id="steps"></div></div>
+<div class="grid" id="boards"></div>
+<div class="panel dark"><small>지금 관찰한 결과</small><div id="status"></div><div id="path"></div></div>
+<div class="panel"><h2>표를 직접 바꾸면?</h2><p class="muted">각 칸을 눌러 참 → 거짓 → 둘 다 → 불가능 순으로 바꿀 수 있어. 비교표는 의도적으로 답을 뒤집은 가상 규칙이야. 바꾼 표는 원래 학문의 사실을 나타내지 않아.</p>
+<div class="row"><button onclick="copyLeft()">두 표 같게 만들기</button><button onclick="single()">한 칸만 바꾸기</button><button onclick="reset()">반대 규칙 복원</button></div>
+<details><summary>두 표를 가르는 가장 짧은 관찰 찾기</summary><p id="why"></p></details></div>
+<div class="panel"><small>02　/　EXHAUSTIVE TEST</small><h2>앞으로 무엇을 물을 수 있는가</h2><p>가능한 경우를 0, 1 또는 2의 무게로 담은 표를 모두 만들고, 같은 관찰 이력에 매번 같은 답을 주는 표를 하나로 묶는다.</p>
+<select id="space"><option value="0">단서 2개 · 가능 여부만 저장</option><option value="1">단서 2개 · 무게 저장, 논리만 질문</option><option value="2">단서 2개 · 무게 저장, 확률 질문</option><option value="3">단서 3개 · 가능 여부만 저장</option></select>
+<div id="summary"></div><p class="muted">관찰 횟수는 상한이야. 불가능한 관찰은 모순으로 표시해. 숫자는 최소 상태 수이며 인간의 난도나 소요 시간을 뜻하지 않아.</p></div>
+<div class="panel"><small>03　/　BOUNDARY</small><h2>모든 조합의 답이 하나로 정해져 있다면</h2><p>두 규칙이 어떤 한 칸에서 다르다고 하자. 그 칸과 한 단서만 다른 이웃을 묶어 본다. 두 규칙의 결론 집합이 같으려면 양쪽 모두 참과 거짓을 한 번씩 내야 한다. 따라서 이웃에서도 두 규칙은 반대이고 각 규칙의 답은 뒤집힌다.</p><p>어느 칸이든 단서를 하나씩 바꾸면 도달할 수 있으므로 이 성질은 전체로 퍼진다. 결국 1의 개수가 홀수인 규칙과 짝수인 규칙만 남는다. 반대로 둘은 한 단서라도 모르면 참과 거짓이 모두 가능하다.</p><p class="muted">정답이 여러 개거나 불가능한 조합이 있거나, 단서 한 개의 값 외에 다른 질문을 허용하면 동일한 결론을 보장할 수 없다.</p></div>
+<p class="muted">TYRVEL.COR　·　joon3203의 연구 기록　·　4개 사례는 공통 구조를 시험하기 위해 구성했다. 학문 간 학습 전이는 별도의 실험이 필요하다.</p></div>
+<iframe hidden title="NOESIS R 계산기" id="old" sandbox="allow-scripts allow-downloads"></iframe></main>
+<script>
+/*ENGINE*/
+const $=id=>document.getElementById(id)
+const examples=[
+ ['수학','두 수의 곱은 양수인가?','0이 아닌 두 실수 x, y의 부호를 각각 확인한다.','x의 부호','y의 부호',['음수','양수'],['음수','양수']],
+ ['과학','검출기에 빛이 도달하는가?','이상적인 두 필터를 가정한다. 첫 필터를 지난 빛은 첫 축 방향으로 정렬되며, 두 번째 필터는 자기 축 방향의 성분만 통과시킨다. 축은 수평 또는 수직이다.','첫 필터','둘째 필터',['수평','수직'],['수평','수직']],
+ ['논리와 글','이 문장은 사실과 일치하는가?','문은 열림 또는 닫힘 상태이고, 문장도 둘 중 하나만 주장한다.','실제 상태','문장의 주장',['닫힘','열림'],['닫혔다','열렸다']],
+ ['외국어','Mina가 경기에서 이겼는가?','Mina와 Jun이 한 번 겨뤘다. 문장은 “주어 + beat / lost to + 상대” 형식이다. 무승부는 없다.','주어','동사 표현',['Jun','Mina'],['lost to','beat']]
+]
+let subjectIndex=0,m=model(2,2),boards=[],clues=[-1,-1],changed=false
+const roots=()=>boards.map(row=>m.pack(row.flatMap(v=>[v&1,v>>1])))
+function reset(){boards=[[2,1,1,2],[1,2,2,1]];clues=[-1,-1];changed=false;render()}
+function copyLeft(){boards[1]=boards[0].slice();changed=true;clues=[-1,-1];render()}
+function single(){boards=[[2,1,1,2],[1,1,1,2]];changed=true;clues=[-1,-1];render()}
+function flip(i,j){boards[i][j]=[2,3,1,0][boards[i][j]];changed=true;render()}
+function render(){
+ let [name,q,d,a,b,x,y]=examples[subjectIndex]
+ $('domains').innerHTML=examples.map((p,i)=>'<button aria-pressed="'+(subjectIndex===i)+'" onclick="subjectIndex='+i+';reset()">'+p[0]+'</button>').join('')
+ $('question').textContent=q;$('desc').textContent=d
+ $('steps').innerHTML=[a,b].map((v,i)=>'<div class="row" style="margin:8px 0"><strong>'+('AB'[i])+'　'+v+'</strong>'+['모름',...(i?y:x)].map((w,j)=>'<button aria-pressed="'+(clues[i]===j-1)+'" onclick="clues['+i+']='+ (j-1)+';render()">'+w+'</button>').join('')+'</div>').join('')
+ let orig=roots(),state=orig.map(t=>clues.reduce((s,v,i)=>v<0?s:m.next[s][i*2+v],t))
+ let ans=state.map(i=>m.out[i])
+ $('boards').innerHTML=boards.map((row,i)=>'<div class="panel"><div class="row split"><span class="chip">'+(changed?'편집한 표 '+(i+1):i?'비교용 반대 규칙':'예시 규칙')+'</span><span class="big">'+ans[i]+'</span></div><div class="matrix"><span>A ↓　B →</span><span>'+y[0]+'</span><span>'+y[1]+'</span>'+row.map((v,j)=>(j%2?'':'<span>'+x[j>>1]+'</span>')+'<button class="cell '+(v===1?'n ':'')+(clues.every((a,k)=>a<0||a===((j>>(1-k))&1))?'':'dim')+'" onclick="flip('+i+','+j+')">'+['불가능','거짓','참','둘 다'][v]+'</button>').join('')+'</div></div>').join('')
+ let remaining=[0,1,2,3].filter(a=>clues[a>>1]===-1),path=witness(m,...state,remaining),full=witness(m,...orig)
+ $('status').textContent=ans[0]+' / '+ans[1]+'　'+(path===null?'남은 단서를 확인해도 구별할 수 없어.':path.length?'지금은 같아. 추가 단서가 최소 '+path.length+'개 필요해.':'두 규칙이 다른 답을 냈어.')
+ $('path').textContent=subjectIndex===3&&clues.every(v=>v>=0)?x[clues[0]]+' '+y[clues[1]]+' '+x[1-clues[0]]+'.':''
+ $('why').textContent=full===null?'두 표의 모든 관찰 결과가 같다.':!full.length?'처음부터 결과가 다르다.':'처음부터 '+full.map(t=>(t<2?a:b)+' = '+(t<2?x:y)[t&1]).join(' → ')+' 순으로 확인한다.'
+}
+function calculate(){
+ let [k,r,w]=[[2,2,false],[2,3,false],[2,3,true],[3,2,false]][+$('space').value],g=model(k,r,w),levels=minimize(g),only=minimize(g,[0,1]).at(-1).count
+ $('summary').innerHTML='<table><tr><th>허용 관찰</th><th>구별되는 상태</th><th>고정 길이 최소 비트</th></tr>'+levels.map((p,j)=>'<tr><td>'+(j?'최대 '+j+'개':'지금 답만')+'</td><td>'+p.count.toLocaleString()+' / '+g.n.toLocaleString()+'</td><td>'+Math.ceil(Math.log2(p.count))+'</td></tr>').join('')+'</table><p>단서 A만 확인할 수 있다면 '+only+'개 상태면 충분해.</p>'
+}
+$('space').onchange=calculate
+$('switch').onclick=()=>{let f=$('old');if(!f.hasAttribute('srcdoc'))f.srcdoc=new TextDecoder().decode(Uint8Array.from(atob('OLDAPP'),c=>c.charCodeAt(0)));f.hidden=!f.hidden;$('study').hidden=!f.hidden;$('switch').textContent=f.hidden?'기존 R 계산기 열기 ↗':'통합 실험으로 돌아가기'}
+reset();calculate()
+</script></html>

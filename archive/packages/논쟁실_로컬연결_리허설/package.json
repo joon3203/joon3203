@@ -1,0 +1,1 @@
+{"name":"debate-lab-local-pilot","private":true,"scripts":{"dev":"python3 app.py --db /tmp/tyrvel-debate-preview.sqlite serve --port ${PORT:-3000}"}}

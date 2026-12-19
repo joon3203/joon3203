@@ -1,0 +1,65 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src blob: data:">
+<title>ICARUS · 판단 실험실</title>
+<style>
+*{box-sizing:border-box}body{margin:5vh auto;padding:0 18px;max-width:980px;background:#09121b;color:#ecf2f8;font:15px/1.6 system-ui;word-break:keep-all}header,.row{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}b,small{color:#63e4c1;letter-spacing:1px}h1{font-size:36px;letter-spacing:-1px;margin:12px 0 0}p,label,summary{color:#adc0d0}main{display:grid;grid-template-columns:1fr 1fr;gap:16px}section{background:#101f2e;border:1px solid #263c50;padding:21px;border-radius:18px;margin:8px 0;min-width:0}h2{font-size:18px;margin:0 0 14px}input,button,select,textarea{font:inherit;border-radius:9px;border:1px solid #395368;background:#0a1622;color:white;padding:10px;width:100%;margin:5px 0 12px}label{flex:1;min-width:110px}button{cursor:pointer;background:#69ebcb;color:#08211e;font-weight:700}button:hover{filter:brightness(1.12)}button.alt{background:#233950;color:#fff}button:disabled{opacity:.45;cursor:default}textarea{font-size:13px;height:124px}#status{color:#ffca80;position:sticky;top:0;background:#09121b}#log{white-space:pre-wrap;overflow-wrap:anywhere}#img{max-width:100%}summary{cursor:pointer}strong{font-size:23px} @media(max-width:720px){main{display:block}}
+</style>
+<header><b>◭　PROMETHEUS　/　ICARUS</b><small>01　·　모의 실험 전용</small></header>
+<h1>같은 장면, 두 가지 판단</h1>
+<p>미국 주식 · 1주 가정 · 시세 직접 입력 · 외부 전송 및 주문 없음</p>
+<div id="status" role="status"></div>
+<main><section><h2><b>01</b>　첫인상 기록</h2>
+<p>토스에서 종목과 호가를 확인해. 매수 1호가는 사려는 최고가, 매도 1호가는 팔려는 최저가야.</p>
+<div class="row"><label>티커<input id="ticker" placeholder="예: TEST" maxlength="12"></label><label>왕복 추가비용 (%)<input type="number" id="cost" placeholder="직접 가정" step="any"></label></div>
+<div class="row"><label>매수 1호가 ($)<input type="number" id="bid" step="any"></label><label>매도 1호가 ($)<input type="number" id="ask" step="any"></label></div>
+<div id="spread"></div>
+<label>내 가설<input id="why" placeholder="예: 매도 물량이 반복해서 소진된다"></label>
+<label>나의 모의 선택<select id="human"><option>관망</option><option>진입</option></select></label>
+<button id="lock">내 판단 고정 · 질문 만들기</button>
+<details><summary>캡처를 여기서 확인하기 (선택)</summary><p>맥에서 ⌃ ⇧ ⌘ 4로 차트와 호가만 잘라 복사하고 ⌘V. 화면 확인용이며 저장하지 않아. 계좌번호와 잔고는 제외해.</p><img id="img" alt="캡처 미리보기"></details>
+</section>
+<section><h2><b>02</b>　AI의 독립 검토</h2>
+<p>같은 시점의 캡처를 새 대화에 먼저 붙이고, 질문을 복사해 함께 보내. 내 가설은 질문에서 빠져 있어. AI 답변은 직접 옮겨 적어.</p>
+<textarea readonly id="prompt" placeholder="첫인상을 고정하면 질문이 생성돼."></textarea><button class="alt" id="copy">질문 복사</button>
+<label>AI의 모의 선택<select id="ai"><option>판단 보류</option><option>관망</option><option>진입</option></select></label>
+<label>AI가 지적한 반례<input id="counter" placeholder="예: 호가가 체결 없이 취소됨"></label>
+<label>검토 후 내 선택<select id="joint"><option>관망</option><option>진입</option></select></label>
+<button id="next" disabled>세 판단 고정 · 60초 관찰 시작</button>
+</section></main>
+<section><h2><b>03</b>　검토가 끝난 뒤의 가격으로 비교</h2>
+<p>시작 직전의 매도 1호가를 새로 입력해. 60초 후 매수 1호가로 가상 청산해. 검토 중 지나간 상승분은 수익에 넣지 않아.</p>
+<div class="row"><label>시작 매도 1호가 ($)<input type="number" step="any" id="entry"></label><strong id="clock">01:00</strong><label>종료 매수 1호가 ($)<input type="number" step="any" id="end" disabled></label></div>
+<button id="finish" disabled>비교 기록</button><button class="alt" id="reset">이번 관찰 취소 / 새로 시작</button>
+</section>
+<section><div class="row"><h2>실험 기록</h2><small id="count"></small></div><div id="log"></div><button class="alt" id="save">전체 기록 내보내기 · JSON</button>
+<p>이 브라우저에만 기록해. 파일 이동이나 브라우저 설정에 따라 사라질 수 있어. 캡처는 기록에 포함되지 않아. 호가에서 즉시 전량 체결된다는 가정이며 실제 체결이나 수익성을 보장하지 않아. 거래정지나 호가 공백으로 관찰할 수 없으면 취소해. 취소 건은 별도로 기록돼.</p></section>
+<script>
+const $=id=>document.getElementById(id), v=id=>$(id).value.trim(), n=id=>Number(v(id)), msg=s=>$('status').textContent=s, time=()=>Date.now(), key='icarus-paper-01';
+let rows=[],r=null,timer,url;
+try{rows=JSON.parse(localStorage.getItem(key)||'[]')}catch{}
+function render(){
+let valid=rows.filter(x=>x.result),avg=k=>{let a=valid.map(x=>x.result[k]).filter(x=>x!=null);return a.length?(a.reduce((s,x)=>s+x,0)/a.length).toFixed(3)+'% ('+a.length+'건)':'—'};
+$('count').textContent='완료 '+valid.length+' · 취소 '+(rows.length-valid.length);
+$('log').textContent='건당 평균  /  처음 '+avg('human')+'　AI '+avg('ai')+'　검토 후 '+avg('joint')+'\n관망은 0%, AI 판단 보류는 AI 평균에서 제외\n\n'+rows.slice(0,8).map(x=>new Date(x.at).toLocaleString()+'  '+x.ticker+'  '+(x.result?'처음 '+x.result.human+'%  /  AI '+(x.result.ai==null?'보류':x.result.ai+'%')+'  /  검토 후 '+x.result.joint+'%  ·  '+x.seconds+'초':'취소')).join('\n')}
+render();
+const first=['ticker','cost','bid','ask','why','human'],second=['entry','counter','ai','joint'];
+function freeze(ids,b){ids.forEach(id=>$(id).disabled=b)}
+function positive(id){return Number.isFinite(n(id))&&n(id)>0}
+$('bid').oninput=$('ask').oninput=()=>{$('spread').textContent=positive('bid')&&n('ask')>=n('bid')?'즉시 왕복 시 호가 차이 '+((1-n('bid')/n('ask'))*100).toFixed(3)+'%':''};
+$('lock').onclick=()=>{
+if(!/^[a-zA-Z][a-zA-Z.\-]{0,11}$/.test(v('ticker'))||!positive('bid')||!positive('ask')||n('ask')<n('bid')||!v('cost')||!(n('cost')>=0&&n('cost')<100)||!v('why'))return msg('티커, 호가, 추가비용(0 이상 100 미만), 가설을 확인해.');
+r={at:time(),ticker:v('ticker').toUpperCase(),bid:n('bid'),ask:n('ask'),cost:n('cost'),human:v('human'),why:v('why')};
+freeze([...first,'lock'],true);
+$('prompt').value='모의 실험. '+r.ticker+' 기록 시각 '+new Date(r.at).toISOString()+' 매수/매도 1호가 $'+r.bid+' / $'+r.ask+', 호가 차이 외 왕복 비용 '+r.cost+'%. 첨부 화면만 근거로 60초 상승 가설을 독립 검토해. 관측 사실, 반대 근거, 가설이 깨질 조건, 모의 선택(진입/관망/판단 보류)을 한 줄씩 써. 한 장에서 체결 흐름이나 숨은 의도를 단정하지 말고 정보 부족 시 보류해. 실주문 지시는 제외해.';
+$('next').disabled=false;msg('질문과 캡처를 채팅에 전달해. 검토 후 시작 호가를 갱신해.')};
+$('copy').onclick=async()=>{if(!v('prompt'))return;try{await navigator.clipboard.writeText(v('prompt'));msg('질문 복사 완료. 캡처는 별도 첨부해.')}catch{$('prompt').select();msg('⌘C로 복사해.')}};
+document.onpaste=e=>{let f=e.clipboardData.files[0];if(f&&f.type.startsWith('image/')){if(url)URL.revokeObjectURL(url);$('img').src=url=URL.createObjectURL(f);document.querySelector('details').open=true}};
+$('next').onclick=()=>{if(!positive('entry'))return msg('03에 지금 매도 1호가를 입력해.');
+Object.assign(r,{start:time(),entry:n('entry'),ai:v('ai'),joint:v('joint'),counter:v('counter')});freeze([...second,'next'],true);msg('관찰 중 · 60초가 지나면 매수 1호가를 기록해.');
+timer=setInterval(()=>{let s=Math.ceil((r.start+60000-time())/1000);$('clock').textContent=s>0?s+'초':'기록 시점';if(s<=0){clearInterval(timer);freeze(['finish','end'],false);msg('지금 매수 1호가를 입력해. 실제 경과 시간도 기록돼.')}},150)};
+function clearForm(){clearInterval(timer);r=null;freeze([...first,...second,'lock'],false);freeze(['finish','end','next'],true);document.querySelectorAll('input,textarea').forEach(el=>el.value='');document.querySelectorAll('select').forEach(el=>el.selectedIndex=0);$('clock').textContent='01:00';$('spread').textContent='';$('img').removeAttribute('src');if(url)URL.revokeObjectURL(url)}
+function record(){rows.unshift(r);clearForm();render();msg('기록 완료');try{localStorage.setItem(key,JSON.stringify(rows))}catch{msg('브라우저 저장 실패 · 닫기 전 JSON으로 내보내줘.')}} 
+$('finish').onclick=()=>{if(!positive('end'))return msg('종료 매수 1호가를 확인해.');r.end=n('end');r.seconds=(time()-r.start)/1000;r.net=+((r.end/r.entry-1)*100-r.cost).toFixed(4);r.result={};for(let k of ['human','ai','joint'])r.result[k]=r[k]==='진입'?r.net:r[k]==='관망'?0:null;record()};
+$('reset').onclick=()=>{if(r){r.cancelled=time();record()}else{clearForm();msg('초기화 완료')}};
+$('save').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(rows,null,2)],{type:'application/json'}));a.download='icarus-log.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
+</script></html>

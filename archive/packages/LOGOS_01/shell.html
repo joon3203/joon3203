@@ -1,0 +1,78 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LOGOS · 범위와 근거</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f3ed;color:#183538;font:15px/1.62 system-ui,sans-serif;word-break:keep-all}main{max-width:1160px;margin:auto;padding:24px}header,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.between{justify-content:space-between}header{border-bottom:1px solid #c6d1cb;padding-bottom:17px}h1{font-size:clamp(26px,3vw,39px);margin:23px 0 0;letter-spacing:-1.5px}h2{font-size:18px;margin:6px 0 14px}p{margin:6px 0 14px;color:#526967}small{font:600 12px/1.6 ui-monospace,monospace;letter-spacing:1.2px;color:#537171}button,select{cursor:pointer;border:1px solid #ccd8d3;padding:9px 14px;border-radius:9px;font:inherit;color:inherit;background:white}button:hover{border-color:#138b77}button.on{color:white;background:#164f4a}button:disabled{opacity:.47;cursor:default}nav{gap:7px;margin:20px 0 14px}nav button{font-size:14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.card{background:white;padding:20px;border:1px solid #dae0da;border-radius:16px;margin:7px 0}.field{border:1px solid #a7c6c1;border-left:4px solid #248673;border-radius:10px;padding:10px 12px;background:#e3f4ef;margin-top:8px;overflow-wrap:anywhere}.warm{border-color:#e0c8a6;border-left-color:#bf772e;background:#fff2db}.purple{border-color:#bcb8dc;border-left-color:#7464b6;background:#efecff}.field b{font-size:16px}.atom{background:#fff;border:1px solid #d6dfd9;padding:9px 12px;border-radius:9px;margin-top:8px;font:600 14px/1.6 monospace}.op{display:grid;gap:5px;align-items:center;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.dark{background:#163b40;color:#fff}.dark p,.dark small{color:#c2dcd9}.dark button{background:#245259;border-color:#4b7779}.dark button.on{border-color:#ace5cc;color:#133d36;background:#bef1d9}.muted{font-size:13px}.tag{font:600 13px monospace;color:#147c69;background:#eff5f1;padding:6px 10px;border-radius:7px}.fact{background:#e6f4ed;color:#165c4b;padding:6px 10px;border-radius:7px;font-size:14px}.off{background:#f3e8e1;color:#92462e}#facts{margin-bottom:12px}textarea{font:14px/1.6 monospace;color:inherit;width:100%;height:310px;border:1px solid #b5c9c3;border-radius:8px;padding:13px;resize:vertical;margin:10px 0}summary{cursor:pointer;font-weight:600}#error{color:#af382d}#answer{font-size:22px;font-weight:bold}#groups button{flex:1;min-width:100px}#groups strong{display:block;font-size:23px}#witness h2{margin:4px 0 9px}.math{font:14px/1.6 monospace;overflow-wrap:anywhere;margin-top:12px;color:#436461}.pair{display:flex;flex-wrap:wrap;gap:7px}footer{padding:12px 0;color:#537171;font-size:13px}
+@media(max-width:760px){main{padding:13px}.grid{grid-template-columns:1fr;gap:0}.card{padding:13px}button,select{font-size:13px;padding:8px 10px}#groups button{min-width:42%}.field{padding:8px}.op{display:flex;flex-wrap:wrap}.op>div{width:100%}.field b{font-size:14px}}
+</style>
+<main><header><strong>NOESIS　/　LOGOS</strong><small>01　·　SCOPE LAB</small></header>
+<nav id="tabs"></nav><small id="sub"></small><h1 id="title"></h1><p id="why"></p>
+<div class="row between"><div class="pair" id="conditions"></div><button onclick="pick(index)">예시 복원</button></div>
+<div id="patterns" class="grid"></div>
+<section class="card dark"><small>모형 검사　/　왼쪽 A · 오른쪽 B</small><div id="answer"></div><p id="limit"></p><div class="row" id="groups"></div></section>
+<section class="card" id="witness"><div class="row between"><h2 id="caption"></h2><button onclick="more()">다른 경우 ↻</button></div><div class="row" id="facts"></div><div id="quick" class="row"></div><p class="muted">● 참　○ 거짓　? 미정. 위 버튼으로 사실을 고정하거나 다시 풀 수 있다. 밝은 상자의 반례는 선택한 한 가지 배치다.</p></section>
+<details class="card"><summary>원문과 구조 편집 · JSON</summary><p>아래 정의와 전제가 계산의 기준이다. 사용자 문서의 설명은 직접 갱신해야 한다. 미정은 ?로 기록한다. 정해진 세계에서 식이 읽는 사실을 생략하면 오류가 난다.</p><textarea id="editor" spellcheck="false"></textarea><div class="row"><button class="on" onclick="apply()">모형 검사</button><button onclick="save()">JSON 내보내기</button><button onclick="document.getElementById('file').click()">가져오기</button><input type="file" hidden id="file" accept=".json"></div><div id="error"></div></details>
+<details class="card"><summary>도식 읽는 법과 검사 한계</summary><p>바깥 상자부터 대상을 정한다. 초록은 전부, 황토색은 적어도 하나, 보라는 세계의 이동이나 부정이다. 같은 변수는 안쪽에서도 같은 대상을 가리킨다. 세계가 바뀌어도 변수의 지시 대상은 유지된다.</p><p>열거된 대상과 세계, 연결을 고정한 뒤 ?의 모든 참·거짓 배치를 조사한다. 전제에 맞는 경우만 남긴다. 개수는 확률이 아니다. 특정 범위의 반례는 일반 주장을 깨뜨릴 수 있지만, 반례가 없다는 사실만으로 일반 정리가 되지는 않는다.</p><p>대우의 일반 증명은 간단하다. P → Q와 ¬Q → ¬P는 모두 P가 참이고 Q가 거짓인 경우에만 거짓이다. 따라서 고전 이진 논리에서 언제나 일치한다.</p></details>
+<footer>TYRVEL.COR　·　유한 고정 영역 모형　·　자연어는 예시 설명이며 자동 해석하지 않는다.</footer></main>
+<script>
+/*core*/
+/*cases*/
+const $=k=>document.getElementById(k),e=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+let index=0,doc,stats,group,masks=[],at=0,custom=false
+const names={not:'¬',and:'∧',or:'∨',if:'→',iff:'↔',some:'∃',all:'∀',box:'□',dia:'◇','=':'='},term=t=>e(Array.isArray(t)?t[0]+'.'+t[1]:t)
+function draw(f,plain=false){
+ let [op,x,y,z]=f,child=a=>draw(a,plain)
+ if(op==='atom'||op==='='){
+ let t=op==='atom'?e(x)+(f.length>2?'('+f.slice(2).map(term).join(', ')+')':''):term(x)+' = '+term(y)
+ return plain?t:'<div class="atom">'+t+'</div>'
+ }
+ if(['and','or','if','iff'].includes(op))return plain?'('+child(x)+' '+names[op]+' '+child(y)+')':'<div class="op">'+child(x)+'<b>'+names[op]+'</b>'+child(y)+'</div>'
+ let q=op==='all'||op==='some',n=op==='not',b=n?x:q?z:y
+ let head=names[op]+(q?' '+e(x)+' ∈ '+e(y):n?'':' ['+e(x)+']')
+ if(plain)return head+' ('+child(b)+')'
+ let kor={not:'부정',all:'모두 확인',some:'하나 이상 선택',box:'모든 연결 세계',dia:'어느 한 연결 세계'}
+ return '<div class="field '+(op==='some'?'warm':q?'':'purple')+'"><div class="row between"><b>'+head+'</b><small>'+kor[op]+'</small></div>'+child(b)+'</div>'
+}
+function pick(i){index=i;custom=false;doc=structuredClone(cases[i].doc);render()}
+function toggle(k){
+ if(k===0)doc.assume=doc.assume.length?[]:[some(F)]
+ if(k===1){let ed=doc.links.가능;doc.links.가능=ed.some(a=>a[1]==='현재')?ed.filter(a=>a[1]!=='현재'):ed.concat([['현재','현재']])}
+ if(k===2)doc.links.가능=doc.links.가능.length?[]:structuredClone(links.가능)
+ render()
+}
+function render(){
+ stats=L.run(doc)
+ const c=cases[index],w=doc.links.가능||[]
+ $('tabs').innerHTML=cases.map((x,i)=>'<button class="'+(!custom&&index===i?'on':'')+'" onclick="pick('+i+')">'+x.title+'</button>').join('')
+ $('title').textContent=custom?'사용자 모형':c.title;$('sub').textContent=custom?'CUSTOM':c.sub;$('why').textContent=custom?'아래 두 식을 현재 문서의 전제에서 비교한다.':c.why
+ $('conditions').innerHTML='<span class="tag">기준　'+e(doc.root)+'</span>'+Object.entries(doc.sorts).map(([k,v])=>'<span class="tag">'+e(k)+'　'+e(v.join(' · '))+'</span>').join('')+Object.entries(doc.links).map(([k,v])=>'<span class="tag">'+e(k)+'　'+(v.length?e(v.map(x=>x.join('→')).join(', ')):'연결 없음')+'</span>').join('')+doc.assume.map(a=>'<span class="tag">전제　'+draw(a,true)+'</span>').join('')
+ if(!custom&&index===3)$('conditions').innerHTML+='<button onclick="toggle(0)">'+(doc.assume.length?'존재 전제 제거':'F 존재 전제 추가')+'</button>'
+ if(!custom&&(index===5||index===6))$('conditions').innerHTML+='<button onclick="toggle(1)">현재 자기 연결 '+(w.some(x=>x[1]==='현재')?'제거':'추가')+'</button><button onclick="toggle(2)">'+(w.length?'모든 연결 끊기':'연결 복원')+'</button>'
+ $('patterns').innerHTML=[doc.A,doc.B].map((f,i)=>'<section class="card"><small>0'+(i+1)+'　/　'+'AB'[i]+'</small><h2>'+(custom?'식 '+'AB'[i]:[c.a,c.b][i])+'</h2>'+draw(f)+'<div class="math">'+draw(f,true)+'</div></section>').join('')
+ const {total,counts:v,unknown}=stats
+ $('answer').textContent=!total?'이 범위에서 전제를 만족하는 배치가 없다':!v[1]&&!v[2]?'이 범위에서 두 식이 일치한다':!v[2]?'A이면 B다. 역은 깨진다.':!v[1]?'B이면 A다. 역은 깨진다.':'어느 방향도 항상 성립하지 않는다'
+ $('limit').textContent='미정 사실 '+unknown.length+'개 · 전체 '+(2**unknown.length)+'가지 중 전제를 만족하는 배치 '+total+'개. 숫자를 누르면 해당 배치를 볼 수 있다.'
+ if(total)for(let [label,num] of [['A',v[2]+v[3]],['B',v[1]+v[3]]])if(!num)$("limit").textContent+=' '+label+'가 참인 배치가 없어 그 식에서 출발하는 함의는 공허하게 성립한다.'
+ $('editor').value=JSON.stringify(doc,null,2);$('error').textContent=''
+ choose([2,1,3,0].find(i=>v[i])??0)
+}
+function choose(i){
+ group=i;at=0;masks=[]
+ const m=L.build(doc)
+ for(let k=0;k<2**stats.unknown.length;k++){const r=m.eval(k);if(r&&2*r[0]+r[1]===i)masks.push(k)}
+ $('groups').innerHTML=stats.counts.map((v,j)=>'<button '+(v?'':'disabled')+' class="'+(i===j?'on':'')+'" onclick="choose('+j+')">A '+(j>>1?'참':'거짓')+' · B '+(j&1?'참':'거짓')+'<strong>'+v+'</strong></button>').join('')
+ show()
+}
+function more(){at=(at+1)%Math.max(1,masks.length);show()}
+function label(f){return e(f[0])+' · '+e(f[1])+(f[2].length?'('+e(f[2].join(', '))+')':'')}
+function change(i){doc.facts[i][3]=({'?':1,1:0,0:'?'})[doc.facts[i][3]];render()}
+function show(){
+ const mask=masks[at];let k=0
+ $('caption').textContent=masks.length?(['같이 거짓','B → A 반례','A → B 반례','같이 참'][group]+'　'+(at+1)+' / '+masks.length):'전제에 맞는 경우가 없다'
+ $('witness').querySelector('button').disabled=masks.length<2
+ $('facts').innerHTML=masks.length?doc.facts.map(f=>{let v=f[3]==='?'?(mask>>k++)&1:f[3];return '<span class="fact '+(v?'':'off')+'">'+(v?'● ':'○ ')+label(f)+'</span>'}).join(''):''
+ $('quick').innerHTML=doc.facts.slice(0,16).map((f,i)=>'<button onclick="change('+i+')">'+label(f)+'　'+({'?':'?',0:'○',1:'●'})[f[3]]+'</button>').join('')
+}
+function apply(){try{const x=JSON.parse($('editor').value);L.run(x);doc=x;custom=true;render()}catch(err){$('error').textContent=err.message}}
+function save(){let a=document.createElement('a');a.download='LOGOS.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(doc,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$('file').onchange=async ev=>{let f=ev.target.files[0];if(!f)return;if(f.size>200000){$('error').textContent='200KB 이하만 가능';return}$('editor').value=await f.text();apply();ev.target.value=''}
+pick(0)
+</script></html>

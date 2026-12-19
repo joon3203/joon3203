@@ -1,0 +1,74 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ICARUS | 호가 관찰</title>
+<style>
+body{background:#080f19;color:#eef5ff;font:16px/1.6 system-ui;margin:6vh auto;padding:0 18px;max-width:850px;font-variant-numeric:tabular-nums}
+header,article{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{letter-spacing:2px;color:#62ebc1}
+section{background:#111f30;border:1px solid #283950;border-radius:18px;padding:20px;margin:16px 0}
+h1{font-size:38px;margin:0}small,p,label{color:#adc0d7}strong{display:block;font-size:clamp(19px,4vw,29px)}
+button,input{border:0;border-radius:9px;padding:12px;font:inherit;background:#294059;color:white}button{cursor:pointer}input{width:82px}button:disabled{opacity:.45;cursor:default}
+#go{background:#62ebc1;color:#0c2233;font-weight:bold}#health,#info,#mode{color:#ffc47c}canvas{width:100%;height:140px;display:block;margin:18px 0}#history{white-space:pre-wrap}hr{border:0;border-top:1px solid #304156}
+</style>
+<header>PROMETHEUS / ICARUS　02 <b id="mode">연결 대기</b></header>
+<section><article><h1 id="symbol">—</h1><div id="health">대기</div></article>
+<article><div>최근 체결 · USD<strong id="trade">—</strong><small id="age"></small></div><div>매수 1호가<strong id="bid">—</strong><small id="bv"></small></div><div>매도 1호가<strong id="ask">—</strong><small id="av"></small></div><div>호가 차이<strong id="spread">—</strong><small>매도호가 대비</small></div></article>
+<canvas width="1500" height="280" id="chart"></canvas>
+<small>최근 60초 · 최우선 호가 중간값 · 약 0.25초 간격 표본 · 세로축 자동 조정</small>
+</section>
+<section><article><b>60초 모의 관찰 · 1주</b><label>추가 왕복 비용 (%) <input id="cost" type="number" step="any" min="0" placeholder="가정값"></label><button id="go" disabled>관찰 시작</button></article>
+<p id="info">최근 호가를 기다리는 중</p>
+<small>시작 매도호가와 종료 매수호가에 각각 1주가 즉시 체결된다고 가정해. 호가가 3초 이상 갱신되지 않으면 관찰을 중단해. 거래가 한산한 경우와 전송 지연은 구분할 수 없어.</small>
+</section>
+<section><article><b>관찰 기록</b><button id="save">JSON 저장</button></article><hr><div id="history"></div>
+<small>데모와 토스 기록은 분리돼. 진행 중 창을 닫으면 해당 관찰은 사라져. 종료하려면 터미널에서 Ctrl+C.</small></section>
+<script>
+const $=x=>document.getElementById(x),put=(x,y)=>$(x).textContent=y,now=()=>Date.now()/1000;
+let feed=null,active=null,series=[],last=0,session='',rows=[],key='',valid=false;
+function display(){put('history',rows.slice(0,8).map(x=>new Date(x.at*1000).toLocaleTimeString()+'  '+x.symbol+'  '+(x.reason||('$'+x.entry+' → $'+x.exit+'   '+x.net.toFixed(3)+'%'))).join('\n')||'아직 기록이 없어.')}
+function finish(reason){
+ let x=active;active=null;x.seconds=now()-x.at;
+ if(reason)x.reason=reason;else{x.exit=feed.book.bid;x.net=(x.exit/x.entry-1)*100-x.cost}
+ rows.unshift(x);display();$('cost').disabled=false;
+ try{localStorage.setItem(key,JSON.stringify(rows))}catch{put('mode','저장 실패 · JSON 내보내기')}
+}
+function draw(t){
+ let c=$('chart').getContext('2d');c.clearRect(0,0,1500,280);
+ series=series.filter(p=>t-p[0]<60);
+ if(series.length<2)return;
+ let v=series.map(p=>p[1]),lo=Math.min(...v),hi=Math.max(...v);
+ c.strokeStyle='#62ebc1';c.lineWidth=4;c.beginPath();
+ series.forEach(([s,y],i)=>{let x=1500-(t-s)*25,h=hi===lo?140:260-240*(y-lo)/(hi-lo);
+ if(!i||s-series[i-1][0]>1)c.moveTo(x,h);else c.lineTo(x,h)});c.stroke();
+}
+function render(f){
+ let t=now(),gap=t-last;last=t;feed=f;
+ if(f&&!session){
+ session=f.symbol;key='ic02-'+(f.demo?'demo':'toss');try{rows=JSON.parse(localStorage.getItem(key)||'[]')}catch{}
+ put('mode',f.demo?'DEMO · 합성 데이터':'TOSS · 시세 전용');put('symbol',session);display()}
+ let b=f?.book,q=f?.tick,age=b?t-b.ts:Infinity;
+ valid=!!b&&age>=-1&&age<3&&b.bv>=1&&b.av>=1;
+ put('health',f?f.status+(b?' · 호가 '+age.toFixed(1)+'초 전':' · 유효 호가 없음'):'로컬 연결 끊김');
+ put('trade',q?q.price:'—');put('age',q?(t-q.ts).toFixed(1)+'초 전 · '+q.volume+'주':'');
+ for(let k of ['bid','ask'])put(k,valid?b[k]:'—');
+ for(let k of ['bv','av'])put(k,valid?b[k]+'주':'');
+ put('spread',valid?((1-b.bid/b.ask)*100).toFixed(3)+'%':'—');
+ if(valid)series.push([t,(b.bid+b.ask)/2]);draw(t);
+ if(active){
+ if(!valid||f.epoch!==active.epoch||gap>1.5||t-active.at>61.5)finish('중단 · 호가 공백 또는 연결 상태 확인');
+ else if(t-active.at>=60)finish('');
+ }
+ $('go').disabled=!valid||!!active;
+ put('info',active?'시작 $'+active.entry+' · '+Math.ceil(60-t+active.at)+'초 남음':valid?'모의 관찰 가능 · 실제 주문 없음':'관찰 보류 · 호가 시각, 잔량 및 연결 확인');
+}
+$('go').onclick=()=>{
+ let cost=Number($('cost').value);
+ if(!$('cost').value||!(cost>=0&&cost<100))return alert('왕복 추가비용 가정값을 입력해. 0도 가능해.');
+ if(!valid||active||now()-last>1||now()-feed.book.ts>=3)return;
+ active={symbol:session,demo:feed.demo,at:now(),entry:feed.book.ask,cost,epoch:feed.epoch};$('cost').disabled=$('go').disabled=true;
+};
+$('save').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(rows,null,2)],{type:'application/json'}));a.download=key+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+async function poll(){
+ try{let response=await fetch('state',{signal:AbortSignal.timeout(1100)});if(!response.ok)throw Error();render(await response.json())}catch{render(null)}
+ setTimeout(poll,250)
+}
+poll();
+</script></html>

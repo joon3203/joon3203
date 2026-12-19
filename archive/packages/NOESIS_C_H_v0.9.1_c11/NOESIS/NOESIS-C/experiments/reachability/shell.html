@@ -1,0 +1,89 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NOESIS-C 실험</title>
+<style>
+:root{--bg:#f4f5f1;--ink:#132a38;--soft:#51656f;--main:#006f61;--line:#cfd8d3;--card:#fff;--bad:#a3461c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all}
+main{max-width:760px;margin:auto;padding:24px 18px 48px;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;gap:12px;color:var(--soft);font-size:14px}header button{all:unset;cursor:pointer;text-decoration:underline;padding:4px}
+h1{font-size:28px;line-height:1.3;margin:28px 0 10px}p{margin:8px 0}small{color:var(--soft);font-size:14px}
+#bar{height:4px;background:var(--line);margin:10px 0 0}#bar i{display:block;height:100%;width:0;background:var(--main)}
+button,.btn{font:inherit;min-height:48px;padding:10px 20px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;cursor:pointer}
+button:hover{border-color:var(--main)}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #7fc7b8;outline-offset:2px}.go{background:var(--main);border-color:var(--main);color:#fff}button:disabled{opacity:.45;cursor:default}
+input[type=text],textarea{font:inherit;width:100%;padding:11px;border:1.5px solid var(--line);border-radius:10px;background:#fff}.row{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+#stage{min-height:360px;display:flex;flex-direction:column;justify-content:center;align-items:center;margin-top:12px}#stage ul{list-style:none;padding:0;margin:0;font-size:21px;line-height:2.05}svg{width:min(100%,400px);height:auto}
+.q{font-size:23px;font-weight:650;text-align:center;margin:12px 0}.ans{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ans button{min-height:60px;font-size:18px}kbd{font:13px system-ui;border:1px solid var(--line);border-radius:5px;padding:1px 6px;margin-left:6px}
+.scale{display:grid;grid-template-columns:repeat(9,1fr);gap:5px}.scale button{padding:0;min-width:0}.scale .on{background:var(--main);color:#fff}.fb{min-height:60px;text-align:center}.no{color:var(--bad)}
+.names{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.names button{min-width:52px}.names .on{background:var(--main);color:#fff}
+</style></head><body><main><header><span id="where">NOESIS-C · 도달 추론 실험</span><button id="stop" hidden>그만하기</button></header><div id="bar"><i></i></div><div id="app"></div></main>
+<script>
+/*CORE*/
+{
+const $=s=>document.querySelector(s),app=$('#app'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const VERSION='NOESIS-C 0.9.1-c2',KEY='noesis-c:';let S=null,P=null,keys=null;
+const save=()=>{try{localStorage.setItem(KEY+S.id,JSON.stringify(S))}catch(e){}};
+const load=id=>{try{return JSON.parse(localStorage.getItem(KEY+id))}catch(e){return null}};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+document.addEventListener('keydown',e=>{if(keys&&!e.repeat&&keys[e.code]){e.preventDefault();keys[e.code]()}});
+const click=(html,map)=>new Promise(r=>{app.innerHTML=html;keys=null;for(const b of app.querySelectorAll('[data-v]'))b.onclick=()=>r(b.dataset.v);if(map)map(r)});
+const paint=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+/* 같은 여섯 관계를 보여주는 네 가지 방식 */
+const SAY={문장:(a,b)=>`${a}에서 ${b}로 갈 수 있다`,규칙:(a,b)=>`${a}가 켜지면 ${b}도 켜진다`,문:(a,b)=>`${a}와 ${b} 사이에 문이 있다`};
+const ASK={문장:(a,b)=>`${a}에서 출발해 ${b}까지 갈 수 있는가?`,그림:(a,b)=>`${a}에서 출발해 ${b}까지 갈 수 있는가?`,규칙:(a,b)=>`${a}를 켜면 ${b}도 반드시 켜지는가?`,문:(a,b)=>`${a}에서 출발해 ${b}까지 갈 수 있는가?`};
+function draw(x){const n=x.names,R=x.P.map(([a,b])=>[200+145*a,180+145*b]);
+ return '<svg viewBox="0 0 400 360" role="img" aria-label="화살표 그림"><defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#132a38"/></marker></defs>'+x.E.map(([u,v])=>{const [a,b]=R[u],[c,d]=R[v],l=Math.hypot(c-a,d-b),k=25/l;return `<line x1="${a+(c-a)*k}" y1="${b+(d-b)*k}" x2="${c-(c-a)*k}" y2="${d-(d-b)*k}" stroke="#132a38" stroke-width="2.5" marker-end="url(#m)"/>`}).join('')+R.map(([a,b],i)=>`<circle cx="${a}" cy="${b}" r="22" fill="#fff" stroke="#132a38" stroke-width="2"/><text x="${a}" y="${b+7}" text-anchor="middle" font-size="20" fill="#132a38">${n[i]}</text>`).join('')+'</svg>'}
+const show=x=>x.rep==='그림'?draw(x):'<ul>'+x.E.map(([u,v])=>'<li>'+SAY[x.rep](x.names[u],x.names[v])+'</li>').join('')+'</ul>';
+const YN='<div class="ans"><button data-a="1">그렇다 <kbd>F</kbd></button><button data-a="0">아니다 <kbd>J</kbd></button></div>';
+const sessionNow=()=>{const s=P.sessions[S.session];return S.v==='c1'&&S.session===0?s:shorten(s)}; /* c1으로 시작한 첫 회차만 긴 판을 유지 */
+async function answer(x,limit,grace){app.innerHTML=`<div id="stage"></div><div class="q">${ASK[x.rep](x.names[0],x.names[1])}</div>${YN}<div class="fb"></div>`;const st=$('#stage'),bs=[...app.querySelectorAll('[data-a]')];bs.forEach(b=>b.disabled=true);st.innerHTML='<span style="font-size:30px">+</span>';await wait(450);st.innerHTML=show(x);await paint();
+ const t=performance.now();bs.forEach(b=>b.disabled=false);let timer;
+ return new Promise(r=>{const done=a=>{keys=null;clearTimeout(timer);bs.forEach(b=>b.disabled=true);r({a,rt:Math.round(performance.now()-t)})};bs.forEach(b=>b.onclick=()=>done(+b.dataset.a));keys={KeyF:()=>done(1),KeyJ:()=>done(0)};
+  if(limit)timer=setTimeout(()=>{st.innerHTML='<b>지금 고르기</b>';timer=setTimeout(()=>done(null),grace)},limit)})}
+function reason(x){const n=x.names,R=[...reach(x.E,0).keys()].filter(i=>i).map(i=>n[i]);
+ if(!x.ans)return `${n[0]}에서 갈 수 있는 곳은 ${R.length?R.join(', '):'없음'}. ${n[1]}에는 닿지 않는다.`;
+ const prev=new Map(),q=[0],seen=new Set([0]);for(const a of q)for(const [u,v] of x.E)if(u===a&&!seen.has(v)){seen.add(v);prev.set(v,a);q.push(v)}const p=[1];while(p[0]!==0)p.unshift(prev.get(p[0]));return p.map(i=>n[i]).join(' → ')}
+function log(b,i,x,o){S.data.push({ver:VERSION.slice(-2),session:S.session,block:b.id,kind:b.kind,trial:i,cell:x.cell,d:x.d??null,rep:x.rep??null,pair:x.pair??null,trap:x.trap??null,truth:x.ans===undefined?null:+x.ans,E:x.E,names:x.names.join(''),t:new Date().toISOString(),hidden:document.hidden,...o});save()}
+async function rate(b){const Q=[['effort','방금 문제를 푸는 데 얼마나 힘이 들었나?','전혀 안 듦','매우 많이 듦'],['memory','중간 결과를 기억해 두느라 얼마나 부담됐나?','전혀 없음','매우 컸음']];const o={};
+ for(const [k,q,l,h] of Q)o[k]=+await click(`<h1>${q}</h1><div class="scale">${[1,2,3,4,5,6,7,8,9].map(i=>`<button data-v="${i}">${i}</button>`).join('')}</div><p style="display:flex;justify-content:space-between"><small>1 ${l}</small><small>9 ${h}</small></p>`);
+ S.ratings.push({session:S.session,block:b.id,...o});save()}
+const INTRO={pre:['먼저 여섯 문제','관계 여섯 개를 보고 답한다. 맞았는지는 알려주지 않는다. 정확하게, 할 수 있는 만큼 빠르게.'],train:['연습','열두 문제. 답한 뒤 근거를 보여준다. 같은 문제가 다시 나오기도 한다.'],test:['검사','맞았는지 알려주지 않는다. 처음 보는 문제와 본 문제가 섞여 있다.'],gut:['떠오르는 대로','문제가 잠깐 보였다가 사라진다. 사라진 뒤 2초 안에 떠오른 답을 고른다. 못 골라도 괜찮다. 같은 문제를 다시 보여주며, 그때는 천천히 확인해도 된다.'],ask:['질문 만들기','적힌 관계만으로는 목표에 닿지 못한다. 적히지 않은 관계가 더 있을 수 있다. 그중 딱 하나를 물어볼 수 있다면? "있다"는 답을 들었을 때 갈 수 있다는 것이 확정되는 질문을 만든다.'],choose:['질문 고르기','이번에는 질문 네 개 중 하나를 고른다. "있다"는 답을 들었을 때 갈 수 있다는 것이 확정되는 질문은?']};
+const TRANS={규칙:['새로운 장면: 스위치','스위치들이 서로 연결되어 있다. 한 스위치가 켜지면 어떤 스위치가 따라 켜지는지 적혀 있다.'],문:['새로운 장면: 방','방과 방 사이의 문은 양쪽으로 지나갈 수 있다.']};
+async function qTask(b,i,x){const n=x.names,g=new Set(x.good.map(key)),ks=new Set(x.E.map(key));x.rep=P.cond;const body=`<div id="stage">${show(x)}</div><div class="q">목표: ${n[0]}에서 ${n[1]}까지</div>`;
+ const t=performance.now();let e;
+ if(b.kind==='choose')e=JSON.parse(await click(body+'<div class="ans">'+x.options.map(o=>`<button data-v="${esc(JSON.stringify(o))}">${n[o[0]]}에서 ${n[o[1]]}로?</button>`).join('')+'</div>'));
+ else e=await click(body+`<p style="text-align:center"><span id="mk">어디에서 → 어디로? 두 곳을 차례로 누른다.</span></p><div class="names">${n.map((_,k)=>k).sort((a,b)=>n[a]<n[b]?-1:1).map(k=>`<button data-n="${k}">${n[k]}</button>`).join('')}</div><div class="row" style="justify-content:center"><button id="ok" class="go" disabled>이 질문으로</button></div>`,r=>{let s=[];const bt=[...app.querySelectorAll('[data-n]')],up=()=>{bt.forEach(q=>q.classList.toggle('on',s.includes(+q.dataset.n)));const bad=s.length===2&&(ks.has(key(s))?'이미 적혀 있는 관계다.':key(s)==='0,1'?'목표를 그대로 묻는 질문은 쓸 수 없다.':'');$('#mk').textContent=s.length===2?`${n[s[0]]}에서 ${n[s[1]]}로 갈 수 있는가? ${bad}`:s.length?`${n[s[0]]}에서 → ?`:'어디에서 → 어디로? 두 곳을 차례로 누른다.';$('#ok').disabled=s.length<2||!!bad};bt.forEach(q=>q.onclick=()=>{const k=+q.dataset.n;s=s.length===2?[k]:s.includes(k)?[]:[...s,k];up()});$('#ok').onclick=()=>r(s)});
+ log(b,i,x,{rt:Math.round(performance.now()-t),query:e,correct:+g.has(key(e)),chance:b.kind==='ask'?+x.chance.toFixed(4):.25})}
+async function run(){const l=S.data.at(-1);if(l&&l.session===S.session&&l.block===sessionNow().blocks[S.block]?.id&&l.trial===S.trial)S.trial++; /* 피드백 중 새로고침: 이미 기록한 문항은 건너뛴다 */
+ save();const ses=sessionNow(),total=ses.blocks.reduce((s,b)=>s+b.items.length,0);$('#stop').hidden=false;
+ for(;S.block<ses.blocks.length;S.block++,S.trial=0,save()){const b=ses.blocks[S.block],before=ses.blocks.slice(0,S.block).reduce((s,q)=>s+q.items.length,0);
+  $('#where').textContent=`${S.session+1}회차 · ${b.kind==='transfer'?'새 장면':INTRO[b.kind][0]}`;
+  let [h,p]=b.kind==='transfer'?TRANS[b.domain]:INTRO[b.kind];const t0=performance.now();
+  await click(`<h1>${h}</h1><p>${p}</p>${b.kind==='ask'||b.kind==='choose'?'':'<p>그렇다는 <kbd>F</kbd>, 아니다는 <kbd>J</kbd>. 버튼을 눌러도 된다.</p>'}${b.kind==='pre'&&b.items[0].rep==='그림'||b.kind==='train'&&S.block===2&&P.cond==='그림'?'<p>화살표가 가리키는 쪽으로만 갈 수 있다.</p>':''}<div class="row"><button class="go" data-v="1">시작</button></div>`);
+  S.intro.push({session:S.session,block:b.id,ms:Math.round(performance.now()-t0)});
+  const limit=b.kind==='gut'?gutLimit():0;
+  for(;S.trial<b.items.length;S.trial++,save()){const x=b.items[S.trial];$('#bar i').style.width=100*(before+S.trial)/total+'%';
+   if(b.kind==='ask'||b.kind==='choose'){await qTask(b,S.trial,x);continue}
+   const o=await answer(x,limit,2000),correct=+(o.a===+x.ans);
+   if(b.kind==='gut'){const f=await answer(x);log(b,S.trial,x,{rt:o.rt,response:o.a,correct,limit,rt2:f.rt,response2:f.a,correct2:+(f.a===+x.ans)});continue}
+   log(b,S.trial,x,{rt:o.rt,response:o.a,correct});
+   if(b.kind==='train'){const f=$('.fb');f.innerHTML=`<b class="${correct?'':'no'}">${correct?'맞혔다.':'틀렸다.'} 정답은 “${x.ans?'그렇다':'아니다'}”</b><br>${esc(reason(x))}`;await new Promise(r=>{const go=document.createElement('button');go.textContent='다음';go.className='go';f.append(go);const d=()=>{keys=null;r()};go.onclick=d;setTimeout(()=>keys={Space:d,Enter:d},250)})}}
+  if(!['ask','choose'].includes(b.kind))await rate(b)}
+ const how=await click(`<h1>어떻게 풀었나?</h1><p>떠오른 방법, 중간에 바뀐 방법, 눈에 띈 규칙성을 편하게 적는다. 비워도 된다.</p><textarea rows="5" id="how"></textarea><div class="row"><button class="go" id="fin">기록하고 마치기</button></div>`,r=>$('#fin').onclick=()=>r($('#how').value));
+ S.notes.push({session:S.session,how});S.done.push(new Date().toISOString());S.session++;S.block=0;S.trial=0;save();end()}
+function gutLimit(){const a=S.data.filter(x=>x.session===S.session&&x.kind==='test'&&x.correct).map(x=>x.rt).sort((x,y)=>x-y);return Math.max(700,Math.min(2500,Math.round((a[a.length>>1]||3000)*.3)))}
+const out=()=>JSON.stringify({version:VERSION,plan:S.v,id:S.id,role:S.role,cond:S.cond,started:S.started,done:S.done,stopped:S.stopped||null,agent:navigator.userAgent,intro:S.intro,ratings:S.ratings,notes:S.notes,data:S.data},null,1);
+function end(){$('#stop').hidden=true;keys=null;$('#bar i').style.width='100%';const n=S.session,next=P.sessions[n];let when='';if(next){const d=new Date(S.done[0]);d.setDate(d.getDate()+next.day);when=`다음 회차는 ${d.getMonth()+1}월 ${d.getDate()}일. 같은 브라우저에서 같은 이름으로 들어오면 이어진다.`}
+ app.innerHTML=`<h1>${next?`${n}회차를 마쳤다`:'모든 회차를 마쳤다'}</h1><p>${when}</p><p>결과 파일을 저장해 둔다. 다른 기기에서 이어서 할 때도 이 파일을 쓴다.</p><div class="row"><button class="go" id="dl">결과 파일 저장</button><button id="cp">복사</button></div><small id="msg"></small>`;
+ $('#dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out()],{type:'application/json'}));a.download=`NOESIS-C_${S.id}_${n}.json`;a.click();$('#msg').textContent='저장을 요청했다. 파일이 보이지 않으면 복사를 쓴다.'};
+ $('#cp').onclick=()=>navigator.clipboard.writeText(out()).then(()=>$('#msg').textContent='복사했다.',()=>$('#msg').textContent='복사하지 못했다. 파일 저장을 쓴다.')}
+$('#stop').onclick=()=>{S.stopped=new Date().toISOString();save();location.reload()};
+function start(){app.innerHTML=`<h1>이어지는가?</h1><p>관계 여섯 개를 보고, 한 곳에서 다른 곳까지 이어지는지 판단한다. 1회차는 70문항, 7일과 28일 뒤는 각각 44문항이다.</p><p>응답, 걸린 시간, 힘든 정도를 이 브라우저에만 저장한다. 어디로도 전송하지 않는다. 언제든 그만둘 수 있고, 그만둔 뒤 기록을 지울 수 있다.</p><p><small>연구팀 내부 시범용이다. 다른 사람을 모집하기 전에는 소속 기관의 연구윤리 심의 절차를 먼저 확인한다.</small></p><label>참가자 이름 (실명 말고 별칭)<input type="text" id="id" maxlength="20" autocomplete="off"></label><div class="row"><button class="go" id="go">시작 또는 이어서 하기</button><label class="btn">결과 파일로 이어서 하기<input type="file" id="file" accept=".json" hidden></label><button id="del">이 이름의 기록 지우기</button></div><small id="msg"></small>`;
+ const msg=t=>$('#msg').textContent=t,id=()=>$('#id').value.trim();let sure='';
+ $('#del').onclick=()=>{if(!id())return msg('지울 이름을 적는다.');if(sure!==id()){sure=id();return msg('한 번 더 누르면 지운다. 되돌릴 수 없다.')}try{localStorage.removeItem(KEY+id())}catch(e){}msg('지웠다.')};
+ $('#file').onchange=async e=>{try{const f=JSON.parse(await e.target.files[0].text());S={v:f.plan||(f.version.endsWith('c1')?'c1':'c2'),id:f.id,role:f.role,cond:f.cond,started:f.started,done:f.done,session:f.done.length,block:0,trial:0,data:f.data.filter(x=>x.session<f.done.length),ratings:f.ratings.filter(x=>x.session<f.done.length),intro:f.intro,notes:f.notes};save();$('#id').value=S.id;msg('불러왔다. 시작을 누른다.')}catch(x){msg('이 프로그램의 결과 파일이 아니다.')}};
+ $('#go').onclick=()=>{const n=id();if(!n)return msg('별칭을 적는다.');const q=new URLSearchParams(location.search).get('cond');
+  S=load(n)||{v:'c2',id:n,role:'시범',cond:['그림','문장'].includes(q)?q:rng('배정|'+n)()<.5?'그림':'문장',started:new Date().toISOString(),done:[],session:0,block:0,trial:0,data:[],ratings:[],intro:[],notes:[]};S.v=S.v||'c1';P=plan(S.id,S.cond);
+  if(!P.sessions[S.session])return end();const gap=S.done.length?(Date.now()-new Date(S.done[0]))/864e5:0,need=P.sessions[S.session].day;
+  if(need&&gap<need-.5&&!S.early){return click(`<h1>아직 이르다</h1><p>이번 회차는 첫 회차 ${need}일 뒤에 하도록 설계됐다. 지금은 ${Math.floor(gap)}일 지났다. 일찍 하면 지연 검사로 쓸 수 없다.</p><div class="row"><button class="go" data-v="0">나중에 하기</button><button data-v="1">그래도 하기</button></div>`).then(v=>{if(v==='1'){S.early=true;save();run()}else start()})}
+  run()}}
+start();
+}
+</script></body></html>
